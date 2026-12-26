@@ -30,15 +30,15 @@ C/C/C/C/ D/D/D/D/|E D C2`,
     "shark",
     "Baby Shark",
     "Traditional campfire song",
-    1,
+    2,
     "4/4",
-    200,
-    `G2 A2|c/c/c/c/ c/c/ c|G2 A2|c/c/c/c/ c/c/ c
-G2 A2|c/c/c/c/ c/c/ c|c2 c2|B4
-G2 A2|c/c/c/c/ c/c/ c|G2 A2|c/c/c/c/ c/c/ c
-G2 A2|c/c/c/c/ c/c/ c|c2 c2|B4
-G2 A2|c/c/c/c/ c/c/ c|G2 A2|c/c/c/c/ c/c/ c
-G2 A2|c/c/c/c/ c/c/ c|c2 c2|B4`,
+    115,
+    `G A|c c c c/c/-|c/c/ c G A|c c c c/c/-|c/c/ c
+G A|c c c c/c/-|c/c/ c c c|B4|z2
+G A|c c c c/c/-|c/c/ c G A|c c c c/c/-|c/c/ c
+G A|c c c c/c/-|c/c/ c c c|B4|z2
+G A|c c c c/c/-|c/c/ c G A|c c c c/c/-|c/c/ c
+G A|c c c c/c/-|c/c/ c c c|B4`,
   ],
   [
     "clair",

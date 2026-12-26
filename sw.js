@@ -1,50 +1,107 @@
-// Network first, saved copy when offline. Only ever touches this app's own caches.
-const PREFIX = "rainbowkeys-",
-  OWN = PREFIX + "v1";
+// Network first, saved copy when offline. Only ever touches this app's own caches,
+// because every app on the same github.io address shares one store.
+const PREFIX = "rainbowkeys-";
+const OWN = PREFIX + "v2"; // change this number whenever a file is added, moved or removed
+
+// The manifest is left out on purpose: a stale copy can stop the app from installing.
 const SHELL = [
   "./",
   "style.css",
-  "manifest.webmanifest",
   "icons/icon-192.png",
   "icons/icon-512.png",
-  ...["glyphs", "music", "songs", "sound", "draw", "app"].map((f) => `js/${f}.js`),
+  "icons/logo.svg",
+  "css/editor.css",
+  "css/explore.css",
+  "css/little.css",
+  "js/audio/pitch-detect.js",
+  "js/audio/sound.js",
+  "js/data/glyphs.js",
+  "js/data/songs.js",
+  "js/data/stages.js",
+  "js/draw/keyboard.js",
+  "js/draw/lid.js",
+  "js/draw/notation.js",
+  "js/draw/stars.js",
+  "js/input.js",
+  "js/library.js",
+  "js/main.js",
+  "js/music/abc.js",
+  "js/music/check.js",
+  "js/music/files.js",
+  "js/music/fit.js",
+  "js/music/melody.js",
+  "js/music/midi.js",
+  "js/music/musicxml.js",
+  "js/music/pictures.js",
+  "js/music/pitch.js",
+  "js/music/scan-worker.js",
+  "js/music/scan.js",
+  "js/music/theory.js",
+  "js/progress.js",
+  "js/screens/beat.js",
+  "js/screens/chart.js",
+  "js/screens/ear.js",
+  "js/screens/editor.js",
+  "js/screens/explore.js",
+  "js/screens/games.js",
+  "js/screens/guide.js",
+  "js/screens/import.js",
+  "js/screens/learn.js",
+  "js/screens/little.js",
+  "js/screens/piano.js",
+  "js/screens/player.js",
+  "js/screens/pulse.js",
+  "js/screens/scale.js",
+  "js/screens/scanner.js",
+  "js/screens/songs.js",
+  "js/screens/tuner.js",
+  "js/state.js",
+  "js/tabs.js",
+  "js/ui.js",
 ];
-self.addEventListener("install", (e) =>
-  e.waitUntil(
+
+self.addEventListener("install", (event) => {
+  // "reload" skips the browser's own cache, so an update never saves an old file.
+  const fresh = SHELL.map((path) => new Request(path, { cache: "reload" }));
+  event.waitUntil(
     caches
       .open(OWN)
-      .then((c) => c.addAll(SHELL))
+      .then((cache) => cache.addAll(fresh))
       .then(() => self.skipWaiting()),
-  ),
-);
-self.addEventListener("activate", (e) =>
-  e.waitUntil(
+  );
+});
+
+self.addEventListener("activate", (event) => {
+  const isOld = (name) => name.startsWith(PREFIX) && name !== OWN;
+  event.waitUntil(
     caches
       .keys()
-      .then((k) =>
-        Promise.all(k.filter((n) => n.startsWith(PREFIX) && n !== OWN).map((n) => caches.delete(n))),
-      )
+      .then((names) => Promise.all(names.filter(isOld).map((name) => caches.delete(name))))
       .then(() => self.clients.claim()),
-  ),
-);
-self.addEventListener("fetch", (e) => {
-  const u = new URL(e.request.url),
-    font = /fonts\.(googleapis|gstatic)\.com$/.test(u.hostname);
-  if (e.request.method !== "GET" || !(font || u.href.startsWith(self.registration.scope))) return;
-  e.respondWith(
-    fetch(e.request)
-      .then((r) => {
-        if (r.ok || r.type === "opaque") {
-          const copy = r.clone();
-          e.waitUntil(caches.open(OWN).then((c) => c.put(e.request, copy)));
+  );
+});
+
+const isFont = (url) => /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
+const isPdfReader = (url) => url.href.startsWith("https://cdn.jsdelivr.net/npm/pdfjs-dist@");
+
+self.addEventListener("fetch", (event) => {
+  const { request } = event;
+  const url = new URL(request.url);
+  const outside = isFont(url) || isPdfReader(url);
+  const inside = url.href.startsWith(self.registration.scope) && !url.pathname.endsWith(".webmanifest");
+  if (request.method !== "GET" || !(inside || outside)) return;
+  event.respondWith(
+    fetch(request)
+      .then((response) => {
+        if (response.ok || response.type === "opaque") {
+          const copy = response.clone();
+          event.waitUntil(caches.open(OWN).then((cache) => cache.put(request, copy)));
         }
-        return r;
+        return response;
       })
-      .catch(() =>
-        caches
-          .open(OWN)
-          .then((c) => c.match(e.request, { ignoreSearch: !font }))
-          .then((r) => r || Response.error()),
-      ),
+      .catch(async () => {
+        const cache = await caches.open(OWN);
+        return (await cache.match(request, { ignoreSearch: inside })) || Response.error();
+      }),
   );
 });

@@ -1,4 +1,5 @@
 /** Draws standard music notation as SVG. */
+import { STAR, starFace } from "./stars.js";
 import { GLYPH } from "../data/glyphs.js";
 import { nameOf, colOf, onOf, isBlack } from "../music/pitch.js";
 
@@ -244,11 +245,17 @@ function restGlyph(length, fullBar) {
   return "r16";
 }
 
-function drawRest(piece, staffTop, fullBar) {
+function drawRest(piece, staffTop, labelY, fullBar, options) {
   const name = restGlyph(piece.d, fullBar);
   let svg = glyph(name, piece.x - 5, staffTop + (name === "r1" ? 10 : 20));
   if (DOTTED_LENGTHS.includes(piece.d) && piece.d < fullBar) svg += dot(piece.x + 9, staffTop + 15);
+  if (options.letters) svg += sleepyStar(piece.x, labelY + 7.5);
   return svg;
+}
+
+/** Where a note has its letter, a rest has a sleeping star: nothing to play, just wait. */
+function sleepyStar(x, y) {
+  return `<g class="nap" transform="translate(${x} ${y}) scale(.95)"><path d="${STAR}" fill="#dfe6f5" stroke="${INK}" stroke-width=".9" stroke-linejoin="round"/>${starFace("asleep", INK)}</g>`;
 }
 
 /** Short lines for notes above or below the staff. */
@@ -384,7 +391,7 @@ export function staffSVG(song, notes, startTime, options) {
       for (const piece of bar.p) {
         let symbol;
         if (piece.m === null) {
-          symbol = drawRest(piece, staffTop, fullBar);
+          symbol = drawRest(piece, staffTop, staffTop + labelOffset, fullBar, options);
         } else {
           symbol = drawNote(piece, staffTop, staffTop + labelOffset, flats, options);
           if (piece.tied && tieFrom) svg += drawTie(tieFrom, piece, lineIndex, pageWidth);
@@ -416,4 +423,11 @@ export function oneNote(midi, colour, letters, scale = 3) {
   });
   // Crop the page to just past the note.
   return svg.replace(/viewBox="0 0 [\d.]+/, 'viewBox="0 0 92');
+}
+
+/** One note shape with no staff, for buttons that choose a length. */
+export function noteSymbol(length) {
+  const piece = { x: 14, y: 36, d: length, up: true, step: 0 };
+  const parts = (length < 3.9 ? stem(piece) : "") + noteHead(piece.x, piece.y, headKind(length), INK, INK);
+  return `<svg viewBox="0 0 34 44" aria-hidden="true">${parts}</svg>`;
 }

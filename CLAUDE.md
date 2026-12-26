@@ -4,10 +4,11 @@ Companion app for a 25-key rainbow toy piano (LeapFrog Twinkle Lights Learning P
 
 ## Layout
 
-- `js/music.js`: ABC, MusicXML/MXL and MIDI readers, fit to 25 keys, pitch detection
-- `js/songs.js`: song library (ABC, one phrase per line) and the learning path `STAGES`
-- `js/sound.js`: synthesiser and microphone. `js/draw.js`: colours, lid, keyboard, notation
-- `js/app.js`: screens, games, player, importer. `js/glyphs.js`: Bravura outlines (OFL)
+See README.md for the folders. ES modules, no bundler. `js/music/` and `js/data/` must stay free of page code so that `npm test` can load them.
+
+- Scanner: `js/music/scan.js` (classical image processing, sizes in staff gaps), run by `scan-worker.js`, opened by `pictures.js`. It is tuned on engraved single-line music. Re-test on several scores before changing a threshold.
+- Rests are shown to children as a sleeping star; the notation keeps the real rest symbol.
+- Little ones (`js/screens/little.js`): no reading, no failure, hold to leave, built for the microphone.
 
 Key colours: C red, D orange, E yellow, F green, G blue, A purple, B pink. Keys are numbered C4 to C6 here; the toy's sounding octave is not in its manual, so the microphone matches note names only.
 
@@ -27,9 +28,14 @@ Notation uses standard engraved shapes. Never alter a note head to fit a label: 
 
 Storage keys start `rainbowkeys:` and caches start `rainbowkeys-`. Manifest id is `/rainbow-keys/`. Bump `OWN` in `sw.js` when the shell changes.
 
+The service worker never saves the manifest, installs with `cache: "reload"`, and lists every file (a test checks). Changing the manifest id or scope makes the app a new install.
+
+## Publishing
+
+GitHub Pages serves `main` from the root folder. There is no workflow on purpose: do not add one without asking. Test locally and push once.
+
 ## Next
 
 - Try with the child, then adjust key size, pace and round length
-- Read photos and PDFs of sheet music (needs a recognition service, and an easy way to correct mistakes)
+- Scanner: two-staff piano music, chords, ties and slurs, triplets, repeats
 - Two-hand and chord songs, once it is known how many keys the toy sounds together
-- Record a tune by playing it

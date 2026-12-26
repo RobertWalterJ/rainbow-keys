@@ -88,8 +88,21 @@ function win() {
 
 /* ---- microphone ---- */
 
+// Inside a Claude artifact the microphone needs the viewer's permission first, so ask the host if it exists.
+let hostAllowsMic = false;
+if (window.top !== window && window.claude?.use) {
+  Promise.resolve(window.claude.use("permissions"))
+    .then((permissions) => permissions?.state("microphone"))
+    .then((state) => {
+      hostAllowsMic = Boolean(state) && state !== "unavailable";
+      if (hostAllowsMic) dispatchEvent(new Event("rainbowkeys:mic"));
+    })
+    .catch(() => {});
+}
+
 function canListen() {
   if (!(navigator.mediaDevices?.getUserMedia && window.isSecureContext)) return false;
+  if (hostAllowsMic) return true;
   if (document.featurePolicy) return document.featurePolicy.allowsFeature("microphone");
   return window.top === window;
 }

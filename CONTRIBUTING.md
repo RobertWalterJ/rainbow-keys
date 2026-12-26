@@ -1,0 +1,48 @@
+# Contributing
+
+Thank you for helping. Ideas, bug reports, songs and code are all welcome. Open an issue to talk about anything large before you build it.
+
+## Add a song
+
+Add an entry to `js/data/songs.js`:
+
+```js
+[
+  "buns",             // a short id
+  "Hot Cross Buns",   // title
+  "Traditional",      // who wrote it, and when if known
+  1,                  // level, 1 (first tunes) to 5 (black keys)
+  "4/4",              // time signature
+  88,                 // beats per minute
+  `E D C2|E D C2
+C/C/C/C/ D/D/D/D/|E D C2`,
+],
+```
+
+The notes are [ABC notation](https://abcnotation.com/wiki/abc:standard:v2.1). `C` is the lowest key, `c` the middle red key and `c'` the highest. A letter is one quarter note, `C2` is two, `C/` is half of one, `z` is a rest and `^F` is F sharp. Start a new line for each phrase. `npm test` checks that every bar adds up and that every note is on the piano.
+
+Songs must be in the public domain or your own work. Please say where the tune came from. An old song can have a modern arrangement that is still protected, so use the plain melody.
+
+## Add a scale, time signature or rhythm
+
+They are plain data in `js/music/theory.js`, with a comment on each field. For music from a living tradition, please name the place, say what the notes leave out, and link a source in your pull request.
+
+## Add a learning stage
+
+Stages are in `js/data/stages.js`. Add one new idea at a time and keep using the old ones.
+
+## Rules the design follows
+
+1. A child's screen needs no reading: colour, shape, sound, one job at a time.
+2. The piano is the interface. Colours and order on screen match the real keys.
+3. Every touch answers at once. Wrong keys still make music, and nothing buzzes, locks or times out.
+4. Notation is drawn the standard way. Letters go under a note, never inside its head.
+5. No accounts, adverts, tracking or streaks.
+6. Touch targets are at least 44 pixels. Check phone and landscape sizes, light and dark, and reduced motion.
+
+## Code
+
+- Plain JavaScript modules, HTML and CSS. No framework and no build step. Please keep it that way.
+- Use clear names and small functions, with a comment where the reason is not obvious.
+- Run `npm run format` and `npm test` before you send a change.
+- When you add, move or remove a file, update the list in `sw.js` and raise its version number. A test checks the list.

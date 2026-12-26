@@ -1,4 +1,5 @@
 /** Home: a playable copy of the toy. */
+import { littleOnes } from "./little.js";
 import { $, $$, esc, view, I, calm } from "../ui.js";
 import { input, toggleMic, micBtn } from "../input.js";
 import { nextAct, actName } from "../progress.js";
@@ -11,7 +12,7 @@ import { runAct } from "./games.js";
 
 export function pianoScreen() {
   const nx = nextAct();
-  view.innerHTML = `<div class="home"><header><h1>Rainbow Keys</h1>${micBtn()}</header><div class="toy">${lidSVG()}<div class="body"><div class="sounds" role="group" aria-label="Sound">${Sound.voices.map((v) => `<button data-v="${v}" aria-pressed="${v === Sound.voice}">${v}</button>`).join("")}</div><div id="hk"></div></div></div>
+  view.innerHTML = `<div class="home"><header><h1>Rainbow Keys</h1><div class="rowf homeact">${micBtn()}<button class="pill" id="little">Little ones</button></div></header><div class="toy">${lidSVG()}<div class="body"><div class="sounds" role="group" aria-label="Sound">${Sound.voices.map((v) => `<button data-v="${v}" aria-pressed="${v === Sound.voice}">${v}</button>`).join("")}</div><div id="hk"></div></div></div>
     <div class="next">${nx ? `<div><span class="soft sm">Up next: ${nx.st.t}</span><b>${esc(actName(nx.st.acts[nx.i]))}</b></div><button class="btn go" id="goNext">${I.play}Start</button>` : `<div><span class="soft sm">Every stage finished</span><b>Pick any song</b></div><button class="btn go" id="goSongs">Songs</button>`}</div></div>`;
   const root = $(".home"),
     kb = keyboard($("#hk"), LOW, HIGH, (m) => {
@@ -33,6 +34,7 @@ export function pianoScreen() {
     $$(".sounds button").forEach((x) => x.setAttribute("aria-pressed", x === b));
     Sound.note(72);
   };
+  $("#little").onclick = littleOnes;
   $("#mic")?.addEventListener("click", (e) => toggleMic(e.currentTarget));
   $("#goNext")?.addEventListener("click", () => runAct(nx.st, nx.i));
   $("#goSongs")?.addEventListener("click", () => go("songs"));

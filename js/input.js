@@ -26,6 +26,24 @@ export const micBtn = () =>
     ? `<button class="pill" id="mic" aria-pressed="${!!Sound.mic}">Hear my piano</button>`
     : "";
 
+/** True when this browser can take notes from a digital piano (USB or Bluetooth MIDI). */
+export const canUseMidi = () => Boolean(navigator.requestMIDIAccess) && window.top === window;
+
+/** Listens to every connected MIDI keyboard. Resolves to how many there are. */
+export async function connectMidi() {
+  const access = await navigator.requestMIDIAccess();
+  const NOTE_ON = 0x90;
+  const hearKey = ({ data: [status, midi, strength] }) => {
+    if ((status & 0xf0) === NOTE_ON && strength > 0) input.onNote?.(midi, true);
+  };
+  const connect = () => {
+    for (const keyboard of access.inputs.values()) keyboard.onmidimessage = hearKey;
+  };
+  connect();
+  access.onstatechange = connect; // one plugged in later works too
+  return access.inputs.size;
+}
+
 const PC = "awsedftgyhujkolp;";
 export const computerKey = (key) => {
   const i = PC.indexOf(key.toLowerCase());

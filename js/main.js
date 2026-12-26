@@ -2,7 +2,7 @@
 import { onSaveFail } from "./state.js";
 import { over, close, toast } from "./ui.js";
 import { computerKey } from "./input.js";
-import { go, startTabs, currentTab } from "./tabs.js";
+import { go, startTabs, currentTab, refresh } from "./tabs.js";
 
 onSaveFail(() => toast("This browser is not keeping progress."));
 startTabs();
@@ -13,6 +13,9 @@ addEventListener("keydown", (event) => {
   if (event.key === "Escape" && !over.hidden) close();
   else computerKey(event.key);
 });
+
+// The Hear my piano button appears once the page learns that it may listen.
+addEventListener("rainbowkeys:mic", () => over.hidden && refresh());
 
 // The phone's back button closes a full-screen page instead of leaving the app.
 if (window.top === window) {

@@ -14,6 +14,13 @@
 
 const GAP = 16; // pictures are resized until one gap is this many pixels
 
+/**
+ * @param {{data: Uint8Array, w: number, h: number}} picture
+ * @param {object} [options] key (sharps above 0, flats below; read from the page if left out),
+ *   clef ("treble" or "bass"), staves ("all" or "top" of each pair; worked out if left out),
+ *   hasTime (false when the first line has no time signature)
+ * @returns {{bars: {m: number|null, d: number}[][], key: number, staves: number, paired: boolean}}
+ */
 export function scanPicture(picture, options = {}) {
   let measured = measureGap(toBlackAndWhite(picture));
   const smooth = soften(picture);
@@ -39,6 +46,8 @@ export function scanPicture(picture, options = {}) {
   const wanted =
     (options.staves ?? (paired ? "top" : "all")) === "top" ? staves.filter((_, i) => i % 2 === 0) : staves;
   const blobs = findBlobs(clean);
+  const key = options.key ?? readKeySignature({ staff: wanted[0], blobs, clean, gap });
+  options = { ...options, key };
   const bars = [];
   wanted.forEach((staff, line) => {
     const found = readStaff({
@@ -57,25 +66,22 @@ export function scanPicture(picture, options = {}) {
   });
   if (!bars.some((bar) => bar.some((n) => n.m !== null)))
     throw Error("Staff lines found, but no notes. A sharper or larger picture may help.");
-  return { bars, staves: wanted.length, paired };
+  return { bars, key, staves: wanted.length, paired };
 }
 
-/** Turns scanned bars into a song, noting which bars do not add up to the time signature. */
+/** Joins scanned bars into a song. Notes that start a bar keep `bar: true`, so the editor can check each one. */
 export function barsToSong(bars, { title = "Scanned tune", time = [4, 4], bpm = 96, flats = false } = {}) {
   const full = (4 * time[0]) / time[1];
   const length = (bar) => bar.reduce((sum, n) => sum + n.d, 0);
   const pick = length(bars[0]) < full - 0.01 && bars.length > 1 ? length(bars[0]) : 0;
   const notes = [];
-  const check = [];
   bars.forEach((bar, i) => {
-    const total = length(bar);
-    const short = full - total;
-    const isEdge = (i === 0 && pick) || i === bars.length - 1;
-    if (Math.abs(short) > 0.01 && !isEdge) check.push(i + (pick ? 0 : 1));
-    bar.forEach((n, k) => notes.push({ m: n.m, d: n.d, p: k === 0 && i % 4 === (pick ? 1 : 0) }));
+    bar.forEach((n, k) =>
+      notes.push({ m: n.m, d: n.d, p: k === 0 && i % 4 === (pick ? 1 : 0), bar: k === 0 }),
+    );
   });
   if (notes.length) notes[0].p = true;
-  return { title, credit: "", time, pick, bpm, flats, notes, check };
+  return { title, credit: "", time, pick, bpm, flats, notes };
 }
 
 /** The time signature that most bars agree on. */
@@ -450,6 +456,33 @@ function ovalPoints(rx, ry, rim = false, degrees = -22) {
   return pts;
 }
 
+/** Erasing a staff line can cut a whole note into a left and a right half: puts those pairs back together. */
+function splitOvals(blobs, gap) {
+  const halves = blobs.filter(
+    (b) => b.h > gap * 0.55 && b.h < gap * 1.4 && b.w > gap * 0.3 && b.w < gap * 1.1,
+  );
+  const pairs = [];
+  for (const left of halves) {
+    const right = halves.find(
+      (b) => b.x0 > left.x1 && b.x0 - left.x1 < gap * 0.8 && Math.abs(b.y - left.y) < gap * 0.25,
+    );
+    if (!right) continue;
+    const pair = {
+      x0: left.x0,
+      x1: right.x1,
+      y0: Math.min(left.y0, right.y0),
+      y1: Math.max(left.y1, right.y1),
+      area: left.area + right.area,
+    };
+    pair.w = pair.x1 - pair.x0 + 1;
+    pair.h = pair.y1 - pair.y0 + 1;
+    pair.x = (pair.x0 + pair.x1) / 2;
+    pair.y = (pair.y0 + pair.y1) / 2;
+    pairs.push(pair);
+  }
+  return pairs;
+}
+
 /** Finds solid and open note heads by testing every line and space along the staff. */
 function findHeads(ctx, from) {
   const { page, ink, clean, staff, gap, blobs } = ctx;
@@ -525,7 +558,7 @@ function findHeads(ctx, from) {
     }
   }
   // whole notes have no stem, so they stand alone as an oval patch with a light middle
-  for (const b of blobs) {
+  for (const b of [...blobs, ...splitOvals(blobs, gap)]) {
     if (
       b.x0 < from ||
       b.x1 > staff.right ||
@@ -583,7 +616,9 @@ function countTails({ clean, gap }, head, stem, up) {
 function readStaff(ctx) {
   const { staff, strokes, blobs, gap, first, options } = ctx;
   const signs = Math.min(7, Math.abs(options.key || 0));
-  const start = staff.left + gap * (3.3 + signs * 0.95 + (first && options.hasTime !== false ? 2.5 : 0));
+  const start =
+    staff.left +
+    gap * (3.3 + (signs ? 1.2 + signs * 1.1 : 0) + (first && options.hasTime !== false ? 2.6 : 0));
   const heads = findHeads(ctx, start);
   const notes = [];
   for (const head of heads) {
@@ -707,7 +742,8 @@ function isBarLine(s, staff, gap) {
 }
 
 /** A sharp, flat or natural standing just left of a note: 1, -1, 0, or null for none. */
-function signBefore({ blobs, clean, gap }, note) {
+function signBefore(ctx, note) {
+  const { blobs, gap } = ctx;
   const parts = blobs.filter(
     (b) =>
       b.x1 < note.x - gap * 0.5 &&
@@ -721,7 +757,11 @@ function signBefore({ blobs, clean, gap }, note) {
       b.w > gap * 0.4,
   );
   const b = parts.sort((p, q) => q.x - p.x)[0];
-  if (!b) return null;
+  return b ? signKind(ctx, b) : null;
+}
+
+/** Tells signs apart by where their ink sits: 1 sharp, -1 flat, 0 natural. */
+function signKind({ clean, gap }, b) {
   const inkIn = (y0, y1) => {
     let lo = b.x1;
     let hi = b.x0;
@@ -744,6 +784,33 @@ function signBefore({ blobs, clean, gap }, note) {
   return upper < gap * 0.35 && lower > gap * 0.5 ? -1 : 1;
 }
 
+/**
+ * Counts the sharps or flats beside the clef: 2 for two sharps, -1 for one flat.
+ * They stand in a row, close together, before the time signature or the first note.
+ */
+function readKeySignature(ctx) {
+  const { staff, blobs, gap } = ctx;
+  const signs = blobs
+    .filter((b) => {
+      const top = staff.top(b.x);
+      const inPlace = b.x0 > staff.left + gap * 2.6 && b.x0 < staff.left + gap * 11;
+      const onStaff = b.y0 > top - gap * 2 && b.y1 < top + gap * 5.5;
+      return inPlace && onStaff && b.h > gap * 1.9 && b.h < gap * 3.5 && b.w > gap * 0.45 && b.w < gap * 1.3;
+    })
+    .sort((p, q) => p.x - q.x);
+  let count = 0;
+  let edge = staff.left + gap * 5.2; // the first sign follows the clef closely
+  let kind = 0;
+  for (const sign of signs) {
+    const now = signKind(ctx, sign);
+    if (sign.x0 > edge || !now || (kind && now !== kind)) break;
+    kind = now;
+    count++;
+    edge = sign.x1 + gap * 0.6;
+  }
+  return kind * Math.min(6, count);
+}
+
 function restLength(b, { staff, gap, strokes, clean }, start) {
   if (b.x0 < start || b.x1 > staff.right) return 0;
   const top = staff.top(b.x);
@@ -755,6 +822,7 @@ function restLength(b, { staff, gap, strokes, clean }, start) {
   }
   if (middle < 1.4 || middle > 2.7) return 0;
   if (
+    w < 0.9 &&
     strokes.some(
       (s) => s.x >= b.x0 - 1 && s.x <= b.x1 + 1 && s.x1 - s.x0 < gap * 0.3 && s.y1 - s.y0 > gap * 2.5,
     )

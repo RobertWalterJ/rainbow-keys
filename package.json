@@ -11,5 +11,16 @@
   },
   "prettier": {
     "printWidth": 110
+  },
+  "license": "MIT",
+  "repository": "github:RobertWalterJ/rainbow-keys",
+  "homepage": "https://robertwalterj.github.io/rainbow-keys/",
+  "engines": {
+    "node": ">=20"
+  },
+  "exports": {
+    "./music/*": "./js/music/*",
+    "./draw/*": "./js/draw/*",
+    "./data/*": "./js/data/*"
   }
 }

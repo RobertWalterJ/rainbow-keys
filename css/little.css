@@ -1,0 +1,211 @@
+/* Star friends, sleeping stars for rests, and the screens for little ones. */
+.friend {
+  display: block;
+  overflow: visible;
+}
+.bl.rest {
+  background: #2c4a6e14;
+  border: 0;
+  overflow: visible;
+}
+.bl.rest .friend {
+  width: min(38px, 88%);
+}
+.bl.rest .friend,
+.nt.night .friend {
+  transform-origin: 50% 60%;
+}
+.bl.rest::after,
+.nt.night::after {
+  content: "z";
+  position: absolute;
+  right: 12%;
+  top: 6px;
+  font:
+    600 15px/1 Fredoka,
+    sans-serif;
+  color: #54708f;
+}
+.nap {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.nt.night {
+  left: 0;
+  width: 100%;
+  place-items: center;
+  align-content: center;
+  background: #17345ab8;
+}
+.nt.night::before {
+  display: none;
+}
+.nt.night .friend {
+  width: min(40px, 100%);
+  height: min(40px, 90%);
+  margin: 0;
+}
+.nt.night::after {
+  color: #fff;
+  right: calc(50% - 38px);
+}
+
+.opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.opts .extra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex-basis: 100%;
+}
+.home header {
+  flex-wrap: wrap;
+}
+.homeact {
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+.homeact .pill {
+  background: #ffffffc9;
+  color: #0d3a40;
+  padding-inline: 13px;
+}
+.homeact .pill[aria-pressed="true"] {
+  background: #ffd23a;
+}
+
+.little {
+  display: grid;
+  gap: 18px;
+}
+.lgames {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 156px), 1fr));
+  gap: 12px;
+}
+.lgame {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 6px;
+  padding: 16px 12px 18px;
+  border-radius: 28px;
+  background: var(--card);
+  text-align: center;
+  transition: transform 0.16s var(--spring);
+}
+.lgame:active {
+  transform: scale(0.95);
+}
+.lgame .friend {
+  width: 84px;
+}
+.lgame b {
+  font:
+    600 19px/1.2 Fredoka,
+    sans-serif;
+}
+.lgame span {
+  font:
+    500 14px/1.4 Nunito,
+    sans-serif;
+  color: var(--soft);
+}
+.lstage {
+  position: relative;
+  grid-row: 1/-1;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: var(--tq);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background 0.5s;
+  margin-top: calc(-1 * var(--st));
+}
+.lstage:has(+ .lkeys) {
+  grid-row: 1/5;
+}
+.lkeys {
+  --kh: min(34vh, 240px);
+  padding-bottom: calc(12px + var(--sb));
+}
+.lstage.night {
+  background: #17345a;
+}
+.lhero .friend {
+  width: min(62vw, 46vh);
+}
+.lhero .asleep {
+  animation: breathe 3.4s ease-in-out infinite;
+}
+@keyframes breathe {
+  50% {
+    transform: scale(1.06);
+  }
+}
+.lhold {
+  position: absolute;
+  left: 8px;
+  top: calc(8px + var(--st));
+  color: #fff;
+  background: #0003;
+}
+.lhold.holding {
+  background: #000a;
+  transform: scale(1.25);
+  transition: 0.9s;
+}
+.lbit,
+.lbig {
+  position: absolute;
+  width: 46px;
+  pointer-events: none;
+}
+.lbig {
+  width: min(30vw, 150px);
+}
+.lnext {
+  position: absolute;
+  bottom: calc(96px + var(--sb));
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.lnext i,
+.lnext .friend {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+.lnext i {
+  background: var(--c);
+  border: 4px solid #fff;
+}
+.lsongs {
+  position: absolute;
+  inset: auto 0 calc(16px + var(--sb));
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-inline: 12px;
+  scrollbar-width: none;
+}
+.lsongs .pill {
+  background: #ffffffc9;
+  color: #0d3a40;
+  flex: none;
+}
+.lsongs .pill[aria-pressed="true"] {
+  background: #0d3a40;
+  color: #fff;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lhero .asleep {
+    animation: none;
+  }
+}

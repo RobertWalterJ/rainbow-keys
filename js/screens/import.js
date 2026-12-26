@@ -4,13 +4,20 @@ import { $, esc, show, bar } from "../ui.js";
 import { staffSVG } from "../draw/notation.js";
 import { parseABC } from "../music/abc.js";
 import { fitToPiano } from "../music/fit.js";
-import { readMusicFile } from "../music/files.js";
+import { readMusicFile, isPicture } from "../music/files.js";
 import { player } from "./player.js";
+import { scanner } from "./scanner.js";
+import { editor, emptySong } from "./editor.js";
 
 export function importer() {
-  show(
-    `<div class="sheet">${bar("Add music")}<div class="wrap"><label class="drop" id="drop"><h2>Choose a music file</h2><span class="soft">MusicXML, MXL, MIDI or ABC</span><input type="file" id="file" style="max-width:290px"></label><label>Or paste ABC text<textarea id="abc" rows="6" spellcheck="false" placeholder="T:My tune&#10;M:4/4&#10;L:1/4&#10;K:C&#10;C C G G | A A G2 |">${esc(S.paste)}</textarea></label><div><button class="btn go" id="read">Read this tune</button></div><div id="res" aria-live="polite" style="display:grid;gap:16px"></div></div></div>`,
-  );
+  show(`<div class="sheet">${bar("Add music")}<div class="wrap addmusic">
+    <label class="drop" id="drop"><h2>Scan or open sheet music</h2><span class="soft">A photo, a PDF, or a music file (MusicXML, MIDI, ABC)</span><span class="btn go">Choose a file or photo</span><input type="file" id="file"></label>
+    <div class="rowf"><label class="btn" id="cam">Take a photo<input type="file" id="shot" accept="image/*" capture="environment"></label><button class="btn" id="write">Write or play a tune</button></div>
+    <label>Or paste ABC text<textarea id="abc" rows="6" spellcheck="false" placeholder="T:My tune&#10;M:4/4&#10;L:1/4&#10;K:C&#10;C C G G | A A G2 |">${esc(S.paste)}</textarea></label>
+    <div><button class="btn" id="read">Read this text</button></div>
+    <div id="res" aria-live="polite" style="display:grid;gap:16px"></div></div></div>`);
+  $("#write").onclick = () => editor(emptySong());
+  $("#shot").onchange = (e) => take(e.target.files[0]);
   const fail = (e) =>
     ($("#res").innerHTML = `<p class="err">${esc(e.message || "That file could not be read.")}</p>`);
   $("#abc").oninput = (e) => {
@@ -24,7 +31,11 @@ export function importer() {
       fail(e);
     }
   };
-  const take = (f) => f && readMusicFile(f).then(chosen).catch(fail);
+  function take(file) {
+    if (!file) return;
+    if (isPicture(file)) scanner(file);
+    else readMusicFile(file).then(chosen).catch(fail);
+  }
   $("#file").onchange = (e) => take(e.target.files[0]);
   const d = $("#drop");
   d.ondragover = (e) => e.preventDefault();

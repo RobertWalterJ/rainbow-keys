@@ -1,4 +1,5 @@
 /** The song player: stars, blocks or notes, with listen, wait-for-me and play-together modes. */
+import { editor } from "./editor.js";
 import { refresh } from "../tabs.js";
 import { state, save } from "../state.js";
 import { $, $$, esc, over, I, toast, calm, confetti, show, close, bar, whenClosed } from "../ui.js";
@@ -7,7 +8,7 @@ import { got } from "../progress.js";
 import { Sound } from "../audio/sound.js";
 import { ON_TOY, toyKey } from "../data/songs.js";
 import { LOW, HIGH, isBlack, COL, nameOf, cv, WHITES } from "../music/pitch.js";
-import { STAR } from "../draw/stars.js";
+import { STAR, starFriend } from "../draw/stars.js";
 import { keyboard } from "../draw/keyboard.js";
 import { staffSVG, layoutBars } from "../draw/notation.js";
 import { finish } from "./games.js";
@@ -39,11 +40,14 @@ function smallRange(notes) {
 
 /* ---- page ---- */
 
-function optionsHTML(song, canZoom) {
+const OPTIONS_BUTTON =
+  '<button class="ico" id="more" aria-label="Options" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 8h9m6 0h1M4 16h1m6 0h9"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></svg></button>';
+
+function optionsHTML(song, canZoom, ownSongButtons) {
   const views = VIEWS.map(([view, label]) => `<button data-view="${view}">${label}</button>`).join("");
   const toy = ON_TOY[song.id] ? '<button class="pill" id="toy">On the toy</button>' : "";
   const zoom = canZoom ? '<button class="pill" id="zoom" aria-pressed="false">Big keys</button>' : "";
-  return `<span class="seg" role="group" aria-label="View">${views}</span><button class="pill" id="col">Colours</button><button class="pill" id="let">Letters</button><button class="pill" id="full" aria-pressed="false">Full page</button>${toy}${zoom}${micBtn()}`;
+  return `<span class="seg" role="group" aria-label="View">${views}</span>${micBtn()}<span class="extra" hidden><button class="pill" id="col">Colours</button><button class="pill" id="let">Letters</button><button class="pill" id="full" aria-pressed="false">Full page</button>${toy}${zoom}${ownSongButtons}</span>`;
 }
 
 function phraseButtonsHTML(count) {
@@ -57,9 +61,11 @@ function phraseButtonsHTML(count) {
 
 function pageHTML(song, phraseCount, canZoom) {
   const isMine = state.mine.some((mine) => mine.id === song.id);
-  const remove = isMine ? '<button class="pill" id="del">Remove</button>' : "";
-  return `${bar(song.title, remove)}
-  <div class="opts scroll">${optionsHTML(song, canZoom)}</div>
+  const remove = isMine
+    ? '<button class="pill" id="edit">Edit</button><button class="pill" id="del">Remove</button>'
+    : "";
+  return `${bar(song.title, OPTIONS_BUTTON)}
+  <div class="opts">${optionsHTML(song, canZoom, remove)}</div>
   <div id="stage"></div><div class="kwrap"><div id="kb" style="--kh:min(20vh,150px)"></div></div>
   <div class="dock"><div class="big"><button class="btn" id="listen"></button><button class="btn" id="with"></button><button class="btn go" id="gotit">${I.hand}Got it</button></div><div class="scroll"><span class="tempo"><button id="slow" aria-label="Slower">−</button><span id="tp"></span><button id="fast" aria-label="Faster">+</button></span>${phraseButtonsHTML(phraseCount)}</div></div>`;
 }
@@ -74,13 +80,22 @@ function fallingStarHTML(note, whites, columnWidth, pixelsPerBeat) {
   return `<div class="nt ${black ? "b" : ""}" data-i="${note.i}" style="left:${column * columnWidth}%;width:${columnWidth}%;bottom:${note.t * pixelsPerBeat}px;height:${height}px"><svg viewBox="-12 -12 24 24"><path d="${STAR}" fill="${black ? "#16191a" : "#fff36b"}" stroke="${black ? "#fff" : "#0d3a40"}" stroke-width="1.500" stroke-linejoin="round"/></svg></div>`;
 }
 
+/** A rest is a band of night sky with a sleeping star, as tall as the rest is long. */
+function fallingRestHTML(note, pixelsPerBeat) {
+  const height = Math.max(26, note.d * pixelsPerBeat - 8);
+  return `<div class="nt night" data-i="${note.i}" style="bottom:${note.t * pixelsPerBeat}px;height:${height}px">${starFriend("asleep", "#cfdcf2")}</div>`;
+}
+
 function starsHTML(notes, low, high, pixelsPerBeat) {
   const whites = WHITES.filter((midi) => midi >= low && midi <= high);
   const columnWidth = 100 / whites.length;
   const columns = whites.map((midi) => `<div class="col" style="--c:${COL[nameOf(midi)]}"></div>`).join("");
   const stars = notes
-    .filter((note) => note.m !== null)
-    .map((note) => fallingStarHTML(note, whites, columnWidth, pixelsPerBeat))
+    .map((note) =>
+      note.m === null
+        ? fallingRestHTML(note, pixelsPerBeat)
+        : fallingStarHTML(note, whites, columnWidth, pixelsPerBeat),
+    )
     .join("");
   return `${columns}<div class="layer">${stars}</div>`;
 }
@@ -101,7 +116,7 @@ function joinPieces(pieces) {
 function blockHTML(piece, { unit, colour, letters, flats, carriedOver }) {
   const size = `--d:${piece.d};--u:${unit}px`;
   if (piece.m === null) {
-    return `<button class="bl rest" data-i="${piece.i}" style="${size}" aria-label="Rest"></button>`;
+    return `<button class="bl rest" data-i="${piece.i}" style="${size}" aria-label="Rest">${starFriend("asleep", "#cfdcf2")}</button>`;
   }
   const look = colour ? cv(piece.m) : "--c:#fff;--on:#0d3a40;border:3px solid #0d3a40";
   const name = nameOf(piece.m, flats);
@@ -267,8 +282,20 @@ export function player(song, options = {}) {
 
   /* ---- playing ---- */
 
+  /** The sleeping star breathes for about as long as the rest lasts. */
+  function showNap(rest) {
+    const star = $(`[data-i="${rest.i}"] .friend, [data-i="${rest.i}"] .nap`, stage);
+    star?.animate?.([{ scale: 1 }, { scale: calm ? 1 : 1.35 }, { scale: 1 }], {
+      duration: Math.max(700, (rest.d * 60000) / song.bpm),
+      easing: "ease-in-out",
+    });
+  }
+
   function skipRests() {
-    while (session.current < session.to && notes[session.current].m === null) session.current++;
+    while (session.current < session.to && notes[session.current].m === null) {
+      showNap(notes[session.current]);
+      session.current++;
+    }
   }
 
   function restart() {
@@ -387,7 +414,10 @@ export function player(song, options = {}) {
 
   /** Sounds and lights up a note as playback reaches it. */
   function sound(note) {
-    if (note.m === null) return;
+    if (note.m === null) {
+      showNap(note);
+      return;
+    }
     if (session.mode === "listen") Sound.note(note.m, (note.d * 60) / song.bpm);
     const lit = (note.d * 60000) / song.bpm / (session.tempo / 100) - 70;
     keys.flash(note.m, Math.max(130, lit));
@@ -497,6 +527,12 @@ export function player(song, options = {}) {
       const full = over.classList.toggle("full");
       event.currentTarget.setAttribute("aria-pressed", full);
     };
+    $("#more").onclick = (event) => {
+      const extra = $(".extra");
+      extra.hidden = !extra.hidden;
+      event.currentTarget.setAttribute("aria-expanded", !extra.hidden);
+    };
+    $("#edit")?.addEventListener("click", () => editor(song));
     $("#toy")?.addEventListener("click", explainToy);
     $("#del")?.addEventListener("click", removeSong);
   }

@@ -1,7 +1,56 @@
+<img src="icons/logo.svg" width="96" alt="A smiling star on seven rainbow stripes">
+
 # Rainbow Keys
 
-A companion app for a 25-key rainbow toy piano: coloured sheet music, falling stars, a ten-stage learning path, and MusicXML, MIDI and ABC import. Plain HTML, CSS and JavaScript with no build step.
+A free companion app for the 25-key rainbow toy piano (the LeapFrog Twinkle Lights Learning Piano), and for anyone who learns well with colour. It shows music as falling stars, colour blocks or real sheet music, always with the same note names and the same colours as the keys.
 
-Run locally: `python3 -m http.server` in this folder.
+**Open it:** https://robertwalterj.github.io/rainbow-keys/
 
-Not connected with LeapFrog. Music symbols come from Bravura by Steinberg, SIL Open Font License 1.1 (`LICENSE-Bravura.txt`).
+On a phone, open the link in Chrome and choose **Add to Home screen**. After the first visit it works offline.
+
+## What it does
+
+- **Little ones:** screens for about one to three years old, with nothing to read and no wrong answers. The phone listens to the real piano and answers with stars.
+- **Learn:** a path of small steps, from two notes to reading real notation. Colour and letter help fades as reading grows.
+- **Songs:** 25 public-domain and traditional tunes. The app waits for each note, plays it for you, or plays along with you.
+- **Explore:** scales and modes from major to Dorian to Hijaz, time signatures, tempo, rhythm patterns and ear training.
+- **Add music:** scan a photo or PDF of printed sheet music, open MusicXML, MIDI or ABC, or play a tune in and edit it.
+- **Hears you play:** through the phone's microphone, or a USB or Bluetooth MIDI keyboard.
+
+There are no accounts, adverts, tracking or purchases. Your music, pictures and sound stay on your device.
+
+## About the scanner
+
+It reads clean, printed music with one melody line. In our tests on 26 computer-engraved pages it read about 99 in 100 notes correctly, and slightly fewer when the same pages were blurred, tilted and shaded to look like photos. Old, handwritten or crowded piano scores will have more mistakes. Bars that do not add up are marked, and any note can be fixed in the editor.
+
+## Run it yourself
+
+No build step and nothing to install. Any static file server works:
+
+```sh
+git clone https://github.com/RobertWalterJ/rainbow-keys
+cd rainbow-keys
+npm start        # serves http://localhost:8080
+npm test         # Node 20 or newer
+```
+
+## How the code is laid out
+
+| Folder                       | What is there                                                                 |
+| ---------------------------- | ----------------------------------------------------------------------------- |
+| `js/main.js`, `tabs.js`      | Start-up and the bottom tabs                                                  |
+| `js/screens/`                | One file for each screen or game                                              |
+| `js/music/`                  | Pitch names, scales, file readers, the scanner. No page code, so easy to test |
+| `js/draw/`                   | The keyboard, notation, piano lid and stars, drawn as SVG and HTML            |
+| `js/audio/`                  | The synthesiser, microphone and pitch detection                               |
+| `js/data/`                   | Songs, learning stages and music symbols                                      |
+| `js/state.js`, `progress.js` | What is saved on the device, stars, and spaced review                         |
+| `tests/`                     | Unit tests                                                                    |
+
+Want to add a song, a scale or a stage? See [CONTRIBUTING.md](CONTRIBUTING.md). It takes a few lines.
+
+## Licence
+
+The code is under the [MIT Licence](LICENSE). Music symbols come from [Bravura](https://github.com/steinbergmedia/bravura) by Steinberg, under the [SIL Open Font License](LICENSE-Bravura.txt). The songs are in the public domain or traditional. PDF pages are opened with [PDF.js](https://mozilla.github.io/pdf.js/) by Mozilla (Apache 2.0), loaded only when you open a PDF.
+
+This is a home-made project. It is not connected with, or endorsed by, LeapFrog.

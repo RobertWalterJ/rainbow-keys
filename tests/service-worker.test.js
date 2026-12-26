@@ -15,11 +15,15 @@ async function shellList() {
       addEventListener: (type, handler) => (handlers[type] = handler),
       skipWaiting: () => {},
     },
+    // sw.js asks for fresh copies with Request; the path is all this test needs.
+    Request: function (path) {
+      this.path = path;
+    },
     caches: { open: async () => ({ addAll: async (list) => (saved = [...list]) }) },
   });
   handlers.install({ waitUntil: (promise) => (installed = promise) });
   await installed;
-  return saved.map((path) => path.replace(/^\.\//, ""));
+  return saved.map(({ path }) => path.replace(/^\.\//, ""));
 }
 
 test("every script is saved for offline use", async () => {

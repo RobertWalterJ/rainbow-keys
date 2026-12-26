@@ -1,0 +1,159 @@
+/* Adding, scanning and editing music. */
+.addmusic {
+  display: grid;
+  gap: 18px;
+}
+.drop input,
+#cam input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.drop,
+#cam {
+  position: relative;
+  cursor: pointer;
+}
+.drop:focus-within,
+#cam:focus-within {
+  outline: 3px solid var(--go);
+  outline-offset: 2px;
+}
+.scanpage {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  align-items: start;
+}
+.scanpic {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #fff;
+}
+.scanpic canvas,
+#scan canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.scanpic canvas {
+  max-height: 60vh;
+  object-fit: contain;
+}
+.scanpic.reading::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #4fc4c400 0 40%, #4fc4c4a0 50%, #4fc4c400 60%) 100% 0 / 300% 100%;
+  animation: sweep 1.6s linear infinite;
+}
+@keyframes sweep {
+  to {
+    background-position: 0 0;
+  }
+}
+.scanask {
+  display: grid;
+  gap: 12px;
+}
+.scanask label {
+  display: grid;
+  gap: 4px;
+}
+
+.edtop {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 4px max(12px, var(--sr)) 8px max(12px, var(--sl));
+}
+.edtop input,
+.edtop select {
+  width: auto;
+  padding: 8px 10px;
+  min-height: 44px;
+}
+.edtop #title {
+  flex: 1 1 100%;
+}
+.edtop #bpm {
+  width: 76px;
+}
+.edtop label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+.btn.sm {
+  min-height: 44px;
+  padding: 6px 16px;
+}
+.edstage .score {
+  padding-bottom: 24px;
+}
+#check {
+  max-width: none;
+  padding: 8px 14px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+#check:empty {
+  display: none;
+}
+#check .pill {
+  background: #ffe49a;
+  color: #4a3200;
+}
+#scan {
+  max-height: 42%;
+  overflow: auto;
+  border-bottom: 3px solid var(--tq);
+}
+.lens {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+}
+.lens button {
+  color: #0d3a40;
+  min-height: 48px;
+  border-radius: 14px;
+  background: #e9f8f7;
+  font-weight: 500;
+  font-size: 14px;
+  display: grid;
+  place-items: center;
+  padding: 2px;
+}
+.lens button[aria-pressed="true"] {
+  background: #ffd23a;
+  color: #0d3a40;
+}
+.lens svg {
+  height: 38px;
+}
+.eddock .seg {
+  justify-self: start;
+}
+@media (max-height: 520px) {
+  .edacts,
+  .eddock .seg {
+    display: inline-flex;
+  }
+  .eddock {
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+  }
+}
+
+@media (min-width: 640px) {
+  .edtop #title {
+    flex: 1 1 160px;
+  }
+}

@@ -10,13 +10,16 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="theme-color" content="#4fc4c4" />
     <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="icon" href="icons/icon-192.png" />
+    <link rel="icon" href="icons/logo.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="icons/icon-192.png" />
     <link
       href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="css/explore.css" />
+    <link rel="stylesheet" href="css/little.css" />
+    <link rel="stylesheet" href="css/editor.css" />
   </head>
   <body>
     <div id="app">
@@ -42,6 +45,11 @@
               d="M9 18V6l11-2v12M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3Zm11-2a3 3 0 1 1-3-3 3 3 0 0 1 3 3Z"
             /></svg
           >Songs
+        </button>
+        <button id="tab-explore" data-tab="explore">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18Zm4 5-2.500 5.500L8 16l2.500-5.500Z" /></svg
+          >Explore
         </button>
         <button id="tab-guide" data-tab="guide">
           <svg viewBox="0 0 24 24">

@@ -11,6 +11,10 @@ import { starRow } from "../draw/stars.js";
 import { keyboard } from "../draw/keyboard.js";
 import { oneNote } from "../draw/notation.js";
 import { player } from "./player.js";
+import { scaleScreen } from "./scale.js";
+import { beatScreen, patternScreen } from "./beat.js";
+import { earGame } from "./ear.js";
+import { SCALES, PATTERNS } from "../music/theory.js";
 
 /**
  * Awards the stars and shows the win screen.
@@ -77,6 +81,16 @@ export function runAct(stage, index) {
     echoGame({ title, set: stage.set, len: act[2], id, more });
   } else if (kind === "rhythm") {
     rhythmGame({ title, lv: act[2], id, more });
+  } else if (kind === "scale") {
+    const scale = SCALES.find((item) => item.id === act[2]);
+    scaleScreen({ title, scale, root: act[3], id, more });
+  } else if (kind === "beat") {
+    beatScreen({ title, time: [act[2], act[3]], id, more });
+  } else if (kind === "pattern") {
+    const pattern = PATTERNS.find((item) => item.name === act[2]);
+    patternScreen({ title, pattern, id, more });
+  } else if (kind === "ear") {
+    earGame({ title, kind: act[2], id, more });
   } else {
     const style = act[2];
     findGame({ title, cards: findCards(stage).map((midi) => [midi, style]), id, more });

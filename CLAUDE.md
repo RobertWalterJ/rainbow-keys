@@ -6,6 +6,8 @@ Companion app for a 25-key rainbow toy piano (LeapFrog Twinkle Lights Learning P
 
 See README.md for the folders. ES modules, no bundler. `js/music/` and `js/data/` must stay free of page code so that `npm test` can load them.
 
+`vendor/` is written by `scripts/vendor.mjs` (`npm run vendor`); never edit it by hand. PDF.js is not in the offline shell.
+
 - Scanner: `js/music/scan.js` (classical image processing, sizes in staff gaps), run by `scan-worker.js`, opened by `pictures.js`. It is tuned on engraved single-line music. Re-test on several scores before changing a threshold.
 - Rests are shown to children as a sleeping star; the notation keeps the real rest symbol.
 - Little ones (`js/screens/little.js`): no reading, no failure, hold to leave, built for the microphone.

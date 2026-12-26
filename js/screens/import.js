@@ -6,7 +6,8 @@ import { parseABC } from "../music/abc.js";
 import { fitToPiano } from "../music/fit.js";
 import { readMusicFile, isPicture } from "../music/files.js";
 import { player } from "./player.js";
-import { scanner } from "./scanner.js";
+import { reader } from "./reader.js";
+import { addSheet } from "../sheets.js";
 import { editor, emptySong } from "./editor.js";
 
 export function importer() {
@@ -33,7 +34,7 @@ export function importer() {
   };
   function take(file) {
     if (!file) return;
-    if (isPicture(file)) scanner(file);
+    if (isPicture(file)) addSheet(file).then(reader);
     else readMusicFile(file).then(chosen).catch(fail);
   }
   $("#file").onchange = (e) => take(e.target.files[0]);

@@ -29,11 +29,28 @@ function splitLength(length) {
   return pieces;
 }
 
-/** Position on the treble staff, counted in lines and spaces. 0 is the bottom line (E). */
-function staffStep(midi, flats) {
-  const letter = nameOf(midi, flats)[0];
-  const octave = Math.floor(midi / 12) - 1;
-  return 7 * octave + "CDEFGAB".indexOf(letter) - 30;
+// The bottom line of each staff (E4 and G2), counted in white keys from C0.
+const BOTTOM_LINE = { treble: 30, bass: 18 };
+const MIDDLE_C = 60;
+
+/**
+ * Which staff a key is written on, and at what pitch.
+ *
+ * "treble" writes the piano's lowest key as middle C. "bass" and "grand" write everything an octave lower, so the
+ * middle red key is middle C: the left half of the piano belongs to the left hand and the bass clef.
+ */
+function placeKey(midi, clef = "treble") {
+  if (clef === "treble") return { staff: "treble", written: midi };
+  const written = midi - 12;
+  return { staff: clef === "grand" && written >= MIDDLE_C ? "treble" : "bass", written };
+}
+
+/** Position on a staff, counted in lines and spaces. 0 is the bottom line. */
+function staffStep(midi, flats, clef) {
+  const { staff, written } = placeKey(midi, clef);
+  const letter = nameOf(written, flats)[0];
+  const octave = Math.floor(written / 12) - 1;
+  return 7 * octave + "CDEFGAB".indexOf(letter) - BOTTOM_LINE[staff];
 }
 
 const stepY = (staffTop, step) => staffTop + STAFF_HEIGHT - step * STEP_HEIGHT;
@@ -87,7 +104,7 @@ export function layoutBars(song, notes, startTime) {
 
 /** Which accidental sign a note needs, given the accidentals already written in this bar. */
 function accidentalSign(piece, mark, written) {
-  const before = written[piece.step] || "";
+  const before = written[piece.staff + piece.step] || "";
   if (piece.tied || mark === before) return "";
   if (mark === "♯") return "sharp";
   if (mark === "♭") return "flat";
@@ -95,19 +112,24 @@ function accidentalSign(piece, mark, written) {
 }
 
 /** Sets the staff position, accidental and natural width of every piece, and the width of the bar. */
-function measureBar(bar, flats) {
+function measureBar(bar, flats, clef) {
   const written = {};
+  let staff;
   bar.width = 14;
   for (const piece of bar.p) {
     if (piece.m !== null) {
-      piece.step = staffStep(piece.m, flats);
+      piece.staff = placeKey(piece.m, clef).staff;
+      piece.step = staffStep(piece.m, flats, clef);
       const mark = nameOf(piece.m, flats)[1] || "";
       piece.accidental = accidentalSign(piece, mark, written);
-      written[piece.step] = mark;
+      written[piece.staff + piece.step] = mark;
     }
     piece.width = 12 + 10 * Math.sqrt(piece.d) + (piece.accidental ? 11 : 0);
     bar.width += piece.width;
   }
+  // A rest belongs to the hand that was playing, or to the hand that plays next.
+  staff = bar.p.find((piece) => piece.staff)?.staff || (clef === "bass" ? "bass" : "treble");
+  for (const piece of bar.p) staff = piece.staff ||= staff;
 }
 
 /** Fills each line of music with as many bars as fit. */
@@ -135,12 +157,12 @@ function justifyLine(line, lead, pageWidth, isLast) {
   return { stretch, end };
 }
 
-function placePieces(bar, left, staffTop, stretch) {
+function placePieces(bar, left, staffTops, stretch) {
   let cursor = left + 8 * stretch;
   for (const piece of bar.p) {
     piece.x = cursor + (piece.accidental ? 11 : 0) + 8;
     cursor += piece.width * stretch;
-    if (piece.m !== null) piece.y = stepY(staffTop, piece.step);
+    if (piece.m !== null) piece.y = stepY(staffTops[piece.staff], piece.step);
   }
 }
 
@@ -169,14 +191,16 @@ function noteHead(x, y, kind, fill, edge) {
 
 const dot = (x, y) => `<circle cx="${x}" cy="${y}" r="1.900" fill="${INK}"/>`;
 
-function barLine(x, staffTop, width) {
-  return `<path d="M${x} ${staffTop}V${staffTop + STAFF_HEIGHT}" stroke="${INK}" stroke-width="${width}"/>`;
+/** A bar line. In a grand staff it runs through both staves. */
+function barLine(x, staffTops, width) {
+  const tops = Object.values(staffTops);
+  return `<path d="M${x} ${Math.min(...tops)}V${Math.max(...tops) + STAFF_HEIGHT}" stroke="${INK}" stroke-width="${width}"/>`;
 }
 
-function staffLines(staffTop, end) {
+function staffLines(staffTop, end, start = 2) {
   let svg = "";
   for (let i = 0; i < 5; i++) {
-    svg += `<path d="M2 ${staffTop + i * LINE_GAP}H${end}" stroke="${INK}" stroke-width="1" opacity=".75"/>`;
+    svg += `<path d="M${start} ${staffTop + i * LINE_GAP}H${end}" stroke="${INK}" stroke-width="1" opacity=".75"/>`;
   }
   return svg;
 }
@@ -188,6 +212,12 @@ function timeSignature(time, staffTop) {
   return upper + lower;
 }
 
+/** The curly brace that joins the two staves of piano music. */
+function brace(top, bottom) {
+  const stretch = (bottom - top) / 40; // the outline is 40 units tall
+  return `<path d="${GLYPH.brace[0]}" transform="translate(1 ${top}) scale(${(7 / GLYPH.brace[1]).toFixed(2)} ${stretch.toFixed(3)})" fill="${INK}"/>`;
+}
+
 /** Runs of two or more notes shorter than a quarter that fall inside the same beat. */
 function beamGroups(pieces, beat) {
   const beatOf = (piece) => Math.floor((piece.at + 1e-3) / beat);
@@ -197,7 +227,12 @@ function beamGroups(pieces, beat) {
     if (!beamable(pieces[i])) continue;
     const group = [pieces[i]];
     const groupBeat = beatOf(pieces[i]);
-    while (pieces[i + 1] && beamable(pieces[i + 1]) && beatOf(pieces[i + 1]) === groupBeat) {
+    while (
+      pieces[i + 1] &&
+      beamable(pieces[i + 1]) &&
+      pieces[i + 1].staff === pieces[i].staff &&
+      beatOf(pieces[i + 1]) === groupBeat
+    ) {
       group.push(pieces[++i]);
     }
     if (group.length > 1) groups.push(group);
@@ -332,14 +367,25 @@ function noteGroup(piece, lineTop, lineHeight, content) {
   return `<g class="g" data-i="${piece.i}"><rect class="halo" x="${piece.x - 14}" y="${lineTop + 6}" width="28" height="${lineHeight - 12}" rx="12" fill="#8adfdc" opacity="0" style="mix-blend-mode:multiply"/><rect x="${piece.x - 13}" y="${lineTop}" width="26" height="${lineHeight}" fill="#0000"/>${content}</g>`;
 }
 
-/** Vertical room for every line of music, chosen so the highest and lowest notes fit. */
-function lineMetrics(notes, flats, letters) {
-  const steps = notes.filter((note) => note.m !== null).map((note) => staffStep(note.m, flats));
-  const top = Math.max(26, Math.max(...steps) * STEP_HEIGHT - STAFF_HEIGHT + 26);
-  // Distance from the top line to where the letter labels start.
-  const labelOffset = STAFF_HEIGHT + Math.max(22, -Math.min(...steps) * STEP_HEIGHT + 14);
-  const height = top + labelOffset + (letters ? 26 : 12);
-  return { top, labelOffset, height };
+/**
+ * Vertical room for every line of music, chosen so the highest and lowest notes fit.
+ * `tops` and `labels` give each staff's top line and where its letters start, measured from the top of the line.
+ */
+function lineMetrics(notes, flats, clef, letters) {
+  const tops = {};
+  const labels = {};
+  let height = 0;
+  for (const staff of clef === "grand" ? ["treble", "bass"] : [clef]) {
+    const steps = notes
+      .filter((note) => note.m !== null && placeKey(note.m, clef).staff === staff)
+      .map((note) => staffStep(note.m, flats, clef));
+    const highest = Math.max(0, ...steps);
+    const lowest = Math.min(8, ...steps);
+    tops[staff] = height + Math.max(26, highest * STEP_HEIGHT - STAFF_HEIGHT + 26);
+    labels[staff] = tops[staff] + STAFF_HEIGHT + Math.max(22, -lowest * STEP_HEIGHT + 14);
+    height = labels[staff] + (letters ? 26 : 12);
+  }
+  return { tops, labels, height };
 }
 
 /**
@@ -350,7 +396,8 @@ function lineMetrics(notes, flats, letters) {
  * @param {number} startTime when the first note starts, in quarter notes
  * @param {object} options
  *   width (pixels), scale, colour (coloured heads), letters (names underneath),
- *   meter (time signature), only (no bar lines, for a single note)
+ *   meter (time signature), only (no bar lines, for a single note),
+ *   clef ("treble", "bass" or "grand" for both staves)
  */
 export function staffSVG(song, notes, startTime, options) {
   const scale = options.scale || 1.7;
@@ -360,65 +407,84 @@ export function staffSVG(song, notes, startTime, options) {
   const compound = song.time[1] === 8 && song.time[0] % 3 === 0;
   const beat = compound ? 1.5 : 1;
   // Room for the clef, and for the time signature on the first line.
-  const leadWidth = (first) => 40 + (first && options.meter ? 22 : 0);
+  const clef = options.clef || "treble";
+  const clefX = clef === "grand" ? 14 : 6;
+  const leadWidth = (first) => clefX + 34 + (first && options.meter ? 22 : 0);
 
   const bars = layoutBars(song, notes, startTime);
-  for (const bar of bars) measureBar(bar, flats);
+  for (const bar of bars) measureBar(bar, flats, clef);
   const lines = packLines(bars, pageWidth, leadWidth);
-  const { top, labelOffset, height } = lineMetrics(notes, flats, options.letters);
+  const { tops, labels, height } = lineMetrics(notes, flats, clef, options.letters);
 
   let svg = "";
   let tieFrom = null;
 
   lines.forEach((line, lineIndex) => {
-    const staffTop = lineIndex * height + top;
+    const lineTop = lineIndex * height;
+    const staffTops = {};
+    for (const staff in tops) staffTops[staff] = lineTop + tops[staff];
     const isFirst = lineIndex === 0;
     const isLast = lineIndex === lines.length - 1;
     const lead = leadWidth(isFirst);
     const { stretch, end } = justifyLine(line, lead, pageWidth, isLast);
 
-    svg += staffLines(staffTop, end);
-    svg += glyph("gClef", 6, staffTop + 30);
-    if (isFirst && options.meter) svg += timeSignature(song.time, staffTop);
+    for (const [staff, staffTop] of Object.entries(staffTops)) {
+      svg += staffLines(staffTop, end, clef === "grand" ? 10 : 2);
+      svg += staff === "bass" ? glyph("fClef", clefX, staffTop + 10) : glyph("gClef", clefX, staffTop + 30);
+      if (isFirst && options.meter)
+        svg += `<g transform="translate(${clefX - 6} 0)">${timeSignature(song.time, staffTop)}</g>`;
+    }
+    if (clef === "grand") {
+      svg += brace(staffTops.treble, staffTops.bass + STAFF_HEIGHT) + barLine(10, staffTops, 1.3);
+    }
 
     let x = lead;
     for (const bar of line.bars) {
-      placePieces(bar, x, staffTop, stretch);
+      placePieces(bar, x, staffTops, stretch);
       for (const piece of bar.p) piece.up = piece.m !== null && piece.step < 4;
       // Beams are worked out first because they set stem direction and length.
       const beams = beamGroups(bar.p, beat).map(drawBeam).join("");
 
       for (const piece of bar.p) {
+        const staffTop = staffTops[piece.staff];
+        const labelY = lineTop + labels[piece.staff];
         let symbol;
         if (piece.m === null) {
-          symbol = drawRest(piece, staffTop, staffTop + labelOffset, fullBar, options);
+          symbol = drawRest(piece, staffTop, labelY, fullBar, options);
         } else {
-          symbol = drawNote(piece, staffTop, staffTop + labelOffset, flats, options);
+          symbol = drawNote(piece, staffTop, labelY, flats, options);
           if (piece.tied && tieFrom) svg += drawTie(tieFrom, piece, lineIndex, pageWidth);
           tieFrom = { x: piece.x, y: piece.y, line: lineIndex };
         }
-        svg += noteGroup(piece, staffTop - top, height, symbol);
+        svg += noteGroup(piece, lineTop, height, symbol);
       }
 
       svg += beams;
+      // The hand that has nothing to play in this bar gets a whole-bar rest.
+      for (const [staff, staffTop] of Object.entries(staffTops)) {
+        if (!options.only && !bar.p.some((piece) => piece.staff === staff)) {
+          svg += glyph("r1", x + (bar.width * stretch) / 2 - 5, staffTop + 10);
+        }
+      }
       x += bar.width * stretch;
-      if (!options.only) svg += barLine(x.toFixed(1), staffTop, "1.300");
+      if (!options.only) svg += barLine(x.toFixed(1), staffTops, "1.300");
     }
 
     // The thin and thick lines that end a piece.
-    if (isLast && !options.only) svg += barLine(x - 5, staffTop, 1) + barLine(x - 1, staffTop, 4);
+    if (isLast && !options.only) svg += barLine(x - 5, staffTops, 1) + barLine(x - 1, staffTops, 4);
   });
 
   return `<svg viewBox="0 0 ${pageWidth} ${lines.length * height}" role="img" aria-label="Sheet music">${svg}</svg>`;
 }
 
 /** A single quarter note on its own staff, for the flash cards. */
-export function oneNote(midi, colour, letters, scale = 3) {
+export function oneNote(midi, colour, letters, clef = "treble", scale = clef === "grand" ? 2 : 3) {
   const svg = staffSVG({ time: [4, 4] }, [{ m: midi, d: 1 }], 0, {
     width: 105 * scale,
     scale,
     colour,
     letters,
+    clef,
     only: true,
   });
   // Crop the page to just past the note.

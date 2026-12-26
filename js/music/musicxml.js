@@ -1,4 +1,5 @@
 /** Reads MusicXML, plain (.musicxml, .xml) or zipped (.mxl). Needs a browser for DOMParser. */
+import { unzipSync } from "../../vendor/fflate/fflate.js";
 import { skyline, markPhrases } from "./melody.js";
 
 const SEMITONES = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
@@ -142,40 +143,6 @@ export function parseMusicXML(text) {
   return songs.map(markPhrases);
 }
 
-/** The files inside a zip archive, by name, still compressed. */
-function readZip(buffer) {
-  const view = new DataView(buffer);
-  const bytes = new Uint8Array(buffer);
-  const u16 = (at) => view.getUint16(at, true);
-  const u32 = (at) => view.getUint32(at, true);
-
-  // The "end of central directory" record is near the end of the file.
-  let end = buffer.byteLength - 22;
-  while (end >= 0 && u32(end) !== 0x06054b50) end--;
-  if (end < 0) throw Error("This .mxl file could not be opened.");
-
-  const files = {};
-  let entry = u32(end + 16);
-  for (let left = u16(end + 10); left > 0; left--) {
-    const nameLength = u16(entry + 28);
-    const name = new TextDecoder().decode(bytes.subarray(entry + 46, entry + 46 + nameLength));
-    const header = u32(entry + 42);
-    const dataStart = header + 30 + u16(header + 26) + u16(header + 28);
-    files[name] = {
-      data: bytes.slice(dataStart, dataStart + u32(entry + 20)),
-      method: u16(entry + 10),
-    };
-    entry += 46 + nameLength + u16(entry + 30) + u16(entry + 32);
-  }
-  return files;
-}
-
-async function unzippedText(file) {
-  if (!file.method) return new TextDecoder().decode(file.data);
-  const stream = new Blob([file.data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
-  return new Response(stream).text();
-}
-
 /**
  * Takes the score out of a compressed .mxl file.
  *
@@ -183,12 +150,18 @@ async function unzippedText(file) {
  * @returns {Promise<string>} the MusicXML text
  */
 export async function unzipMXL(buffer) {
-  const files = readZip(buffer);
+  let files;
+  try {
+    files = unzipSync(new Uint8Array(buffer));
+  } catch {
+    throw Error("This .mxl file could not be opened.");
+  }
+  const text = (data) => new TextDecoder().decode(data);
   // META-INF/container.xml names the score; fall back to the first XML file.
   const container = files["META-INF/container.xml"];
-  const path = container && (await unzippedText(container)).match(/full-path="([^"]+)"/)?.[1];
+  const path = container && text(container).match(/full-path="([^"]+)"/)?.[1];
   const isScore = (name) => /\.(musicxml|xml)$/i.test(name) && !/META-INF/.test(name);
   const score = files[path] || files[Object.keys(files).find(isScore)];
   if (!score) throw Error("No score found inside that .mxl file.");
-  return unzippedText(score);
+  return text(score);
 }

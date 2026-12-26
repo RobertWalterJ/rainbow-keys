@@ -176,7 +176,7 @@ function studio(track, options) {
       early: "A little early",
       late: "A little late",
     }[verdict];
-    pad.textContent = { with: "Yes!", early: "Wait", late: "Sooner" }[verdict];
+    pad.textContent = { with: "Yes!", early: "Early", late: "Late" }[verdict];
     navigator.vibrate?.(verdict === "with" ? 20 : 8);
     return verdict === "with";
   };

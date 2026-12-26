@@ -1,7 +1,7 @@
 // Network first, saved copy when offline. Only ever touches this app's own caches,
 // because every app on the same github.io address shares one store.
 const PREFIX = "rainbowkeys-";
-const OWN = PREFIX + "v2"; // change this number whenever a file is added, moved or removed
+const OWN = PREFIX + "v3"; // change this number whenever a file is added, moved or removed
 
 // The manifest is left out on purpose: a stale copy can stop the app from installing.
 const SHELL = [
@@ -13,6 +13,7 @@ const SHELL = [
   "css/editor.css",
   "css/explore.css",
   "css/little.css",
+  "css/reader.css",
   "js/audio/pitch-detect.js",
   "js/audio/sound.js",
   "js/data/glyphs.js",
@@ -51,13 +52,19 @@ const SHELL = [
   "js/screens/piano.js",
   "js/screens/player.js",
   "js/screens/pulse.js",
+  "js/screens/reader.js",
   "js/screens/scale.js",
   "js/screens/scanner.js",
   "js/screens/songs.js",
   "js/screens/tuner.js",
+  "js/sheets.js",
   "js/state.js",
   "js/tabs.js",
   "js/ui.js",
+  "vendor/canvas-confetti/confetti.js",
+  "vendor/fflate/fflate.js",
+  "vendor/midi-file/midi-file.js",
+  "vendor/pitchy/pitchy.js",
 ];
 
 self.addEventListener("install", (event) => {
@@ -82,12 +89,11 @@ self.addEventListener("activate", (event) => {
 });
 
 const isFont = (url) => /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
-const isPdfReader = (url) => url.href.startsWith("https://cdn.jsdelivr.net/npm/pdfjs-dist@");
 
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
-  const outside = isFont(url) || isPdfReader(url);
+  const outside = isFont(url);
   const inside = url.href.startsWith(self.registration.scope) && !url.pathname.endsWith(".webmanifest");
   if (request.method !== "GET" || !(inside || outside)) return;
   event.respondWith(

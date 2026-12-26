@@ -11,9 +11,10 @@ On a phone, open the link in Chrome and choose **Add to Home screen**. After the
 ## What it does
 
 - **Little ones:** screens for about one to three years old, with nothing to read and no wrong answers. The phone listens to the real piano and answers with stars.
-- **Learn:** a path of small steps, from two notes to reading real notation. Colour and letter help fades as reading grows.
+- **Learn:** a path of small steps, from two notes to reading both clefs on a grand staff. Colour and letter help fades as reading grows.
 - **Songs:** 25 public-domain and traditional tunes. The app waits for each note, plays it for you, or plays along with you.
 - **Explore:** scales and modes from major to Dorian to Hijaz, time signatures, tempo, rhythm patterns and ear training.
+- **Sheet music reader:** keep PDFs and photos in the app, turn pages, and colour the printed notes or add letters without changing the page.
 - **Add music:** scan a photo or PDF of printed sheet music, open MusicXML, MIDI or ABC, or play a tune in and edit it.
 - **Hears you play:** through the phone's microphone, or a USB or Bluetooth MIDI keyboard.
 
@@ -25,7 +26,7 @@ It reads clean, printed music with one melody line. In our tests on 26 computer-
 
 ## Run it yourself
 
-No build step and nothing to install. Any static file server works:
+No build step, and nothing to install to run it or to run the tests. Any static file server works:
 
 ```sh
 git clone https://github.com/RobertWalterJ/rainbow-keys
@@ -34,23 +35,35 @@ npm start        # serves http://localhost:8080
 npm test         # Node 20 or newer
 ```
 
+`npm install` is only needed to format the code, rebuild `vendor/`, or run the cross-check of our scales against [Tonal](https://github.com/tonaljs/tonal), which is skipped without it.
+
 ## How the code is laid out
 
-| Folder                       | What is there                                                                 |
-| ---------------------------- | ----------------------------------------------------------------------------- |
-| `js/main.js`, `tabs.js`      | Start-up and the bottom tabs                                                  |
-| `js/screens/`                | One file for each screen or game                                              |
-| `js/music/`                  | Pitch names, scales, file readers, the scanner. No page code, so easy to test |
-| `js/draw/`                   | The keyboard, notation, piano lid and stars, drawn as SVG and HTML            |
-| `js/audio/`                  | The synthesiser, microphone and pitch detection                               |
-| `js/data/`                   | Songs, learning stages and music symbols                                      |
-| `js/state.js`, `progress.js` | What is saved on the device, stars, and spaced review                         |
-| `tests/`                     | Unit tests                                                                    |
+| Folder                       | What is there                                                                    |
+| ---------------------------- | -------------------------------------------------------------------------------- |
+| `js/main.js`, `tabs.js`      | Start-up and the bottom tabs                                                     |
+| `js/screens/`                | One file for each screen or game                                                 |
+| `js/music/`                  | Pitch names, scales, file readers, the scanner. No page code, so easy to test    |
+| `js/draw/`                   | The keyboard, notation, piano lid and stars, drawn as SVG and HTML               |
+| `js/audio/`                  | The synthesiser, microphone and pitch detection                                  |
+| `js/data/`                   | Songs, learning stages and music symbols                                         |
+| `js/state.js`, `progress.js` | What is saved on the device, stars, and spaced review                            |
+| `vendor/`                    | Pinned copies of open-source libraries. See [vendor/README.md](vendor/README.md) |
+| `scripts/`                   | `vendor.mjs`, which rebuilds `vendor/`                                           |
+| `tests/`                     | Unit tests                                                                       |
 
 Want to add a song, a scale or a stage? See [CONTRIBUTING.md](CONTRIBUTING.md). It takes a few lines.
 
 ## Licence
 
-The code is under the [MIT Licence](LICENSE). Music symbols come from [Bravura](https://github.com/steinbergmedia/bravura) by Steinberg, under the [SIL Open Font License](LICENSE-Bravura.txt). The songs are in the public domain or traditional. PDF pages are opened with [PDF.js](https://mozilla.github.io/pdf.js/) by Mozilla (Apache 2.0), loaded only when you open a PDF.
+The code is under the [MIT Licence](LICENSE). Music symbols come from [Bravura](https://github.com/steinbergmedia/bravura) by Steinberg, under the [SIL Open Font License](LICENSE-Bravura.txt). The songs are in the public domain or traditional.
+
+The app includes these libraries, each with its licence beside it in [vendor/](vendor/README.md):
+
+- [pitchy](https://github.com/ianprime0509/pitchy) with [fft.js](https://github.com/indutny/fft.js) (MIT), to hear which note is played
+- [midi-file](https://github.com/carter-thaxton/midi-file) (MIT), to read MIDI files
+- [fflate](https://101arrowz.github.io/fflate) (MIT), to open compressed MusicXML
+- [canvas-confetti](https://github.com/catdad/canvas-confetti) (ISC), for the stars
+- [PDF.js](https://mozilla.github.io/pdf.js/) by Mozilla (Apache 2.0), loaded only when you open a PDF
 
 This is a home-made project. It is not connected with, or endorsed by, LeapFrog.

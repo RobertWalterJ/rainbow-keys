@@ -9,6 +9,8 @@ import { colOf } from "../music/pitch.js";
 import { starRow } from "../draw/stars.js";
 import { player } from "./player.js";
 import { importer } from "./import.js";
+import { reader } from "./reader.js";
+import { listSheets, getSheet } from "../sheets.js";
 
 export function songsScreen() {
   input.onNote = null;
@@ -20,7 +22,13 @@ export function songsScreen() {
     "Longer melodies",
     "Black keys join in",
   ];
-  view.innerHTML = `<div class="head"><div class="wrap"><h1>Songs</h1><div class="rowf"><button class="btn go" id="add">Add music</button><input id="find" type="search" placeholder="Search songs" aria-label="Search songs" style="flex:1;min-width:160px;border-radius:25px"></div></div></div><div class="wrap" id="list"></div>`;
+  const sheetRow = ({ id, title, pages }) =>
+    `<button class="song" data-sheet="${esc(id)}"><h3>${esc(title)}</h3><span class="soft sm">${pages > 1 ? `${pages} pages` : "Open"}</span></button>`;
+  listSheets().then((sheets) => {
+    const box = $("#sheets");
+    if (box && sheets.length) box.innerHTML = `<h2>Your sheet music</h2>${sheets.map(sheetRow).join("")}`;
+  });
+  view.innerHTML = `<div class="head"><div class="wrap"><h1>Songs</h1><div class="rowf"><button class="btn go" id="add">Add music</button><input id="find" type="search" placeholder="Search songs" aria-label="Search songs" style="flex:1;min-width:160px;border-radius:25px"></div></div></div><div class="wrap songlists"><div id="sheets"></div><div id="list"></div></div>`;
   const row = (s) => {
     const ns = s.notes.slice(0, 40),
       ms = ns.filter((n) => n.m).map((n) => n.m),
@@ -41,6 +49,10 @@ export function songsScreen() {
   list("");
   $("#find").oninput = (e) => list(e.target.value.trim().toLowerCase());
   $("#add").onclick = importer;
+  $("#sheets").onclick = async (event) => {
+    const id = event.target.closest("[data-sheet]")?.dataset.sheet;
+    if (id) reader(await getSheet(id));
+  };
   $("#list").onclick = (e) => {
     const b = e.target.closest("[data-id]");
     if (b) player(songBy(b.dataset.id));

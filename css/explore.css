@@ -400,7 +400,7 @@
 }
 .pulse .rest {
   background: none;
-  border: 3px dashed currentColor;
+  border: 3px dashed light-dark(#06343a, #effcfb);
   opacity: 0.55;
 }
 .pulse .on {

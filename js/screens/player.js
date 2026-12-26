@@ -13,6 +13,13 @@ import { keyboard } from "../draw/keyboard.js";
 import { staffSVG, layoutBars } from "../draw/notation.js";
 import { finish } from "./games.js";
 
+// What the clef button says, and what it changes to.
+const CLEFS = {
+  treble: { label: "Treble clef", next: "bass" },
+  bass: { label: "Bass clef", next: "grand" },
+  grand: { label: "Both staves", next: "treble" },
+};
+
 const VIEWS = [
   ["stars", "Stars"],
   ["blocks", "Blocks"],
@@ -47,7 +54,7 @@ function optionsHTML(song, canZoom, ownSongButtons) {
   const views = VIEWS.map(([view, label]) => `<button data-view="${view}">${label}</button>`).join("");
   const toy = ON_TOY[song.id] ? '<button class="pill" id="toy">On the toy</button>' : "";
   const zoom = canZoom ? '<button class="pill" id="zoom" aria-pressed="false">Big keys</button>' : "";
-  return `<span class="seg" role="group" aria-label="View">${views}</span>${micBtn()}<span class="extra" hidden><button class="pill" id="col">Colours</button><button class="pill" id="let">Letters</button><button class="pill" id="full" aria-pressed="false">Full page</button>${toy}${zoom}${ownSongButtons}</span>`;
+  return `<span class="seg" role="group" aria-label="View">${views}</span>${micBtn()}<span class="extra" hidden><button class="pill" id="col">Colours</button><button class="pill" id="let">Letters</button><button class="pill" id="clef"></button><button class="pill" id="full" aria-pressed="false">Full page</button>${toy}${zoom}${ownSongButtons}</span>`;
 }
 
 function phraseButtonsHTML(count) {
@@ -159,6 +166,7 @@ function scrollToCurrent(stage, jump) {
  *
  * @param {object} song
  * @param {object} [options] view ("stars", "blocks" or "staff"), colour, letters,
+ *   clef ("treble", "bass" or "grand"),
  *   and, when played as part of the learning path, id (activity) and more (offer Next)
  */
 export function player(song, options = {}) {
@@ -166,6 +174,7 @@ export function player(song, options = {}) {
     view: options.view || state.view || "blocks",
     colour: options.colour ?? true,
     letters: options.letters ?? true,
+    clef: options.clef || "treble",
     mode: "turn", // "turn" waits for the player; "listen" and "with" move by themselves
     current: 0, // index of the note to play next
     position: 0, // time shown, in quarter notes
@@ -228,6 +237,7 @@ export function player(song, options = {}) {
         colour: session.colour,
         letters: session.letters,
         meter: true,
+        clef: session.clef,
         scale: stage.clientWidth > 700 ? 2.1 : 1.4,
       });
       stage.innerHTML = `<div class="score">${svg}</div>`;
@@ -269,6 +279,8 @@ export function player(song, options = {}) {
       button.setAttribute("aria-pressed", button.dataset.view === session.view),
     );
     $("#col").hidden = $("#let").hidden = session.view === "stars";
+    $("#clef").hidden = session.view !== "staff";
+    $("#clef").textContent = CLEFS[session.clef].label;
     $("#col").setAttribute("aria-pressed", session.colour);
     $("#let").setAttribute("aria-pressed", session.letters);
     $("#tp").textContent = session.tempo + "%";
@@ -358,8 +370,8 @@ export function player(song, options = {}) {
     }
     state.prog["song-" + song.id] = Math.max(got("song-" + song.id), stars);
     state.last = song.id;
-    const { view, colour, letters } = session;
-    const again = () => player(song, { ...options, view, colour, letters });
+    const { view, colour, letters, clef } = session;
+    const again = () => player(song, { ...options, view, colour, letters, clef });
     finish(options.id, stars, `You played all of ${esc(song.title)}.`, again, options.more);
   }
 
@@ -515,6 +527,10 @@ export function player(song, options = {}) {
     };
     $("#let").onclick = () => {
       session.letters = !session.letters;
+      redraw();
+    };
+    $("#clef").onclick = () => {
+      session.clef = CLEFS[session.clef].next;
       redraw();
     };
     $("#zoom")?.addEventListener("click", (event) => {

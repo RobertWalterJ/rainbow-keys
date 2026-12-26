@@ -6,7 +6,7 @@ import { finish } from "./games.js";
 import { timers, clickAt } from "./pulse.js";
 
 const ROUNDS = 8;
-const CLICK_GAP = 0.34; // seconds
+const CLICK_GAP = 0.3; // seconds
 
 const pick = (list) => list[(Math.random() * list.length) | 0];
 const randomRoot = () => 60 + ((Math.random() * 10) | 0);

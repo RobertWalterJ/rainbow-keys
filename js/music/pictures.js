@@ -1,26 +1,30 @@
 /** Opens photos and PDF pages as grey pictures for the scanner. */
 import { scanPicture } from "./scan.js";
 
-const PDF_JS = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/";
-const PDF_SCRIPTS = [
-  ["pdf.min.js", "sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e"],
-  // Loaded as an ordinary script, which lets PDF.js work where web workers from other sites are blocked.
-  ["pdf.worker.min.js", "sha384-SnzOobpRMLXZ52iJvZm/C0fYw0OQemTXzTjIsdsfMcrCtCEe9qgzxTd3RSklO5x2"],
-];
+// PDF.js 3.11 is kept in vendor/. getDocument is called with isEvalSupported: false below, which is
+// what protects this version from running script hidden in a PDF (CVE-2024-4367). Keep it.
+const PDF_JS = new URL("../../vendor/pdfjs/", import.meta.url);
 const LONGEST_SIDE = 2600; // pixels: enough detail, without running a phone out of memory
 
-function loadScript(name, integrity) {
+function loadScript(name) {
   return new Promise((resolve, reject) => {
     const script = document.createElement("script");
-    Object.assign(script, { src: PDF_JS + name, integrity, crossOrigin: "anonymous", onload: resolve });
-    script.onerror = () =>
-      reject(Error("Reading a PDF needs the internet the first time. A photo works offline."));
+    Object.assign(script, { src: new URL(name, PDF_JS).href, onload: resolve });
+    script.onerror = () => {
+      script.remove();
+      // PDF.js is not saved with the rest of the app: it is large, and most people never need it.
+      reject(
+        Error("Reading a PDF needs the internet the first time, and after an update. A photo works offline."),
+      );
+    };
     document.head.append(script);
   });
 }
 
 async function pdfLibrary() {
-  if (!window.pdfjsLib) for (const [name, integrity] of PDF_SCRIPTS) await loadScript(name, integrity);
+  if (!window.pdfjsLib) await loadScript("pdf.min.js");
+  // Loading the worker as an ordinary script too means both files are saved on the first use.
+  if (!window.pdfjsWorker) await loadScript("pdf.worker.min.js");
   return window.pdfjsLib;
 }
 

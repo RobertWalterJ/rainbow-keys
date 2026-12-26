@@ -1,2 +1,4 @@
 js/data/glyphs.js
 LICENSE-Bravura.txt
+vendor
+package-lock.json

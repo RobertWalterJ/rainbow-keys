@@ -14,8 +14,11 @@ const KEYS = [
 const TIMES = ["Work it out", "2/4", "3/4", "4/4", "5/4", "3/8", "6/8", "7/8", "9/8", "12/8"];
 const options = (list) => list.map(([value, name]) => `<option value="${value}">${name}</option>`).join("");
 
-/** @param {File} file a photo, a picture or a PDF */
-export async function scanner(file) {
+/**
+ * @param {File} file a photo, a picture or a PDF
+ * @param {number} [firstPage] the page to show first
+ */
+export async function scanner(file, firstPage = 1) {
   show(
     `<div class="sheet">${bar("Scan sheet music")}<div class="wrap scanpage"><p id="say">Opening the page…</p></div></div>`,
   );
@@ -23,7 +26,7 @@ export async function scanner(file) {
   let canvas;
   try {
     source = await openPicture(file);
-    canvas = await source.page(1);
+    canvas = await source.page(firstPage);
   } catch (error) {
     if ($("#say")) $("#say").textContent = error.message;
     return;
@@ -43,6 +46,7 @@ export async function scanner(file) {
       <button class="btn go" id="read">Read the music</button>
       <p id="say" role="status">Works best on clean printed music with one melody line. Take the photo straight on, in good light, close enough that a few lines fill the picture. You can fix any note afterwards.</p>
     </div>`;
+  if ($("#page")) $("#page").value = firstPage;
   $("#pic").append(canvas);
   $("#page")?.addEventListener("change", async (event) => {
     canvas = await source.page(Number(event.target.value));

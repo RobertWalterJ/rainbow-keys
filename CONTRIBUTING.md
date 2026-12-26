@@ -44,5 +44,11 @@ Stages are in `js/data/stages.js`. Add one new idea at a time and keep using the
 
 - Plain JavaScript modules, HTML and CSS. No framework and no build step. Please keep it that way.
 - Use clear names and small functions, with a comment where the reason is not obvious.
-- Run `npm run format` and `npm test` before you send a change.
+- Run `npm install` once, then `npm run format` and `npm test` before you send a change.
 - When you add, move or remove a file, update the list in `sw.js` and raise its version number. A test checks the list.
+
+## Libraries
+
+Libraries live in `vendor/`, so the app still needs no build step. To add or update one, pin its exact version in `package.json`, describe it in `scripts/vendor.mjs`, then run `npm install` and `npm run vendor`. Do not edit `vendor/` by hand. A test checks each file against the hash in [vendor/README.md](vendor/README.md).
+
+We keep our own ABC and MusicXML readers, notation drawing and scanner. [vendor/README.md](vendor/README.md) says why.

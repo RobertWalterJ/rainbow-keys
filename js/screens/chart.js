@@ -21,7 +21,7 @@ export function chart() {
   const fig = (svg, name, say) => `<figure>${svg}<figcaption><b>${name}</b>${say}</figcaption></figure>`,
     sec = (t, p, a, w = "") =>
       `<section><h2>${t}</h2>${p ? `<p>${p}</p>` : ""}<div class="sym ${w}">${a.join("")}</div></section>`;
-  const row = (ms, fl) =>
+  const row = (ms, fl, clef) =>
     `<div class="paper">${staffSVG(
       { time: [ms.length, 4], flats: fl },
       ms.map((m) => ({ m, d: 1 })),
@@ -32,6 +32,7 @@ export function chart() {
         colour: true,
         letters: true,
         only: true,
+        clef,
       },
     )}</div>`;
   const up = WHITES.slice(0, 8),
@@ -70,6 +71,8 @@ export function chart() {
   )}
   ${sec("Silence", "A rest means wait, and keep counting.", [fig(one([[null, 4]]), "Whole rest", "4 beats. Hangs from the line"), fig(one([[null, 2]]), "Half rest", "2 beats. Sits on the line"), fig(one([[null, 1]]), "Quarter rest", "1 beat"), fig(one([[null, 0.5]]), "Eighth rest", "½ beat"), fig(one([[null, 0.25]]), "Sixteenth rest", "¼ beat")])}
   <section><h2>Where each coloured key is written</h2><p>The left half of the piano comes first. Its lowest C is middle C in written music, on its own short line. Then the right half, up to the last C. Each step along the keys is one step up: line, space, line, space.</p>${row(up)}${row(hi)}</section>
+  <section><h2>The bass clef</h2><p>The left hand has its own staff. The two dots of the bass clef sit on either side of the F line. The left half of the piano is written here, up to middle C on its own short line above.</p>${row(up, false, "bass")}</section>
+  <section><h2>The grand staff</h2><p>Piano music joins both staves with a brace: right hand on top, left hand below. Middle C sits between them. On this piano, the middle red key takes that place, so each hand has half of the keys.</p>${row(WHITES.slice(3, 12), false, "grand")}</section>
   <section><h2>The black keys</h2><p>Each one has two names. A sharp (♯) is just to the right of its white key. A flat (♭) is just to the left.</p>${row(bl.slice(0, 5))}${row(bl.slice(0, 5), true)}</section>
   ${sec(
     "Signs around the notes",

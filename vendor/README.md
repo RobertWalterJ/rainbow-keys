@@ -1,0 +1,29 @@
+# Vendored libraries
+
+Pinned copies of open-source libraries, served with the app so that it needs no build step and no other site.
+This folder is written by `scripts/vendor.mjs`. Do not edit it by hand.
+
+To check or update: change the exact version in `package.json`, then run `npm install`, `npm run vendor` and `npm test`.
+Running `npm run vendor` with unchanged versions must leave this folder unchanged.
+
+| Library | Version | Licence | Homepage | Used for | Imported by | File | sha256 |
+| ------- | ------- | ------- | -------- | -------- | ----------- | ---- | ------ |
+| pitchy | 4.1.0, with fft.js 4.0.4 | MIT | https://github.com/ianprime0509/pitchy | Finds the pitch heard by the microphone | `js/audio/pitch-detect.js` | `pitchy/pitchy.js` | `6a013e00f36e15473f9f4fd6a90d55b6dd2eebc73423a7f350393abf7af4af87` |
+| midi-file | 1.2.4 | MIT | https://github.com/carter-thaxton/midi-file | Reads the bytes of MIDI files | `js/music/midi.js` | `midi-file/midi-file.js` | `3e0a09fc7ced5ddd4bc0473efefbaaa906ea3f32d41ae877f745645a11752801` |
+| fflate | 0.8.4 | MIT | https://101arrowz.github.io/fflate | Unzips compressed MusicXML (.mxl) | `js/music/musicxml.js` | `fflate/fflate.js` | `a590b578d47463287bf381aa889a0083bbee62433f3904c62ae193c861c2a356` |
+| canvas-confetti | 1.9.4 | ISC | https://github.com/catdad/canvas-confetti | Star confetti | `js/ui.js` | `canvas-confetti/confetti.js` | `d29dc7b2dae5d04baf55666e4f677bbf7f8b0bf587e1ace6098823c4363e7589` |
+| pdfjs-dist | 3.11.174 | Apache-2.0 | https://mozilla.github.io/pdf.js/ | Opens PDF sheet music | `js/music/pictures.js` | `pdfjs/pdf.min.js` | `5b5799e6f8c680663207ac5b42ee14eed2a406fa7af48f50c154f0c0b1566946` |
+| pdfjs-dist | 3.11.174 | Apache-2.0 | https://mozilla.github.io/pdf.js/ | Opens PDF sheet music | `js/music/pictures.js` | `pdfjs/pdf.worker.min.js` | `feabdf309770ed24bba31a5467836cdc8cf639c705af27d52b585b041bb8527b` |
+
+The built files (pitchy, midi-file, fflate) hold only what the app imports, as one readable module each.
+canvas-confetti and PDF.js are copied byte for byte as published (PDF.js is published minified).
+
+[Tonal](https://github.com/tonaljs/tonal) is a development dependency only: `tests/theory-tonal.test.js` uses it
+to cross-check our scales and chords. The app does not load it, so it is not vendored.
+
+## What we wrote ourselves, and why
+
+- ABC reader: [abcjs](https://www.abcjs.net/) is far larger than we need.
+- MusicXML reader: we only need melody lines, read with the browser's own XML parser.
+- Notation drawing: children need coloured note heads and letter chips.
+- Sheet music scanner: we know of no small scanner that runs in the browser.

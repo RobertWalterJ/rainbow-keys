@@ -106,7 +106,7 @@ export const STAGES = [
     t: "Colours step back",
     sub: "Black notes on the page",
     set: n("CDEFGAB"),
-    why: "Plain notation, with letters still inside the notes, then without. If it gets shaky, turn a helper back on for a day. That is normal.",
+    why: "Plain notation, with letters still under the notes, then without. If it gets shaky, turn a helper back on for a day. That is normal.",
     acts: [
       ["find", "Read the note", "staff"],
       ["song", "ode", "staff", 0, 1],
@@ -124,6 +124,43 @@ export const STAGES = [
       ["find", "Find the black key", "letter"],
       ["song", "minuet", "staff", 1, 1],
       ["song", "elise", "staff", 1, 1],
+    ],
+  },
+  {
+    id: "s15",
+    t: "The left hand's clef",
+    sub: "Bass clef, C to G",
+    set: n("CDEFG"),
+    why: "Real piano music has a second staff for the left hand. Its clef has two dots, and they sit on either side of the F line. The keys, names and colours are old friends: only their place on the lines is new. Use the left hand on the left half of the piano.",
+    acts: [
+      ["find", "Read the left hand", "cbstaff"],
+      ["song", "buns", "staff", 1, 1, "bass"],
+      ["song", "mary", "staff", 1, 1, "bass"],
+    ],
+  },
+  {
+    id: "s16",
+    t: "Left hand, less help",
+    sub: "Bass clef up to middle C",
+    set: n("CDEFGABc"),
+    why: "The letters come off, then the colours, just as they did for the right hand. The middle red key is middle C. In this clef it floats on its own short line above the staff.",
+    acts: [
+      ["find", "Read the left hand", "cbstaff"],
+      ["song", "ode", "staff", 1, 0, "bass"],
+      ["find", "Without colours", "bstaff"],
+      ["song", "twinkle", "staff", 0, 0, "bass"],
+    ],
+  },
+  {
+    id: "s17",
+    t: "Two staves, two hands",
+    sub: "The grand staff",
+    set: n("FGABcdefg"),
+    why: "This is how piano music looks everywhere. The left hand reads the lower staff and the right hand reads the upper one, with middle C in between. Here the hands take turns to share one tune, a single key at a time.",
+    acts: [
+      ["find", "Which hand?", "cgstaff"],
+      ["song", "farm", "staff", 1, 1, "grand"],
+      ["song", "birthday", "staff", 1, 0, "grand"],
     ],
   },
   {

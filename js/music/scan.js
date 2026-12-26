@@ -19,7 +19,9 @@ const GAP = 16; // pictures are resized until one gap is this many pixels
  * @param {object} [options] key (sharps above 0, flats below; read from the page if left out),
  *   clef ("treble" or "bass"), staves ("all" or "top" of each pair; worked out if left out),
  *   hasTime (false when the first line has no time signature)
- * @returns {{bars: {m: number|null, d: number}[][], key: number, staves: number, paired: boolean}}
+ * @returns {{bars: {m: number|null, d: number}[][], marks: object[], key: number, staves: number, paired: boolean}}
+ *   `marks` is every note head on the page, for drawing on top of the original picture: m (pitch), x and y,
+ *   size (one staff gap) and below (just under the staff). All but m are in pixels of the original picture.
  */
 export function scanPicture(picture, options = {}) {
   let measured = measureGap(toBlackAndWhite(picture));
@@ -32,8 +34,8 @@ export function scanPicture(picture, options = {}) {
   }
   if (!measured)
     throw Error("No staff lines found. Try a flat, well-lit photo that fills the frame with music.");
-  let page = resize(picture, GAP / measured.gap);
-  page = straighten(page);
+  const scale = GAP / measured.gap;
+  const { page, angle } = straighten(resize(picture, scale));
   const ink = toBlackAndWhite(page, GAP * 3.5);
   const gap = measureGap(ink)?.gap || GAP;
   const thick = Math.max(1, measureGap(ink)?.thick || 2);
@@ -49,7 +51,9 @@ export function scanPicture(picture, options = {}) {
   const key = options.key ?? readKeySignature({ staff: wanted[0], blobs, clean, gap });
   options = { ...options, key };
   const bars = [];
-  wanted.forEach((staff, line) => {
+  const marks = [];
+  staves.forEach((staff, line) => {
+    const isLeftHand = paired && line % 2 === 1;
     const found = readStaff({
       page,
       ink,
@@ -59,14 +63,34 @@ export function scanPicture(picture, options = {}) {
       blobs,
       gap,
       thick,
-      first: line === 0,
-      options,
+      first: line === 0 || (paired && line === 1),
+      options: isLeftHand ? { ...options, clef: options.staves === "all" ? options.clef : "bass" } : options,
     });
-    bars.push(...found);
+    if (wanted.includes(staff)) bars.push(...found.bars);
+    marks.push(...found.marks);
   });
   if (!bars.some((bar) => bar.some((n) => n.m !== null)))
     throw Error("Staff lines found, but no notes. A sharper or larger picture may help.");
-  return { bars, key, staves: wanted.length, paired };
+  const toOriginal = (x, y) => {
+    const dx = x - page.w / 2;
+    const dy = y - page.h / 2;
+    return {
+      x: (page.w / 2 + dx * Math.cos(angle) - dy * Math.sin(angle)) / scale,
+      y: (page.h / 2 + dx * Math.sin(angle) + dy * Math.cos(angle)) / scale,
+    };
+  };
+  return {
+    bars,
+    marks: marks.map(({ m, x, y, below }) => ({
+      m,
+      ...toOriginal(x, y),
+      below: toOriginal(x, below).y,
+      size: gap / scale,
+    })),
+    key,
+    staves: wanted.length,
+    paired,
+  };
 }
 
 /** Joins scanned bars into a song. Notes that start a bar keep `bar: true`, so the editor can check each one. */
@@ -241,7 +265,7 @@ function straighten(page) {
     const s = score(a);
     if (s > top) [top, best] = [s, a];
   }
-  if (!best) return page;
+  if (!best) return { page, angle: 0 };
   const rad = (best * Math.PI) / 180;
   const cos = Math.cos(rad);
   const sin = Math.sin(rad);
@@ -255,7 +279,7 @@ function straighten(page) {
       if (sx >= 0 && sy >= 0 && sx < w - 1 && sy < h - 1) out[y * w + x] = sample(page.data, w, h, sx, sy);
     }
   }
-  return { data: out, w, h };
+  return { page: { data: out, w, h }, angle: rad };
 }
 
 /* ---- staves ---- */
@@ -681,11 +705,14 @@ function readStaff(ctx) {
       // the end of a beam can look like a head at the wrong end of the stem: keep the clearer one
       if (n.open !== same.open || (n.stem && same.stem === n.stem && n.up !== same.up)) {
         const clearer = n.open === same.open ? n.score > same.score : same.open;
-        if (clearer) Object.assign(same, n, { d: noteLength(ctx, n), sign: signBefore(ctx, n) });
-      } else if (n.step > same.step) Object.assign(same, { step: n.step, y: n.y }); // of a chord, keep the top note
+        if (clearer) Object.assign(same, n, { d: noteLength(ctx, n), sign: signBefore(ctx, n), chord: [n] });
+      } else {
+        same.chord.push(n);
+        if (n.step > same.step) Object.assign(same, { step: n.step, y: n.y }); // of a chord, keep the top note
+      }
       continue;
     }
-    events.push({ ...n, d: noteLength(ctx, n), sign: signBefore(ctx, n) });
+    events.push({ ...n, d: noteLength(ctx, n), sign: signBefore(ctx, n), chord: [n] });
   }
   for (const b of blobs) {
     const rest = restLength(b, ctx, start);
@@ -696,6 +723,7 @@ function readStaff(ctx) {
 
   // split at the bar lines and turn staff steps into pitches
   const out = [];
+  const marks = [];
   const edges = [...bars.sort((a, b) => a - b), Infinity];
   let i = 0;
   for (const edge of edges) {
@@ -709,10 +737,13 @@ function readStaff(ctx) {
       }
       if (e.sign !== null) local[e.step] = e.sign;
       bar.push({ m: stepToPitch(e.step, options, local[e.step]), d: e.d });
+      const below = staff.top(e.x) + gap * 4;
+      for (const head of e.chord)
+        marks.push({ m: stepToPitch(head.step, options, local[head.step]), x: head.x, y: head.y, below });
     }
     if (bar.length) out.push(bar);
   }
-  return out;
+  return { bars: out, marks };
 }
 
 function noteLength(ctx, n) {

@@ -47,9 +47,13 @@ export function finish(id, stars, line, again, more) {
 }
 
 /** Eight flash cards: the stage's new notes, with two notes from earlier stages mixed in. */
-function findCards(stage) {
+function findCards(stage, style) {
+  // the bass clef is only used for the left half of the piano
+  const highest = /bstaff/.test(style) ? 72 : 84;
   const earlier = STAGES.slice(0, STAGES.indexOf(stage)).flatMap((s) => s.set);
-  const old = [...new Set(earlier)].filter((midi) => !stage.set.includes(midi) && !isBlack(midi));
+  const old = [...new Set(earlier)].filter(
+    (midi) => !stage.set.includes(midi) && !isBlack(midi) && midi <= highest,
+  );
 
   let fresh = [];
   while (fresh.length < 6) fresh.push(...shuffle(stage.set));
@@ -75,8 +79,8 @@ export function runAct(stage, index) {
   const more = true;
 
   if (kind === "song") {
-    const [, songId, view, colour, letters] = act;
-    player(songBy(songId), { view, colour: !!colour, letters: !!letters, id, more });
+    const [, songId, view, colour, letters, clef] = act;
+    player(songBy(songId), { view, colour: !!colour, letters: !!letters, clef, id, more });
   } else if (kind === "echo") {
     echoGame({ title, set: stage.set, len: act[2], id, more });
   } else if (kind === "rhythm") {
@@ -93,7 +97,7 @@ export function runAct(stage, index) {
     earGame({ title, kind: act[2], id, more });
   } else {
     const style = act[2];
-    findGame({ title, cards: findCards(stage).map((midi) => [midi, style]), id, more });
+    findGame({ title, cards: findCards(stage, style).map((midi) => [midi, style]), id, more });
   }
 }
 
@@ -112,9 +116,14 @@ function screenTimers() {
 
 /* ---- game: find the note ---- */
 
-/** The card to find. Styles: "colour", "letter", "staff" (plain note) and "cstaff" (coloured note). */
+/** The card to find. Styles are "colour", "letter", or a clef from STAFF_CLEFS, with "c" in front for a coloured note. */
+const STAFF_CLEFS = { staff: "treble", bstaff: "bass", gstaff: "grand" };
+
 function cardHTML(midi, style) {
-  if (/staff/.test(style)) return `<div class="card wide">${oneNote(midi, style === "cstaff", false)}</div>`;
+  if (/staff/.test(style)) {
+    const note = oneNote(midi, style[0] === "c", false, STAFF_CLEFS[style.replace(/^c/, "")]);
+    return `<div class="card wide ${/gstaff/.test(style) ? "tall" : ""}">${note}</div>`;
+  }
   const look = style === "letter" ? "--c:#fff;--on:#0d3a40" : cv(midi);
   return `<div class="card" style="${look}">${style === "letter" ? nameOf(midi) : ""}</div>`;
 }

@@ -27,9 +27,14 @@ async function shellList() {
 }
 
 test("every script is saved for offline use", async () => {
-  const scripts = readdirSync(new URL("js", root), { recursive: true })
-    .map((path) => "js/" + path.replaceAll("\\", "/"))
-    .filter((path) => path.endsWith(".js"));
+  const scripts = ["js", "vendor"]
+    .flatMap((folder) =>
+      readdirSync(new URL(folder, root), { recursive: true }).map(
+        (path) => folder + "/" + path.replaceAll("\\", "/"),
+      ),
+    )
+    // PDF.js is large, so it is saved when first used rather than at install.
+    .filter((path) => path.endsWith(".js") && !path.startsWith("vendor/pdfjs/"));
   const shell = new Set(await shellList());
   assert.deepEqual(
     scripts.filter((path) => !shell.has(path)),

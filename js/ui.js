@@ -1,4 +1,5 @@
 /** Shared interface pieces: icons, messages, confetti and the full-screen layer. */
+import confettiLibrary from "../vendor/canvas-confetti/confetti.js";
 import { COL } from "./music/pitch.js";
 import { STAR } from "./draw/stars.js";
 import { Sound } from "./audio/sound.js";
@@ -34,44 +35,23 @@ export const shuffle = (a) => {
   }
   return a;
 };
-let party = 0;
+let starShape;
+/** A burst of stars in the key colours. */
 export function confetti() {
   if (calm) return;
-  const me = ++party;
-  const c = $("#confetti"),
-    x = c.getContext("2d");
-  c.width = innerWidth;
-  c.height = innerHeight;
-  const cols = Object.values(COL);
-  const p = Array.from({ length: 90 }, (_, i) => ({
-      x: c.width / 2,
-      y: c.height * 0.45,
-      a: Math.random() * 6.3,
-      v: 3 + Math.random() * 11,
-      r: 5 + Math.random() * 9,
-      c: cols[i % 7],
-      s: Math.random() * 0.3 - 0.15,
-    })),
-    path = new Path2D(STAR);
-  let f = 0;
-  (function go() {
-    x.clearRect(0, 0, c.width, c.height);
-    if (f++ > 110 || me !== party) return;
-    for (const q of p) {
-      q.x += Math.cos(q.a) * q.v;
-      q.y += Math.sin(q.a) * q.v + f * 0.09;
-      q.v *= 0.97;
-      x.save();
-      x.translate(q.x, q.y);
-      x.rotate(f * q.s);
-      x.scale(q.r / 10, q.r / 10);
-      x.globalAlpha = Math.min(1, (112 - f) / 30);
-      x.fillStyle = q.c;
-      x.fill(path);
-      x.restore();
-    }
-    requestAnimationFrame(go);
-  })();
+  starShape ??= confettiLibrary.shapeFromPath({ path: STAR });
+  confettiLibrary({
+    particleCount: 90,
+    spread: 360,
+    startVelocity: 30,
+    ticks: 110,
+    scalar: 1.7,
+    origin: { y: 0.45 },
+    colors: Object.values(COL),
+    shapes: [starShape],
+    zIndex: 8,
+    disableForReducedMotion: true,
+  });
 }
 
 /* ---- full-screen layer ---- */
@@ -81,7 +61,7 @@ export const whenClosed = (fn) => {
   onClose = fn;
 };
 export function show(html) {
-  party++;
+  confettiLibrary.reset();
   over.classList.remove("full");
   $("#toast").classList.remove("on");
   onClose?.();
@@ -102,7 +82,7 @@ export function show(html) {
   $("#mic")?.addEventListener("click", (e) => toggleMic(e.currentTarget));
 }
 export function close() {
-  party++;
+  confettiLibrary.reset();
   if (history.state === "o" && window.top === window) history.back();
   onClose?.();
   onClose = null;

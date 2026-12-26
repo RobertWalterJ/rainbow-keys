@@ -1,0 +1,66 @@
+/* The sheet music reader. */
+.songlists {
+  display: grid;
+  gap: 10px;
+}
+#sheets:empty {
+  display: none;
+}
+#stage.rstage {
+  overflow: auto;
+  background: var(--tq);
+  padding: 14px;
+}
+.rpage {
+  position: relative;
+  width: min(100%, 900px);
+  margin: auto;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #fff;
+  color: #11373c;
+  box-shadow: 0 8px 0 #0002;
+}
+.rpage.big {
+  width: 190%;
+  max-width: 1800px;
+}
+.rpage p {
+  padding: 40px 24px;
+}
+.rpage canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.rpage svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.rcolour {
+  mix-blend-mode: screen;
+}
+.rletters text {
+  text-anchor: middle;
+  font-family: Fredoka, sans-serif;
+  font-weight: 600;
+}
+.rpage.reading::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #4fc4c400 0 40%, #4fc4c4a0 50%, #4fc4c400 60%) 100% 0 / 300% 100%;
+  animation: sweep 1.6s linear infinite;
+}
+.rdock {
+  grid-template-columns: 48px 1fr 48px;
+  align-items: center;
+  text-align: center;
+  font-weight: 700;
+}
+.rdock .ico:disabled {
+  opacity: 0.25;
+}

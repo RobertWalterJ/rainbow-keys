@@ -1,4 +1,6 @@
 import { parseABC } from "../music/abc.js";
+import { addWords } from "../music/lyrics.js";
+import { LYRICS } from "./lyrics.js";
 import { WHITES } from "../music/pitch.js";
 
 // Public-domain and traditional melodies, in ABC. Each line of notes is one phrase.
@@ -277,12 +279,183 @@ c d/c/B/A/|B c/B/A/G/|A B/A/G/^F/|G3`,
     `e//^d//|e//^d//e//B//=d//c//|A/ z//C//E//A//|B/ z//E//^G//B//|c/ z//E//e//^d//
 e//^d//e//B//=d//c//|A/ z//C//E//A//|B/ z//E//c//B//|A`,
   ],
-].map(([id, title, credit, lv, m, bpm, abc]) => ({
-  ...parseABC(`T:${title}\nC:${credit}\nM:${m}\nL:1/4\nK:C\n${abc}`),
-  id,
-  lv,
-  bpm,
-}));
+  [
+    "wish",
+    "We Wish You a Merry Christmas",
+    "English traditional",
+    3,
+    "3/4",
+    132,
+    `G|c c/d/c/B/|A A A|d d/e/d/c/|B G
+G|e e/f/e/d/|c A G/G/|A d B|c2
+G|c c c|B2 B|c B A|G2
+d|e d c|g G G/G/|A d B|c2`,
+  ],
+  [
+    "tree",
+    "O Christmas Tree",
+    "German traditional",
+    3,
+    "3/4",
+    92,
+    `G/|c/c/ c3/2 d/|e/e/ e3/2 e/|d/e/ f B|d c z/
+G/|c/c/ c3/2 d/|e/e/ e3/2 e/|d/e/ f B|d c z/ g/
+g/e/ a3/2 g/|g/f/ f3/2 f/|f/d/ g3/2 f/|f/e/ e z/ G/
+c/c/ c3/2 d/|e/e/ e3/2 e/|d/e/ f B|d c`,
+  ],
+  [
+    "wenceslas",
+    "Good King Wenceslas",
+    "Tune from Piae Cantiones, 1582",
+    3,
+    "4/4",
+    120,
+    `c c c d|c c G2|A G A B|c2 c2
+c c c d|c c G2|A G A B|c2 c2
+g f e d|e d c2|A G A B|c2 c2
+G G A B|c c d2|g f e d|c2 f2|c4`,
+  ],
+  [
+    "sleigh",
+    "Jingle Bells, whole song",
+    "James Lord Pierpont, 1857",
+    3,
+    "4/4",
+    132,
+    `G e d c|G3 G/G/|G e d c|A4
+A f e d|B4|g g f d|e4
+G e d c|G4|G e d c|A3 A
+A f e d|g g g g|a g f d|c2 g2
+e e e2|e e e2|e g c3/2 d/|e4
+f f f3/2 f/|f e e e/e/|e d d e|d2 g2
+e e e2|e e e2|e g c3/2 d/|e4
+f f f3/2 f/|f e e e/e/|g g f d|c4`,
+  ],
+  [
+    "manger",
+    "Away in a Manger",
+    "James R. Murray, 1887",
+    3,
+    "3/4",
+    88,
+    `g|g3/2 f/ e|e3/2 d/ c|c B A|G2
+G|G3/2 A/ G|G d B|A3/2 G/ c|e2
+g|g3/2 f/ e|e3/2 d/ c|c B A|G2
+G|f3/2 e/ d|e d c|d A B|c2`,
+  ],
+  [
+    "silent",
+    "Silent Night",
+    "Franz Xaver Gruber, 1818",
+    3,
+    "3/4",
+    76,
+    `G3/2 A/ G|E3|G3/2 A/ G|E3
+d2 d|B3|c2 c|G3
+A2 A|c3/2 B/ A|G3/2 A/ G|E3
+A2 A|c3/2 B/ A|G3/2 A/ G|E3
+d2 d|f3/2 d/ B|c3|e3
+c G E|G3/2 F/ D|C3`,
+  ],
+  [
+    "noel",
+    "The First Noel",
+    "English carol, printed 1833",
+    4,
+    "3/4",
+    92,
+    `E/D/|C3/2 D/ E/F/|G2 A/B/|c B A|G2
+A/B/|c B A|G A B|c G F|E2
+E/D/|C3/2 D/ E/F/|G2 A/B/|c B A|G2
+A/B/|c B A|G A B|c G F|E2
+E/D/|C3/2 D/ E/F/|G2 c/B/|A2 A|G3
+c B A|G A B|c G F|E2`,
+  ],
+  [
+    "angels",
+    "Angels We Have Heard on High",
+    "French traditional",
+    4,
+    "4/4",
+    104,
+    `e e e g|g3/2 f/ e2|e d e g|e3/2 d/ c2
+e e e g|g3/2 f/ e2|e d e g|e3/2 d/ c2
+g2 a/g/f/e/|f2 g/f/e/d/|e2 f/e/d/c/|d3/2 G/ G2|c d e f|e2 d2
+g2 a/g/f/e/|f2 g/f/e/d/|e2 f/e/d/c/|d3/2 G/ G2|c d e f|e2 d2|c4`,
+  ],
+  [
+    "deck",
+    "Deck the Halls",
+    "Welsh melody, 1700s",
+    5,
+    "4/4",
+    126,
+    `g3/2 f/ e d|c d e c|d/e/f/d/ e3/2 d/|c B c2
+g3/2 f/ e d|c d e c|d/e/f/d/ e3/2 d/|c B c2
+d3/2 e/ f d|e3/2 f/ g d|e/^f/ g a/b/ c'|b a g2
+g3/2 =f/ e d|c d e c|a/a/a/a/ g3/2 f/|e d c2`,
+  ],
+  [
+    "faithful",
+    "O Come, All Ye Faithful",
+    "John Francis Wade, 1751",
+    4,
+    "4/4",
+    104,
+    `c|c2 G c|d2 G2|e d e f|e2 d
+c|c2 B A|B c d e|B2 A3/2 G/|G4
+g2 f e|f2 e2|d e c d|B3/2 A/ G
+c|c B c d|c2 G e|e d e f|e2 d
+e|f e d c|B2 c f|e2 d3/2 c/|c3`,
+  ],
+  [
+    "joy",
+    "Joy to the World",
+    "Lowell Mason, 1839",
+    4,
+    "4/4",
+    112,
+    `c'2 b3/2 a/|g3 f|e2 d2|c3 g
+a3 a|b3 b|c'3 c'
+c' b a g|g3/2 f/ e c'|c' b a g|g3/2 f/ e e
+e e e e/f/|g3 f/e/|d d d d/e/|f3 e/d/
+c c'2 a|g3/2 f/ e f|e2 d2|c4`,
+  ],
+  [
+    "syne",
+    "Auld Lang Syne",
+    "Scottish traditional, words by Robert Burns",
+    4,
+    "4/4",
+    92,
+    `G|c3/2 c/ c e|d3/2 c/ d e|c3/2 c/ e g|a3
+a|g3/2 e/ e c|d3/2 c/ d e|c3/2 A/ A G|c3
+a|g3/2 e/ e c|d3/2 c/ d a|g3/2 e/ e g|a3
+a|g3/2 e/ e c|d3/2 c/ d e|c3/2 A/ A G|c3`,
+  ],
+].map(([id, title, credit, lv, m, bpm, abc]) => {
+  const song = parseABC(`T:${title}\nC:${credit}\nM:${m}\nL:1/4\nK:C\n${abc}`);
+  if (LYRICS[id]) song.notes = addWords(song.notes, LYRICS[id]);
+  return { ...song, id, lv, bpm };
+});
+
+/** Songs for Christmas and New Year, easiest first. They have their own part of the song list. */
+export const CAROLS = [
+  "jingle",
+  "wish",
+  "tree",
+  "wenceslas",
+  "sleigh",
+  "manger",
+  "silent",
+  "gentlemen",
+  "noel",
+  "angels",
+  "faithful",
+  "joy",
+  "syne",
+  "deck",
+];
 
 // The same tunes on the toy itself, from its manual: which coloured key starts each one, counting from the left.
 export const ON_TOY = { mary: 1, twinkle: 2, london: 3, bingo: 4, ode: 5, jacques: 7, row: 9, dell: 11 };

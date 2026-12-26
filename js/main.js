@@ -1,4 +1,5 @@
 /** Starts the app. */
+import "./install.js";
 import { onSaveFail } from "./state.js";
 import { over, close, toast } from "./ui.js";
 import { computerKey } from "./input.js";

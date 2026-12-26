@@ -1,0 +1,107 @@
+/**
+ * Words to sing, by song id. All are traditional or old enough to be in the public domain.
+ * Each syllable belongs to one note: "-" splits a word, "_" holds the syllable before it for another note.
+ */
+export const LYRICS = {
+  rain: `Rain, rain, go a-way, come a-gain an-oth-er day.
+Lit-tle chil-dren want to play. Rain, rain, go a-way.`,
+  buns: `Hot cross buns! Hot cross buns!
+One a pen-ny, two a pen-ny, hot cross buns!`,
+  mary: `Mar-y had a lit-tle lamb, lit-tle lamb, lit-tle lamb.
+Mar-y had a lit-tle lamb, its fleece was white as snow.`,
+  saints: `Oh, when the saints go march-ing in,
+oh, when the saints go march-ing in,
+Lord, I want to be in that num-ber,
+when the saints go march-ing in.`,
+  jingle: `Jin-gle bells, jin-gle bells, jin-gle all the way!
+Oh, what fun it is to ride in a one-horse o-pen sleigh, hey!
+Jin-gle bells, jin-gle bells, jin-gle all the way!
+Oh, what fun it is to ride in a one-horse o-pen sleigh!`,
+  twinkle: `Twin-kle, twin-kle, lit-tle star, how I won-der what you are.
+Up a-bove the world so high, like a dia-mond in the sky.
+Twin-kle, twin-kle, lit-tle star, how I won-der what you are.`,
+  london: `Lon-don Bridge is fall-ing down, fall-ing down, fall-ing down.
+Lon-don Bridge is fall-ing down, my fair la-dy.`,
+  baa: `Baa, baa, black sheep, have you a-ny wool? Yes, sir, yes, sir, three bags full.
+One for the mas-ter, one for the dame, one for the lit-tle boy who lives down the lane.
+Baa, baa, black sheep, have you a-ny wool? Yes, sir, yes, sir, three bags full.`,
+  row: `Row, row, row your boat, gent-ly down the stream.
+Mer-ri-ly, mer-ri-ly, mer-ri-ly, mer-ri-ly, life is but a dream.`,
+  farm: `Old Mac-Don-ald had a farm, E, I, E, I, O! And
+on that farm he had a cow, E, I, E, I, O!`,
+  bingo: `There was a farm-er had a dog, and Bin-go was his name, oh!
+B, I, N, G, O! B, I, N, G, O! B, I, N, G, O! And Bin-go was his name, oh!`,
+  dell: `The farm-er in the dell, the farm-er in the dell.
+Heigh ho, the der-ry-o, the farm-er in the dell.`,
+  jacques: `Frè-re Jac-ques, Frè-re Jac-ques, dor-mez vous? Dor-mez vous?
+Son-nez les ma-ti-nes! Son-nez les ma-ti-nes! Din, din, don. Din, din, don.`,
+  birthday: `Hap-py birth-day to you,
+hap-py birth-day to you,
+hap-py birth-day, dear ba-by,
+hap-py birth-day to you!`,
+  grace: `A-maz-ing _ grace, how sweet the sound,
+that saved a _ wretch like me. _
+I once was _ lost, but now am found,
+was blind, but _ now I see. _`,
+  gentlemen: `God rest ye mer-ry, gen-tle-men, let noth-ing you dis-may.
+Re-mem-ber Christ our Sav-iour _ was born on Christ-mas Day,
+to save us all from Sa-tan's pow'r when we were gone a-stray.
+O _ ti-dings of com-fort and _ joy, com-fort and joy,
+O _ ti-dings of _ com-fort and _ joy.`,
+  sleigh: `Dash-ing through the snow in a one-horse o-pen sleigh,
+o'er the fields we go, laugh-ing all the way.
+Bells on bob-tail ring, mak-ing spi-rits bright. What
+fun it is to ride and sing a sleigh-ing song to-night! Oh!
+Jin-gle bells, jin-gle bells, jin-gle all the way!
+Oh, what fun it is to ride in a one-horse o-pen sleigh, hey!
+Jin-gle bells, jin-gle bells, jin-gle all the way!
+Oh, what fun it is to ride in a one-horse o-pen sleigh!`,
+  wish: `We wish you a mer-ry Christ-mas, we wish you a mer-ry Christ-mas,
+we wish you a mer-ry Christ-mas and a hap-py New Year!
+Good ti-dings we bring to you and your kin.
+Good ti-dings for Christ-mas and a hap-py New Year!`,
+  silent: `Si-_-lent night, ho-_-ly night,
+all is calm, all is bright.
+Round yon Vir-gin Mo-ther _ and child,
+ho-ly In-fant so ten-der and mild,
+sleep in hea-ven-ly peace, _
+sleep _ in hea-ven-ly peace.`,
+  deck: `Deck the halls with boughs of hol-ly, fa la la la la, la la la la!
+'Tis the sea-son to be jol-ly, fa la la la la, la la la la!
+Don we now our gay ap-pa-rel, fa la la, la la la, la la la!
+Troll the an-cient Yule-tide ca-rol, fa la la la la, la la la la!`,
+  wenceslas: `Good King Wen-ces-las looked out on the feast of Ste-phen,
+when the snow lay round a-bout, deep and crisp and e-ven.
+Bright-ly shone the moon that night, though the frost was cru-el,
+when a poor man came in sight, gath-'ring win-ter fu-_-el.`,
+  tree: `O Christ-mas tree, O Christ-mas tree, how love-ly are thy branch-es!
+O Christ-mas tree, O Christ-mas tree, how love-ly are thy branch-es! Not
+on-ly green when sum-mer's here, but al-so when 'tis cold and drear. O
+Christ-mas tree, O Christ-mas tree, how love-ly are thy branch-es!`,
+  manger: `A-way in a man-ger, no crib for a bed,
+the lit-tle Lord Je-sus laid down his sweet head.
+The stars in the sky _ looked down where he lay,
+the lit-tle Lord Je-sus, a-sleep on the hay.`,
+  noel: `The _ first _ No-_-el the _ an-gels did say was to cer-tain poor shep-herds in fields as they lay;
+in _ fields _ where _ they lay _ keep-ing their sheep on a cold win-ter's night that was so _ _ deep.
+No-_-el, _ No-_-el, No-_-el, No-el,
+born is the King of Is-ra-_-_-el.`,
+  angels: `An-gels we have heard on high, sweet-ly sing-ing o'er the plains,
+and the moun-tains in re-ply ech-o-ing their joy-ous strains.
+Glo-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-ri-a, in ex-cel-sis De-o!
+Glo-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-ri-a, in ex-cel-sis De-_-o!`,
+  faithful: `O come, all ye faith-ful, joy-ful and tri-um-phant,
+O come ye, O come _ ye to Beth-le-_-hem.
+Come and be-hold him, born the King of an-_-gels.
+O come, let us a-dore him, O come, let us a-dore him,
+O come, let us a-dore him, Christ _ the _ Lord.`,
+  joy: `Joy to the world! The Lord is come! Let
+earth re-ceive her King! Let
+ev-_-'ry _ heart _ _ pre-pare _ him _ room, _ _ and
+hea-ven and na-ture sing, and _ hea-ven and na-ture sing, and _
+hea-_-ven and hea-ven and na-ture sing.`,
+  syne: `Should auld ac-quaint-ance be for-got and nev-er brought to mind?
+Should auld ac-quaint-ance be for-got and days of auld lang syne?
+For auld _ lang _ syne, my dear, for auld _ lang _ syne,
+we'll take a cup of kind-ness yet for auld _ lang _ syne.`,
+};

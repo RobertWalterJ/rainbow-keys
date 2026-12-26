@@ -1,0 +1,215 @@
+/*
+ * A phone on its side, most often standing above the real piano. Height is precious, so the menus and
+ * controls move to the sides and the music gets the rest. Loaded last, because it overrides the other files.
+ */
+.pic {
+  width: 20px;
+  height: 20px;
+  margin-right: 6px;
+  vertical-align: -4px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* While the app listens on a screen lying sideways, everything but the music tucks away. A tap brings it back. */
+#over.tucked {
+  display: flex !important;
+  flex-direction: column;
+}
+#over.tucked > .bar,
+#over.tucked > .opts,
+#over.tucked > .dock,
+#over.tucked #kb,
+#over.tucked > .kwrap:not(:has(#words:not([hidden]))) {
+  display: none;
+}
+#over.tucked > #stage {
+  flex: 1;
+}
+#over.tucked #words {
+  font-size: clamp(26px, 8vmin, 60px);
+  margin-block: 4px;
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  /* tabs become a rail on the left */
+  #app {
+    grid-template: minmax(0, 1fr) / auto minmax(0, 1fr);
+  }
+  #view {
+    grid-area: 1/2;
+  }
+  #tabs {
+    grid-area: 1/1;
+    grid-template: repeat(5, minmax(0, 1fr)) / 76px;
+    border: 0;
+    border-right: 1px solid var(--card);
+    padding: calc(4px + var(--st)) 4px calc(4px + var(--sb)) max(4px, var(--sl));
+  }
+  #tabs button {
+    grid-template-columns: 1fr;
+    align-content: center;
+    font-size: 12px;
+    padding: 0;
+  }
+  .head .wrap {
+    padding-block: 12px;
+    gap: 6px;
+  }
+  .head h1 {
+    font-size: 28px;
+  }
+  .wrap {
+    padding-top: 14px;
+  }
+
+  /* home: the toy on the left, the doors on the right */
+  .home {
+    height: 100%;
+    grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) 176px;
+    gap: 8px;
+    padding: 8px max(8px, var(--sr)) 8px 8px;
+    align-content: stretch;
+  }
+  .home .toy {
+    --kh: calc(100dvh - 204px);
+    grid-area: 1/1/-1/2;
+    align-self: center;
+    margin: 0;
+  }
+  .home header {
+    display: block;
+    grid-area: 1/2;
+    padding: 0;
+  }
+  .home header h1 {
+    display: none;
+  }
+  .homeact {
+    display: grid;
+  }
+  .ldoor {
+    grid-area: 2/2;
+    margin: 0;
+    padding: 8px 12px;
+    font-size: 13px;
+    gap: 10px;
+  }
+  .ldoor .friend {
+    width: 40px;
+    flex: none;
+  }
+  .ldoor b {
+    font-size: 17px;
+  }
+  .home .next {
+    display: grid;
+    grid-area: 3/2;
+    align-self: end;
+    margin: 0;
+    padding: 10px 12px;
+    gap: 6px;
+  }
+
+  /* songs and games: controls on the right */
+  #over:has(> .dock > .big),
+  #over:has(> .game) {
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) auto 136px;
+  }
+  #over:has(> .dock > .big) > .bar,
+  #over:has(> .game) > .bar {
+    grid-area: 1/1;
+  }
+  #over > .bar h2 {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #over:has(> .dock > .big) > .opts {
+    grid-area: 1/2;
+    position: relative;
+    align-items: center;
+    padding-block: 4px;
+  }
+  #over:has(> .dock > .big) .extra {
+    position: absolute;
+    z-index: 4;
+    top: 100%;
+    right: 8px;
+    width: 340px;
+    padding: 12px;
+    border-radius: 0 0 20px 20px;
+    background: var(--bg);
+    box-shadow: 0 10px 24px #0003;
+  }
+  #over:has(> .dock > .big) > #stage,
+  #over:has(> .game) > .game {
+    grid-area: 2/1/3/3;
+  }
+  #over:has(> .game) > .bar {
+    grid-column: 1/3;
+  }
+  #over:has(> .game) > div:empty {
+    display: none;
+  }
+  #over:has(> .dock > .big) > .kwrap,
+  #over:has(> .game) > .kwrap {
+    grid-area: 3/1/4/3;
+  }
+  #over:has(> .dock > .big) > .dock,
+  #over:has(> .game) > .dock {
+    grid-area: 1/3/-1/4;
+    grid-template: auto minmax(0, 1fr) / 1fr;
+    align-content: center;
+    align-items: start;
+    padding: 8px max(8px, var(--sr)) calc(8px + var(--sb)) 8px;
+  }
+  #over:has(> .game) > .dock {
+    grid-template: auto / 1fr;
+  }
+  .dock .big {
+    grid-template-columns: 1fr;
+  }
+  .dock .scroll {
+    flex-flow: row wrap;
+    height: 100%;
+    overflow: hidden auto;
+    justify-content: center;
+    align-content: start;
+  }
+  .game + .kwrap + .dock .rowf .btn {
+    width: 100%;
+    padding-inline: 8px;
+  }
+  .game {
+    grid-template-columns: auto;
+    align-content: center;
+    gap: 8px;
+  }
+  .game .card:not(.wide) {
+    width: min(30vh, 130px);
+    height: min(30vh, 130px);
+  }
+  .game h1 {
+    font-size: 30px;
+  }
+  .game .beats i {
+    height: 44px;
+  }
+  .kwrap {
+    padding: 4px 0;
+  }
+  .lstart {
+    padding: 8px;
+  }
+  .lstart .friend {
+    width: 60px;
+  }
+  #toast {
+    top: auto;
+    bottom: 12px;
+  }
+}

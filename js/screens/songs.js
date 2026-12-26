@@ -4,7 +4,7 @@ import { $, esc, view } from "../ui.js";
 import { input } from "../input.js";
 import { got } from "../progress.js";
 import { songBy } from "../library.js";
-import { SONGS, ON_TOY } from "../data/songs.js";
+import { SONGS, CAROLS, ON_TOY } from "../data/songs.js";
 import { colOf } from "../music/pitch.js";
 import { starRow } from "../draw/stars.js";
 import { player } from "./player.js";
@@ -33,17 +33,29 @@ export function songsScreen() {
     const ns = s.notes.slice(0, 40),
       ms = ns.filter((n) => n.m).map((n) => n.m),
       lo = Math.min(...ms);
-    return `<button class="song" data-id="${esc(s.id)}"><h3>${esc(s.title)}</h3>${starRow(got("song-" + s.id))}<small>${esc(s.credit || "Added by you")}${ON_TOY[s.id] ? ". Also on the toy" : ""}</small><span class="tune" aria-hidden="true">${ns.map((n) => `<i style="flex:${n.d};height:${n.m ? 9 + (n.m - lo) * 0.8 : 0}px;--c:${n.m ? colOf(n.m) : "none"}"></i>`).join("")}</span></button>`;
+    return `<button class="song" data-id="${esc(s.id)}"><h3>${esc(s.title)}</h3>${starRow(got("song-" + s.id))}<small>${esc(s.credit || "Added by you")}${ON_TOY[s.id] ? ". Also on the toy" : ""}${ns.some((n) => n.w) ? ". Sing along" : ""}</small><span class="tune" aria-hidden="true">${ns.map((n) => `<i style="flex:${n.d};height:${n.m ? 9 + (n.m - lo) * 0.8 : 0}px;--c:${n.m ? colOf(n.m) : "none"}"></i>`).join("")}</span></button>`;
   };
   const list = (q) => {
-    const f = (s) => (s.title + " " + s.credit).toLowerCase().includes(q);
+    const f = (s) =>
+      (s.title + " " + s.credit + (CAROLS.includes(s.id) ? " christmas carol" : ""))
+        .toLowerCase()
+        .includes(q);
     let h = "";
     const mine = S.mine.filter(f);
     if (mine.length) h += `<h2 style="margin-top:14px">Your music</h2>` + mine.map(row).join("");
+    const carols = CAROLS.map(songBy).filter(f);
+    const carolList = carols.length
+      ? `<h2 style="margin-top:24px">Christmas and New Year</h2>` + carols.map(row).join("")
+      : "";
+    // The carols come first from November to early January, and last in the rest of the year.
+    const today = new Date();
+    const festive = today.getMonth() >= 10 || (today.getMonth() === 0 && today.getDate() <= 6);
+    if (festive) h += carolList;
     for (let l = 1; l < 6; l++) {
-      const a = SONGS.filter((s) => s.lv === l && f(s));
+      const a = SONGS.filter((s) => s.lv === l && !CAROLS.includes(s.id) && f(s));
       if (a.length) h += `<h2 style="margin-top:24px">${LV[l]}</h2>` + a.map(row).join("");
     }
+    if (!festive) h += carolList;
     $("#list").innerHTML = h || "<p>No song by that name yet. You can add it with a music file.</p>";
   };
   list("");

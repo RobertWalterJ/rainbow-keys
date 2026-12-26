@@ -7,10 +7,11 @@ import { input, same, micBtn } from "../input.js";
 import { got } from "../progress.js";
 import { Sound } from "../audio/sound.js";
 import { ON_TOY, toyKey } from "../data/songs.js";
-import { LOW, HIGH, isBlack, COL, nameOf, cv, WHITES } from "../music/pitch.js";
+import { LOW, HIGH, isBlack, COL, colOf, onOf, nameOf, cv, WHITES } from "../music/pitch.js";
 import { STAR, starFriend } from "../draw/stars.js";
 import { keyboard } from "../draw/keyboard.js";
 import { staffSVG, layoutBars } from "../draw/notation.js";
+import { lineAt } from "../music/lyrics.js";
 import { finish } from "./games.js";
 
 // What the clef button says, and what it changes to.
@@ -54,7 +55,7 @@ function optionsHTML(song, canZoom, ownSongButtons) {
   const views = VIEWS.map(([view, label]) => `<button data-view="${view}">${label}</button>`).join("");
   const toy = ON_TOY[song.id] ? '<button class="pill" id="toy">On the toy</button>' : "";
   const zoom = canZoom ? '<button class="pill" id="zoom" aria-pressed="false">Big keys</button>' : "";
-  return `<span class="seg" role="group" aria-label="View">${views}</span>${micBtn()}<span class="extra" hidden><button class="pill" id="col">Colours</button><button class="pill" id="let">Letters</button><button class="pill" id="clef"></button><button class="pill" id="full" aria-pressed="false">Full page</button>${toy}${zoom}${ownSongButtons}</span>`;
+  return `<span class="seg" role="group" aria-label="View">${views}</span>${micBtn()}<span class="extra" hidden><button class="pill" id="col">Colours</button><button class="pill" id="let">Letters</button><button class="pill" id="steps">Steps</button><button class="pill" id="clef"></button><button class="pill" id="full" aria-pressed="false">Full page</button>${song.notes.some((note) => note.w) ? '<button class="pill" id="sing">Words</button>' : ""}${toy}${zoom}${ownSongButtons}</span>`;
 }
 
 function phraseButtonsHTML(count) {
@@ -73,7 +74,7 @@ function pageHTML(song, phraseCount, canZoom) {
     : "";
   return `${bar(song.title, OPTIONS_BUTTON)}
   <div class="opts">${optionsHTML(song, canZoom, remove)}</div>
-  <div id="stage"></div><div class="kwrap"><div id="kb" style="--kh:min(20vh,150px)"></div></div>
+  <div id="stage"></div><div class="kwrap"><p id="words" hidden></p><div id="kb" style="--kh:min(20vh,150px)"></div></div>
   <div class="dock"><div class="big"><button class="btn" id="listen"></button><button class="btn" id="with"></button><button class="btn go" id="gotit">${I.hand}Got it</button></div><div class="scroll"><span class="tempo"><button id="slow" aria-label="Slower">−</button><span id="tp"></span><button id="fast" aria-label="Faster">+</button></span>${phraseButtonsHTML(phraseCount)}</div></div>`;
 }
 
@@ -119,8 +120,36 @@ function joinPieces(pieces) {
   return Object.values(byNote).sort((a, b) => a.t - b.t);
 }
 
+/**
+ * How far a note is from the one before, for the two smallest distances: a V for a half step (the very next key,
+ * black or white) and a square bracket for a whole step (one key in between), as piano books mark them.
+ */
+function stepMark(piece, previous) {
+  const distance = previous ? Math.abs(piece.m - previous) : 0;
+  if (distance !== 1 && distance !== 2) return "";
+  const [kind, path] = distance === 1 ? ["half", "M4 4l9 12 9-12"] : ["whole", "M4 4v11h18V4"];
+  return `<svg class="step ${kind}" viewBox="0 0 26 20" aria-label="${kind} step"><path d="${path}"/><path d="${path}"/></svg>`;
+}
+
+/**
+ * A sharp or flat, drawn the way it sits on the piano: a black key between its two coloured neighbours.
+ * The neighbour that gives it its name keeps its letter: F for F♯, G for G♭.
+ */
+function blackBlockHTML(piece, { unit, colour, letters, flats, size, text, mark }) {
+  const [low, high] = [piece.m - 1, piece.m + 1];
+  const side = (midi) => (colour ? colOf(midi) : "#fff");
+  const name = nameOf(piece.m, flats);
+  const root = flats ? high : low;
+  const letter =
+    letters && text
+      ? `<small class="${flats ? "right" : "left"}" style="color:${colour ? onOf(root) : "#0d3a40"}">${nameOf(root)}</small>`
+      : "";
+  const spoken = name.replace("♯", " sharp").replace("♭", " flat");
+  return `<button class="bl black ${colour ? "" : "plain"} ${piece.d * unit < 60 ? "slim" : ""}" data-i="${piece.i}" style="--lo:${side(low)};--hi:${side(high)};${size}" aria-label="${spoken}"><b>${piece.m >= 72 ? "<em></em>" : ""}${text}</b>${letter}${mark}</button>`;
+}
+
 /** One note or rest as a block whose width shows its length. */
-function blockHTML(piece, { unit, colour, letters, flats, carriedOver }) {
+function blockHTML(piece, { unit, colour, letters, flats, steps, carriedOver, previous }) {
   const size = `--d:${piece.d};--u:${unit}px`;
   if (piece.m === null) {
     return `<button class="bl rest" data-i="${piece.i}" style="${size}" aria-label="Rest">${starFriend("asleep", "#cfdcf2")}</button>`;
@@ -129,7 +158,9 @@ function blockHTML(piece, { unit, colour, letters, flats, carriedOver }) {
   const name = nameOf(piece.m, flats);
   const upperMark = piece.m >= 72 ? "<em></em>" : "";
   const text = carriedOver || !letters ? "" : name;
-  return `<button class="bl ${piece.m >= 84 ? "hh" : ""}" data-i="${piece.i}" style="${look};${size}" aria-label="${name}">${upperMark}${text}</button>`;
+  const mark = steps && !carriedOver ? stepMark(piece, previous) : "";
+  if (isBlack(piece.m)) return blackBlockHTML(piece, { unit, colour, letters, flats, size, text, mark });
+  return `<button class="bl ${piece.m >= 84 ? "hh" : ""}" data-i="${piece.i}" style="${look};${size}" aria-label="${name}">${upperMark}${text}${mark}</button>`;
 }
 
 function blocksHTML(bars, allNotes, firstShown, look) {
@@ -141,7 +172,13 @@ function blocksHTML(bars, allNotes, firstShown, look) {
     if (index !== firstShown && allNotes[index].p && index !== lastIndex) html += '<span class="br"></span>';
 
     const blocks = joinPieces(measure.p)
-      .map((piece) => blockHTML(piece, { ...look, carriedOver: piece.tied && lastIndex === piece.i }))
+      .map((piece) =>
+        blockHTML(piece, {
+          ...look,
+          carriedOver: piece.tied && lastIndex === piece.i,
+          previous: allNotes[piece.i - 1]?.m,
+        }),
+      )
       .join("");
     html += `<div class="meas">${blocks}</div>`;
     lastIndex = measure.p[measure.p.length - 1].i;
@@ -155,7 +192,9 @@ function scrollToCurrent(stage, jump) {
   if (!current) return;
   const note = current.getBoundingClientRect();
   const box = stage.getBoundingClientRect();
-  const top = stage.scrollTop + note.top - box.top - box.height * 0.3;
+  // A tall note (a whole line of staff) goes to the top, so that all of it can be seen.
+  const above = note.height > box.height * 0.45 ? 0.03 : 0.3;
+  const top = stage.scrollTop + note.top - box.top - box.height * above;
   if (jump || note.bottom > box.bottom - 20 || note.top < box.top) {
     stage.scrollTo({ top, behavior: jump || calm ? "auto" : "smooth" });
   }
@@ -175,6 +214,8 @@ export function player(song, options = {}) {
     colour: options.colour ?? true,
     letters: options.letters ?? true,
     clef: options.clef || "treble",
+    steps: Boolean(state.steps), // mark half and whole steps between blocks
+    words: song.notes.some((note) => note.w) && !state.noWords,
     mode: "turn", // "turn" waits for the player; "listen" and "with" move by themselves
     current: 0, // index of the note to play next
     position: 0, // time shown, in quarter notes
@@ -217,6 +258,13 @@ export function player(song, options = {}) {
     session.high = high;
   }
 
+  /** Large enough to read from the piano, but never so large that a whole line does not fit. */
+  function staffScale() {
+    const widest = stage.clientWidth > 700 ? 2.1 : 1.4;
+    const lineHeight = session.clef === "grand" ? 235 : 130;
+    return Math.max(0.95, Math.min(widest, stage.clientHeight / lineHeight));
+  }
+
   function drawStage(shown) {
     const width = stage.clientWidth;
     if (session.view === "stars") {
@@ -225,12 +273,19 @@ export function player(song, options = {}) {
     } else if (session.view === "blocks") {
       const bars = layoutBars(song, shown, shown[0].t);
       // Width of one beat: fit about two bars across, within comfortable limits.
-      const unit = Math.min(
-        74,
-        Math.max(38, (Math.min(width, 980) - 42) / Math.max(4, Math.min(8, fullBar * 2))),
+      const across = Math.min(width, 1200) - 42;
+      const comfortable = Math.min(
+        width > 1000 ? 134 : width > 600 ? 96 : 74,
+        Math.max(38, across / Math.max(4, Math.min(8, fullBar * 2))),
       );
-      const look = { unit, colour: session.colour, letters: session.letters, flats: song.flats };
+      // Quick notes still need room for their letter, as long as a bar fits on the screen.
+      const shortest = Math.min(...shown.filter((note) => note.m !== null).map((note) => note.d));
+      const unit = Math.max(comfortable, Math.min(38 / shortest, across / fullBar));
+      const { colour, letters, steps } = session;
+      const height = Math.max(64, comfortable * 0.78);
+      const look = { unit, colour, letters, steps, flats: song.flats };
       stage.innerHTML = blocksHTML(bars, notes, session.from, look);
+      stage.firstElementChild.style.setProperty("--h", `${height}px`);
     } else {
       const svg = staffSVG(song, shown, shown[0].t, {
         width: Math.min(stage.clientWidth, 1100) - 20,
@@ -238,7 +293,7 @@ export function player(song, options = {}) {
         letters: session.letters,
         meter: true,
         clef: session.clef,
-        scale: stage.clientWidth > 700 ? 2.1 : 1.4,
+        scale: staffScale(),
       });
       stage.innerHTML = `<div class="score">${svg}</div>`;
     }
@@ -259,6 +314,7 @@ export function player(song, options = {}) {
       element.classList.toggle("done", i < session.current);
       element.classList.toggle("on", i === session.current);
     });
+    showWords();
     const waiting = session.mode === "turn" && session.current < session.to;
     keys.hint(waiting ? notes[session.current].m : 0);
     if (session.view !== "stars") scrollToCurrent(stage, jump);
@@ -266,6 +322,21 @@ export function player(song, options = {}) {
       session.position = startOf(session.current);
       placeStars();
     }
+  }
+
+  /** The line to sing, with the syllable of the current note lit up. */
+  function showWords() {
+    const box = $("#words");
+    if (!box || box.hidden) return;
+    const { start, words, now } = lineAt(
+      notes,
+      Math.max(session.from, Math.min(session.current, session.to - 1)),
+    );
+    if (box.dataset.line !== String(start)) {
+      box.dataset.line = start;
+      box.innerHTML = words.map(({ text, ends }) => `<span>${esc(text)}</span>${ends ? " " : ""}`).join("");
+    }
+    [...box.children].forEach((syllable, i) => syllable.classList.toggle("now", i === now));
   }
 
   function placeStars() {
@@ -279,6 +350,10 @@ export function player(song, options = {}) {
       button.setAttribute("aria-pressed", button.dataset.view === session.view),
     );
     $("#col").hidden = $("#let").hidden = session.view === "stars";
+    $("#sing")?.setAttribute("aria-pressed", session.words);
+    $("#words").hidden = !session.words;
+    $("#steps").hidden = session.view !== "blocks";
+    $("#steps").setAttribute("aria-pressed", session.steps);
     $("#clef").hidden = session.view !== "staff";
     $("#clef").textContent = CLEFS[session.clef].label;
     $("#col").setAttribute("aria-pressed", session.colour);
@@ -529,10 +604,25 @@ export function player(song, options = {}) {
       session.letters = !session.letters;
       redraw();
     };
+    $("#steps").onclick = () => {
+      session.steps = !session.steps;
+      state.steps = session.steps;
+      save();
+      redraw();
+      if (session.steps)
+        toast("V is a half step: the very next key. The square bracket is a whole step: one key in between.");
+    };
     $("#clef").onclick = () => {
       session.clef = CLEFS[session.clef].next;
       redraw();
     };
+    $("#sing")?.addEventListener("click", () => {
+      session.words = !session.words;
+      state.noWords = !session.words;
+      save();
+      updateControls();
+      showWords();
+    });
     $("#zoom")?.addEventListener("click", (event) => {
       wholeKeyboard = !wholeKeyboard;
       event.currentTarget.setAttribute("aria-pressed", !wholeKeyboard);
@@ -589,6 +679,41 @@ export function player(song, options = {}) {
     };
   }
 
+  /* ---- tucking the controls away ---- */
+
+  const listeners = new AbortController();
+  const sideways = matchMedia("(orientation: landscape)");
+  const TUCK_AFTER = 4000;
+  let tuckTimer;
+
+  /** Shows the controls, and hides them again soon if the real piano is being played beside a sideways screen. */
+  function showControls() {
+    clearTimeout(tuckTimer);
+    over.classList.remove("tucked");
+    if (!Sound.mic || !sideways.matches) return;
+    tuckTimer = setTimeout(() => {
+      if (Sound.mic && $(".extra")?.hidden) over.classList.add("tucked");
+    }, TUCK_AFTER);
+  }
+  function wireTucking() {
+    const { signal } = listeners;
+    addEventListener("rainbowkeys:listening", showControls, { signal });
+    sideways.addEventListener("change", showControls, { signal });
+    // The first tap only brings the controls back. It does not also press what is under the finger.
+    let swallow = false;
+    over.addEventListener(
+      "pointerdown",
+      () => {
+        swallow = over.classList.contains("tucked");
+        showControls();
+      },
+      { capture: true, signal },
+    );
+    over.addEventListener("click", (event) => swallow && event.stopPropagation(), { capture: true, signal });
+    showControls();
+  }
+
+  wireTucking();
   wireOptions();
   wireDock();
   wireStage();
@@ -603,6 +728,7 @@ export function player(song, options = {}) {
   buildKeys();
   skipRests();
   redraw();
+  showWords();
   input.onNote = handleNote;
   frame = requestAnimationFrame((now) => {
     lastFrameTime = now;
@@ -612,6 +738,8 @@ export function player(song, options = {}) {
   whenClosed(() => {
     cancelAnimationFrame(frame);
     resizeWatcher.disconnect();
+    listeners.abort();
+    clearTimeout(tuckTimer);
   });
 }
 

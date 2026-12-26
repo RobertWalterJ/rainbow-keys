@@ -129,12 +129,14 @@ async function listen(onNote) {
   }, 28);
 
   document.documentElement.classList.add("listening");
+  queueMicrotask(() => dispatchEvent(new Event("rainbowkeys:listening")));
   mic = {
     stop() {
       clearInterval(timer);
       stream.getTracks().forEach((track) => track.stop());
       mic = null;
       document.documentElement.classList.remove("listening");
+      dispatchEvent(new Event("rainbowkeys:listening"));
     },
   };
   return mic;

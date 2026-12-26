@@ -3,7 +3,8 @@ import confettiLibrary from "../vendor/canvas-confetti/confetti.js";
 import { COL } from "./music/pitch.js";
 import { STAR } from "./draw/stars.js";
 import { Sound } from "./audio/sound.js";
-import { input, toggleMic } from "./input.js";
+import { input, toggleMic, startListening } from "./input.js";
+import { state } from "./state.js";
 import { refresh } from "./tabs.js";
 
 export const $ = (s, r = document) => r.querySelector(s);
@@ -63,7 +64,7 @@ export const whenClosed = (fn) => {
 };
 export function show(html) {
   confettiLibrary.reset();
-  over.classList.remove("full");
+  over.classList.remove("full", "tucked");
   $("#toast").classList.remove("on");
   onClose?.();
   onClose = null;
@@ -80,7 +81,18 @@ export function show(html) {
     b.onclick = close;
     b.focus({ preventScroll: true });
   }
-  $("#mic")?.addEventListener("click", (e) => toggleMic(e.currentTarget));
+  const micButton = $("#mic");
+  micButton?.addEventListener("click", (e) => toggleMic(e.currentTarget));
+  // Listening was on last time, so carry on without another tap.
+  if (micButton && state.listening && !Sound.mic) {
+    startListening().then(
+      () =>
+        micButton.isConnected
+          ? micButton.setAttribute("aria-pressed", true)
+          : over.hidden && Sound.mic?.stop(),
+      () => {},
+    );
+  }
 }
 export function close() {
   confettiLibrary.reset();

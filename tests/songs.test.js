@@ -2,7 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { parseABC } from "../js/music/abc.js";
-import { SONGS, ON_TOY } from "../js/data/songs.js";
+import { SONGS, CAROLS, ON_TOY } from "../js/data/songs.js";
+import { LYRICS } from "../js/data/lyrics.js";
+import { syllables, lineAt } from "../js/music/lyrics.js";
 import { STAGES } from "../js/data/stages.js";
 import { LOW, HIGH } from "../js/music/pitch.js";
 
@@ -50,9 +52,32 @@ test("song ids are unique, and every id used elsewhere exists", () => {
   const ids = new Set(SONGS.map((song) => song.id));
   assert.equal(ids.size, SONGS.length);
   for (const id of Object.keys(ON_TOY)) assert.ok(ids.has(id), `ON_TOY: ${id}`);
+  for (const id of CAROLS) assert.ok(ids.has(id), `CAROLS: ${id}`);
+  for (const id of Object.keys(LYRICS)) assert.ok(ids.has(id), `LYRICS: ${id}`);
   for (const stage of STAGES) {
     for (const [kind, id] of stage.acts) {
       if (kind === "song") assert.ok(ids.has(id), `${stage.id}: ${id}`);
     }
   }
+});
+
+test("every line of words has one syllable for each note", () => {
+  for (const [id, words] of Object.entries(LYRICS)) {
+    const { notes } = SONGS.find((song) => song.id === id);
+    const sung = notes.filter((note) => note.m !== null).length;
+    assert.equal(syllables(words).length, sung, id);
+  }
+});
+
+test("held syllables stay lit, and a word knows where it ends", () => {
+  assert.deepEqual(syllables("Si-_-lent night"), [
+    { text: "Si", ends: false },
+    null,
+    { text: "lent", ends: true },
+    { text: "night", ends: true },
+  ]);
+  const { notes } = SONGS.find((song) => song.id === "silent");
+  assert.equal(lineAt(notes, 0).now, 0);
+  assert.equal(lineAt(notes, 1).now, 0); // still "Si"
+  assert.equal(lineAt(notes, 2).now, 1);
 });

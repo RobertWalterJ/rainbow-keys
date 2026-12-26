@@ -21,6 +21,8 @@ C/C/C/C/ D/D/D/D/|E D C2`,
 
 The notes are [ABC notation](https://abcnotation.com/wiki/abc:standard:v2.1). `C` is the lowest key, `c` the middle red key and `c'` the highest. A letter is one quarter note, `C2` is two, `C/` is half of one, `z` is a rest and `^F` is F sharp. Start a new line for each phrase. `npm test` checks that every bar adds up and that every note is on the piano.
 
+To add words to sing, put them in `js/data/lyrics.js` under the same id. Write one syllable for each note: `-` splits a word and `_` holds a syllable for another note. The words must be in the public domain too.
+
 Songs must be in the public domain or your own work. Please say where the tune came from. An old song can have a modern arrangement that is still protected, so use the plain melody.
 
 ## Add a scale, time signature or rhythm

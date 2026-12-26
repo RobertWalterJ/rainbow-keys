@@ -8,6 +8,7 @@ import { nameOf, cv } from "../music/pitch.js";
 import { staffSVG } from "../draw/notation.js";
 import { importer } from "./import.js";
 import { chart } from "./chart.js";
+import { installBtn } from "../install.js";
 import { tuner } from "./tuner.js";
 
 export function guideScreen() {
@@ -20,7 +21,7 @@ export function guideScreen() {
       0,
       { width: 200, scale: 1.5, colour: c, letters: l, only: true },
     );
-  view.innerHTML = `<div class="head"><div class="wrap"><h1>For grown-ups</h1><p>How the app teaches, how to use it beside the real piano, and where to find more music.</p></div></div><div class="wrap guide">
+  view.innerHTML = `<div class="head"><div class="wrap"><h1>For grown-ups</h1><p>How the app teaches, how to use it beside the real piano, and where to find more music.</p></div></div><div class="wrap guide">${installBtn() ? `<section><h2>Keep it on your phone or tablet</h2><p>Installed, the app opens full screen from its own icon and works without the internet.</p><div>${installBtn()}</div></section>` : ""}
     <section><h2>From colours to real reading</h2><p>Colour gets a child playing on day one. It can also become the only thing they look at, so the help fades in four steps. In any song you can switch Colours and Letters on or off yourself.</p><div class="ladder"><figure><div class="rowf" style="gap:4px;justify-content:center;padding:26px 0">${m.map((x) => `<span class="bl" style="${cv(x)};width:34px;height:52px;font-size:20px">${nameOf(x)}</span>`).join("")}</div>Colour blocks</figure><figure>${eg(1, 1)}Colours and letters</figure><figure>${eg(1, 0)}Colours only</figure><figure>${eg(0, 0)}Plain notation</figure></div></section>
     <section><h2>All the notation</h2><p>Every symbol the app uses, drawn exactly as it appears in the songs.</p><div><button class="btn" id="chart">See the notation chart</button></div></section>
     <section><h2>Beside the toy piano</h2><ul><li>Stand the phone or tablet sideways on the ledge above the keys. In Stars view, each stripe on the screen matches a stripe on the piano lid.</li><li>In My turn, the app waits for each note for as long as it takes. When your child plays it on the real piano, tap <b>Got it</b> to move on, or tap the key on the screen.</li><li>${Sound.canListen() ? "Turn on <b>Hear my piano</b> and the app listens through the microphone and moves on by itself. Set the toy to one note (Play Music) and its piano sound. Animal and singing sounds will confuse it." : "The microphone is not available here. Open the app in your phone's browser from its own web address, and it can listen to the real piano and move on by itself."}</li></ul>${Sound.canListen() ? '<div><button class="btn" id="tune">Match the app to your piano</button></div>' : ""}${canUseMidi() ? '<div><button class="btn" id="midi">Connect a digital piano</button></div>' : ""}</section>

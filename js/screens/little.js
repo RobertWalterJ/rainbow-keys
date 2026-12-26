@@ -14,7 +14,7 @@ import { LOW, HIGH, WHITES, colOf, cv, isBlack, nameOf } from "../music/pitch.js
 import { STAR, starFriend } from "../draw/stars.js";
 import { keyboard } from "../draw/keyboard.js";
 
-const EASY_SONGS = { rain: "🌧️", buns: "🍞", mary: "🐑", twinkle: "⭐" };
+const EASY_SONGS = { rain: "🌧️", buns: "🍞", mary: "🐑", twinkle: "⭐", jingle: "🔔" };
 const HOLD_TO_LEAVE = 900; // milliseconds, so that a small hand does not leave by accident
 
 const GAMES = [
@@ -71,7 +71,22 @@ export function littleOnes() {
   };
 }
 
+/**
+ * Fills the screen and turns it sideways, for a phone standing above the piano. This also hides the phone's own
+ * buttons from small hands. Browsers that cannot do it simply stay as they are.
+ */
+async function fillSideways() {
+  if (document.fullscreenElement) return;
+  try {
+    await document.documentElement.requestFullscreen({ navigationUI: "hide" });
+    await screen.orientation.lock("landscape");
+  } catch {
+    /* fine as it is */
+  }
+}
+
 function leaveLittle() {
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   state.little = false;
   save();
 }
@@ -98,6 +113,7 @@ export function pictures() {
     if (!game) return;
     Sound.wake();
     // The microphone may only start after a touch, so this is the moment.
+    if (state.listening) fillSideways();
     if (state.listening && !Sound.mic) startListening().catch(() => {});
     game.start();
   });

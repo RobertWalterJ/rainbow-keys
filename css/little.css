@@ -38,9 +38,6 @@
   background: #17345ab8;
   translate: 0 calc(var(--box, 0px) / -2); /* begins at the middle of the box, as the stars do */
 }
-.nt.night::before {
-  display: none;
-}
 .nt.night .friend {
   position: static;
   translate: none;
@@ -64,12 +61,12 @@
   gap: 8px;
   flex-basis: 100%;
 }
-.home header {
-  flex-wrap: wrap;
-}
 .homeact {
   flex-wrap: nowrap;
   gap: 8px;
+}
+#parts {
+  flex-basis: 100%;
 }
 #mic .on,
 #mic[aria-pressed="true"] .off {
@@ -191,11 +188,11 @@
   padding: 10px 20px 10px 14px;
 }
 .ldoor {
-  margin: 0 14px;
-  font-size: 15px;
+  min-height: 74px;
 }
 .ldoor .friend {
-  width: 58px;
+  flex: none;
+  width: 46px;
 }
 .ldoor b,
 .lstart b {

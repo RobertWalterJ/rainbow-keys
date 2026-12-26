@@ -1,4 +1,8 @@
-/** The song player: stars, blocks or notes, with listen, wait-for-me and play-along modes. */
+/**
+ * The song player: stars, blocks or notes, in three modes.
+ * Listen plays the song. My pace waits for each note, then shows how long to hold it.
+ * Play along keeps moving, and the player catches each star as it lands.
+ */
 import { editor } from "./editor.js";
 import { refresh } from "../tabs.js";
 import { state, save } from "../state.js";
@@ -14,6 +18,7 @@ import { STAR, starFriend } from "../draw/stars.js";
 import { keyboard } from "../draw/keyboard.js";
 import { staffSVG, layoutBars } from "../draw/notation.js";
 import { lineAt } from "../music/lyrics.js";
+import { catchNote, isMissed, judgeLength, starsFor } from "../music/timing.js";
 import { finish } from "./games.js";
 
 // What the clef button says, and what it changes to.
@@ -70,6 +75,8 @@ function phraseButtonsHTML(count) {
   return `<button class="pill" data-ph="all">Whole song</button>${parts}`;
 }
 
+const MIC_DELAY = 0.1; // seconds between a sound and the app being sure which note it was
+
 const SLOWEST = 30; // percent of the written speed
 const FASTEST = 150;
 
@@ -80,23 +87,35 @@ function pageHTML(song, phraseCount, canZoom) {
   const remove = isMine
     ? '<button class="pill" id="edit">Edit</button><button class="pill" id="del">Remove</button>'
     : "";
-  const parts = phraseButtonsHTML(phraseCount);
+  const buttons = phraseButtonsHTML(phraseCount);
+  const parts =
+    buttons && `<div class="rowf" id="parts" role="group" aria-label="Which part?">${buttons}</div>`;
   return `${bar(song.title, OPTIONS_BUTTON)}
-  <div class="opts">${optionsHTML(song, canZoom, remove)}</div>
-  <div id="stage"></div><div class="kwrap"><p id="words" hidden></p><div id="kb" style="--kh:min(20vh,150px)"></div></div>
-  <div class="dock"><div class="big"><button class="btn" id="listen"></button><button class="btn" id="with"></button><button class="btn go" id="gotit">${I.hand}Got it</button></div><div class="pace">${tempoHTML}${parts ? `<div class="scroll">${parts}</div>` : ""}</div>`;
+  <div class="opts">${optionsHTML(song, canZoom, remove + parts)}</div>
+  <div id="stage"></div><div id="hud" aria-live="polite"></div><div class="kwrap"><p id="words" hidden></p><div id="kb" style="--kh:min(20vh,150px)"></div></div>
+  <div class="dock"><div class="big"><button class="btn" id="listen">Listen</button><button class="btn" id="turn">My pace</button><button class="btn" id="with">Play along</button><button class="btn go" id="gotit">${I.hand}Got it</button></div><div class="pace">${tempoHTML}</div>`;
 }
 
 /* ---- stars view: notes fall into a row of boxes, one above each key, and are played when they get there ---- */
 
 const LANDING = `<svg viewBox="-12 -12 24 24"><path d="${STAR}"/></svg>`;
 
-function fallingStarHTML(note, whites, columnWidth, pixelsPerBeat) {
+/** The tail is as long as the note, with the count of each further beat written on it: 2, 3, 4. */
+function tailHTML(note, height, pixelsPerBeat, beatLength) {
+  let counts = "";
+  for (let beat = 1; beat * beatLength < note.d - 0.01; beat++) {
+    counts += `<b style="top:${height - beat * beatLength * pixelsPerBeat}px">${beat + 1}</b>`;
+  }
+  return `<span class="tail">${counts}</span>`;
+}
+
+function fallingStarHTML(note, whites, columnWidth, pixelsPerBeat, beatLength) {
   const black = isBlack(note.m);
   // A black key's star sits on the line between two columns.
   const column = black ? whites.indexOf(note.m - 1) + 0.5 : whites.indexOf(note.m);
-  const height = Math.max(26, note.d * pixelsPerBeat - 8);
-  return `<div class="nt ${black ? "b" : ""}" data-i="${note.i}" style="left:${column * columnWidth}%;width:${columnWidth}%;bottom:${note.t * pixelsPerBeat}px;height:${height}px"><svg viewBox="-12 -12 24 24"><path d="${STAR}" fill="${black ? "#16191a" : "#fff36b"}" stroke="${black ? "#fff" : "#0d3a40"}" stroke-width="1.500" stroke-linejoin="round"/></svg></div>`;
+  const height = Math.max(20, note.d * pixelsPerBeat - 6);
+  const tail = tailHTML(note, height, pixelsPerBeat, beatLength);
+  return `<div class="nt ${black ? "b" : ""}" data-i="${note.i}" style="left:${column * columnWidth}%;width:${columnWidth}%;bottom:${note.t * pixelsPerBeat}px;height:${height}px">${tail}<svg viewBox="-12 -12 24 24"><path d="${STAR}" fill="${black ? "#16191a" : "#fff36b"}" stroke="${black ? "#fff" : "#0d3a40"}" stroke-width="1.5" stroke-linejoin="round"/></svg></div>`;
 }
 
 /** A rest is a band of night sky with a sleeping star, as tall as the rest is long. */
@@ -105,7 +124,7 @@ function fallingRestHTML(note, pixelsPerBeat) {
   return `<div class="nt night" data-i="${note.i}" style="bottom:${note.t * pixelsPerBeat}px;height:${height}px">${starFriend("asleep", "#cfdcf2")}</div>`;
 }
 
-function starsHTML(notes, low, high, pixelsPerBeat, toy) {
+function starsHTML(notes, low, high, pixelsPerBeat, toy, beatLength) {
   const whites = leftToRight(toy).filter((midi) => midi >= low && midi <= high);
   const columnWidth = 100 / whites.length;
   const columns = whites.map((midi) => `<div class="col" style="--c:${colOf(midi)}"></div>`).join("");
@@ -113,7 +132,7 @@ function starsHTML(notes, low, high, pixelsPerBeat, toy) {
     .map((note) =>
       note.m === null
         ? fallingRestHTML(note, pixelsPerBeat)
-        : fallingStarHTML(note, whites, columnWidth, pixelsPerBeat),
+        : fallingStarHTML(note, whites, columnWidth, pixelsPerBeat, beatLength),
     )
     .join("");
   const boxes = whites.map((midi) => `<i data-box="${midi}">${LANDING}</i>`).join("");
@@ -232,7 +251,7 @@ export function player(original, options = {}) {
     clef: options.clef || "treble",
     steps: Boolean(state.steps), // mark half and whole steps between blocks
     words: song.notes.some((note) => note.w) && !state.noWords,
-    mode: "turn", // "turn" waits for the player; "listen" and "with" move by themselves
+    mode: "turn", // "turn" is My pace; "listen" and "with" (Play along) move by themselves
     current: 0, // index of the note to play next
     position: 0, // time shown, in quarter notes
     from: 0, // first note of the chosen part
@@ -241,6 +260,12 @@ export function player(original, options = {}) {
     tempo: state.tempo[song.id] || 100, // percent
     misses: 0, // wrong keys on the current note
     hits: 0, // notes found first time
+    holding: null, // index of the note that is sounding now
+    lastHit: null, // My pace: { i, at } of the note played last, to tell how long it was given
+    held: { right: 0, total: 0 }, // My pace: long notes given their full length
+    joined: false, // Play along: somebody has caught a star
+    streak: 0, // Play along: stars caught in a row
+    bestStreak: 0,
     low: toy.keys[0],
     high: toy.keys.at(-1),
   };
@@ -265,7 +290,11 @@ export function player(original, options = {}) {
   const shortestNote = Math.max(0.5, Math.min(...notes.map((note) => note.d)));
   const pixelsPerBeat = () =>
     Math.max(46, 32 / shortestNote, stage.clientHeight / (4.6 * Math.max(1, song.bpm / 100)));
-  const clearHeard = () => notes.forEach((note) => (note.hit = false));
+  /** Quarter notes per second. */
+  const speed = () => ((song.bpm / 60) * session.tempo) / 100;
+  /** Notes long enough to be worth counting. */
+  const isLong = (note) => note.d >= 1 && note.d >= shortestNote * 1.5;
+  const clearHeard = () => notes.forEach((note) => (note.hit = note.result = false));
   const removeCountIn = () => $(".count", over)?.remove();
 
   /* ---- drawing ---- */
@@ -287,7 +316,7 @@ export function player(original, options = {}) {
   function drawStage(shown) {
     const width = stage.clientWidth;
     if (session.view === "stars") {
-      stage.innerHTML = starsHTML(shown, session.low, session.high, pixelsPerBeat(), toy);
+      stage.innerHTML = starsHTML(shown, session.low, session.high, pixelsPerBeat(), toy, beatLength);
       fallingLayer = $(".layer", stage);
     } else if (session.view === "blocks") {
       const bars = layoutBars(song, shown, shown[0].t);
@@ -330,16 +359,19 @@ export function player(original, options = {}) {
   function showProgress(jump) {
     $$("[data-i]", stage).forEach((element) => {
       const i = Number(element.dataset.i);
-      element.classList.toggle("done", i < session.current);
-      element.classList.toggle("on", i === session.current);
-      element.classList.toggle("hit", Boolean(notes[i].hit));
+      const held = i === session.holding;
+      element.classList.toggle("held", held);
+      element.classList.toggle("done", i < session.current && !held);
+      element.classList.toggle("on", held || (i === session.current && session.holding === null));
+      element.classList.toggle("caught", notes[i].result === "perfect" || notes[i].result === "good");
+      element.classList.toggle("missed", notes[i].result === "missed");
     });
     showBox();
     showWords();
-    const waiting = session.mode === "turn" && session.current < session.to;
+    const waiting = session.mode === "turn" && session.current < session.to && session.holding === null;
     keys.hint(waiting ? notes[session.current].m : 0);
     if (session.view !== "stars") scrollToCurrent(stage, jump);
-    if (jump && session.mode === "turn") {
+    if (jump && session.mode === "turn" && session.holding === null) {
       session.position = startOf(session.current);
       placeStars();
     }
@@ -354,7 +386,7 @@ export function player(original, options = {}) {
   /** Lights the box that the next star lands in. */
   function showBox() {
     $$(".boxes .due", stage).forEach((box) => box.classList.remove("due"));
-    const midi = notes[session.current]?.m;
+    const midi = notes[session.holding ?? session.current]?.m;
     if (midi && session.current < session.to) boxesFor(midi).forEach((box) => box.classList.add("due"));
   }
 
@@ -371,7 +403,7 @@ export function player(original, options = {}) {
     if (!box || box.hidden) return;
     const { start, words, now } = lineAt(
       notes,
-      Math.max(session.from, Math.min(session.current, session.to - 1)),
+      Math.max(session.from, Math.min(session.holding ?? session.current, session.to - 1)),
     );
     if (box.dataset.line !== String(start)) {
       box.dataset.line = start;
@@ -383,7 +415,82 @@ export function player(original, options = {}) {
   function placeStars() {
     if (fallingLayer) {
       fallingLayer.style.transform = `translateY(${session.position * pixelsPerBeat()}px)`;
+      drainTail();
     }
+  }
+
+  /** The star that is sounding stays in its box, and its tail runs down into it. */
+  function drainTail() {
+    if (session.holding === null) return;
+    const star = $(".nt.held", fallingLayer);
+    const gone = Math.max(0, session.position - notes[session.holding].t) * pixelsPerBeat();
+    star?.style.setProperty("--gone", `${gone}px`);
+  }
+
+  /* ---- holding a note for its full length ---- */
+
+  let sweeps = []; // running animations that show the length on blocks and notes
+
+  function stopSweeps() {
+    sweeps.forEach((sweep) => sweep.cancel());
+    sweeps = [];
+    $$(".sweep", stage).forEach((element) => element.remove());
+  }
+
+  /** Fills each block of the note, or empties its highlight on the staff, over the time that it lasts. */
+  function sweepNote(i, ms) {
+    let delay = 0;
+    for (const element of $$(`[data-i="${i}"]`, stage)) {
+      if (element.matches(".bl")) {
+        const length = (parseFloat(element.style.getPropertyValue("--d")) / notes[i].d) * ms;
+        const sweep = document.createElement("i");
+        sweep.className = "sweep";
+        element.append(sweep);
+        const timing = { duration: length, delay, fill: "both" };
+        sweeps.push(sweep.animate([{ width: "0%" }, { width: "100%" }], timing));
+        delay += length;
+      } else if (element.matches(".g")) {
+        const emptying = [{ clipPath: "inset(0 0 0 0)" }, { clipPath: "inset(100% 0 0 0)" }];
+        sweeps.push($(".halo", element).animate(emptying, { duration: ms, fill: "both" }));
+      }
+    }
+  }
+
+  function startHold(i) {
+    letGo();
+    session.holding = i;
+    const ms = (notes[i].d / speed()) * 1000;
+    keys.hold(notes[i].m, ms);
+    sweepNote(i, ms);
+  }
+
+  function letGo() {
+    if (session.holding !== null) $(".nt.held", stage)?.style.removeProperty("--gone");
+    session.holding = null;
+    stopSweeps();
+    keys.hold(0);
+  }
+
+  /** A word that floats up from the box of a note, or from the top of the page in the other views. */
+  function cheer(text, midi, kind = "") {
+    const box = boxesFor(midi)[0]?.getBoundingClientRect();
+    const area = stage.getBoundingClientRect();
+    const word = document.createElement("b");
+    word.className = kind;
+    word.textContent = text;
+    const middle = box ? box.left + box.width / 2 : area.left + area.width / 2;
+    word.style.left = `${Math.min(area.right - 70, Math.max(area.left + 70, middle))}px`;
+    word.style.top = `${box ? box.top - 34 : area.top + 12}px`;
+    $("#hud").replaceChildren(word);
+    word.animate(
+      [
+        { opacity: 0, translate: "-50% 10px" },
+        { opacity: 1, translate: "-50% 0", offset: 0.2 },
+        { opacity: 1, translate: "-50% 0", offset: 0.75 },
+        { opacity: 0, translate: "-50% -10px" },
+      ],
+      { duration: 1100, fill: "forwards" },
+    );
   }
 
   function updateControls() {
@@ -401,9 +508,10 @@ export function player(original, options = {}) {
     $("#let").setAttribute("aria-pressed", session.letters);
     $("#tp").textContent = session.tempo + "%";
     $("#speed").value = session.tempo;
-    $("#listen").innerHTML = session.mode === "listen" ? I.stop + "Stop" : I.play + "Listen";
-    $("#with").innerHTML = session.mode === "with" ? I.stop + "Stop" : "Play along";
-    $("#gotit").disabled = session.mode !== "turn";
+    ["listen", "turn", "with"].forEach((mode) =>
+      $(`#${mode}`).setAttribute("aria-pressed", mode === session.mode),
+    );
+    $("#gotit").disabled = session.mode === "listen";
     $$("[data-ph]").forEach((button) =>
       button.setAttribute("aria-pressed", button.dataset.ph === (session.part ?? "all")),
     );
@@ -414,8 +522,10 @@ export function player(original, options = {}) {
   /** The sleeping star breathes for about as long as the rest lasts. */
   function showNap(rest) {
     const star = $(`[data-i="${rest.i}"] .friend, [data-i="${rest.i}"] .nap`, stage);
+    const wait = session.holding === null ? 0 : (rest.t - notes[session.holding].t) / speed();
     star?.animate?.([{ scale: 1 }, { scale: calm ? 1 : 1.35 }, { scale: 1 }], {
-      duration: Math.max(700, (rest.d * 60000) / song.bpm),
+      delay: wait * 1000,
+      duration: Math.max(700, (rest.d * 1000) / speed()),
       easing: "ease-in-out",
     });
   }
@@ -428,14 +538,18 @@ export function player(original, options = {}) {
   }
 
   function restart() {
+    letGo();
     session.current = session.from;
     session.misses = session.hits = 0;
+    session.lastHit = null;
+    session.held = { right: 0, total: 0 };
     skipRests();
     showProgress(true);
   }
 
   function waitForPlayer() {
     session.mode = "turn";
+    clearHeard();
     removeCountIn();
     restart();
     updateControls();
@@ -446,26 +560,86 @@ export function player(original, options = {}) {
    */
   function handleNote(midi, fromMic, sure) {
     if (!fromMic && !sure) Sound.note(midi);
+    if (session.mode === "with") tryToCatch(midi, fromMic, sure);
     if (session.mode !== "turn" || session.current >= session.to) return;
     const wanted = notes[session.current];
 
     if (sure || same(midi, wanted.m, fromMic)) {
-      if (fromMic || sure) keys.flash(wanted.m);
+      checkLength();
+      session.lastHit = { i: wanted.i, at: performance.now() };
+      startHold(wanted.i);
       popBox(wanted.m);
       if (!session.misses) session.hits++;
       session.misses = 0;
       session.current++;
       skipRests();
       showProgress();
-      if (session.current >= session.to) {
-        setTimeout(() => {
-          if (session.current >= session.to && stage.isConnected) complete();
-        }, 600);
-      }
     } else if (!fromMic) {
       session.misses++;
       keys.no(midi);
     }
+  }
+
+  /** My pace: was the note before given its full length? Taking longer is fine; hurrying a long note is not. */
+  function checkLength() {
+    if (!session.lastHit) return;
+    const { i, at } = session.lastHit;
+    if (!isLong(notes[i])) return;
+    const written = (notes[session.current].t - notes[i].t) / speed();
+    const verdict = judgeLength((performance.now() - at) / 1000, written);
+    if (verdict === "long") return;
+    session.held.total++;
+    if (verdict === "right") session.held.right++;
+    else cheer("Hold it longer", notes[i].m, "hint");
+  }
+
+  /** Play along: a note was played, so catch the star it was meant for. */
+  function tryToCatch(midi, fromMic, sure) {
+    const heardLate = fromMic ? MIC_DELAY * speed() : 0;
+    const played = notes.slice(session.from, session.to);
+    const caught = catchNote(
+      played,
+      session.position - heardLate,
+      speed(),
+      (wanted) => sure || same(midi, wanted, fromMic),
+    );
+    if (!caught) return;
+    const { note, result } = caught;
+    note.result = result;
+    session.joined = true;
+    markMissed(); // those before somebody joined in do not break the run
+    session.streak++;
+    session.bestStreak = Math.max(session.bestStreak, session.streak);
+    popBox(note.m);
+    const praise = result === "perfect" ? "Perfect!" : "Good!";
+    cheer(session.streak >= 3 ? `${praise} ${session.streak} in a row` : praise, note.m, result);
+    showProgress();
+  }
+
+  /** Play along: stars that nobody caught turn grey, but only once somebody has joined in. */
+  function markMissed() {
+    if (!session.joined) return;
+    const heardLate = Sound.mic ? MIC_DELAY * speed() : 0;
+    const missed = notes
+      .slice(session.from, session.to)
+      .filter((note) => isMissed(note, session.position - heardLate, speed()));
+    if (!missed.length) return;
+    missed.forEach((note) => (note.result = "missed"));
+    session.streak = 0;
+    showProgress();
+  }
+
+  /** Play along: the end of the song or part. */
+  function finishAlong() {
+    const played = notes.slice(session.from, session.to).filter((note) => note.m !== null);
+    const caught = played.filter((note) => note.result === "perfect" || note.result === "good").length;
+    const { bestStreak } = session;
+    const isPart = session.part !== undefined && session.part !== "all";
+    waitForPlayer();
+    if (!caught) return; // somebody only watched
+    const score = `You caught ${caught} of ${played.length} stars. Longest run: ${bestStreak}.`;
+    if (isPart) toast(score);
+    else celebrate(starsFor(caught / played.length), score);
   }
 
   function starsEarned() {
@@ -486,11 +660,17 @@ export function player(original, options = {}) {
       pickPart(hasNext ? String(next) : "all");
       return;
     }
+    const { right, total } = session.held;
+    const lengths = total ? ` You held ${right} of ${total} long notes for their full length.` : "";
+    celebrate(stars, `You played all of ${esc(song.title)}.${lengths}`);
+  }
+
+  function celebrate(stars, line) {
     state.prog["song-" + song.id] = Math.max(got("song-" + song.id), stars);
     state.last = song.id;
     const { view, colour, letters, clef } = session;
     const again = () => player(original, { ...options, view, colour, letters, clef });
-    finish(options.id, stars, `You played all of ${esc(song.title)}.`, again, options.more);
+    finish(options.id, stars, line, again, options.more);
   }
 
   /** Starts "listen" or "with" mode, or stops it if it is already running. */
@@ -499,9 +679,19 @@ export function player(original, options = {}) {
       waitForPlayer();
       return;
     }
+    letGo();
+    clearHeard();
+    removeCountIn();
     session.mode = mode;
     session.current = session.from;
+    session.joined = false;
+    session.streak = session.bestStreak = 0;
     Sound.wake();
+    if (mode === "with" && !state.toldAlong) {
+      toast("Play each star as it lands in its box. Hold it while its tail runs out.");
+      state.toldAlong = true;
+      save();
+    }
     // Playing together starts a bar early for the count-in.
     session.position = startOf(session.from) - (mode === "with" ? fullBar : 0.5);
     lastBeat = null;
@@ -515,8 +705,29 @@ export function player(original, options = {}) {
     lastFrameTime = performance.now();
   }
 
+  /** My pace, after a note is played: the song moves on for as long as the note lasts, then waits again. */
+  function moveThroughNote(seconds) {
+    const start = notes[session.holding].t;
+    const end = startOf(session.current);
+    if (session.position < start - 0.02) {
+      // the note came early, so catch up with it first
+      session.position += Math.max((start - session.position) * Math.min(1, seconds * 18), seconds);
+    } else {
+      session.position = Math.min(end, session.position + seconds * speed());
+    }
+    placeStars();
+    if (session.position < end) return;
+    letGo();
+    showProgress();
+    if (session.current >= session.to) complete();
+  }
+
   /** While waiting for the player, glide to the current note. */
   function glide(seconds) {
+    if (session.holding !== null) {
+      moveThroughNote(seconds);
+      return;
+    }
     const target = startOf(Math.min(session.current, session.to));
     const distance = target - session.position;
     if (Math.abs(distance) > 0.002) {
@@ -532,7 +743,9 @@ export function player(original, options = {}) {
     lastBeat = beat;
     const start = startOf(session.from);
     const beatsLeft = Math.ceil((start - session.position) / beatLength - 1e-6);
-    if (session.position < startOf(session.to)) {
+    // Once the song has begun, a listening microphone would hear the clicks as notes.
+    const silent = Sound.mic && session.position >= start - 0.01;
+    if (session.position < startOf(session.to) && !silent) {
       const intoBar = (((beat * beatLength) % fullBar) + fullBar) % fullBar;
       Sound.click(intoBar < 0.01);
     }
@@ -548,15 +761,19 @@ export function player(original, options = {}) {
       showNap(note);
       return;
     }
-    popBox(note.m);
-    if (session.mode === "listen") Sound.note(note.m, (note.d * 60) / song.bpm / (session.tempo / 100));
-    const lit = (note.d * 60000) / song.bpm / (session.tempo / 100) - 70;
-    keys.flash(note.m, Math.max(130, lit));
+    if (session.mode === "listen") {
+      popBox(note.m);
+      Sound.note(note.m, note.d / speed());
+    }
+    startHold(note.i);
   }
 
   function playAlong(seconds) {
-    session.position += (((seconds * song.bpm) / 60) * session.tempo) / 100;
-    if (session.mode === "with") metronome();
+    session.position += seconds * speed();
+    if (session.mode === "with") {
+      metronome();
+      markMissed();
+    }
 
     let moved = false;
     while (session.current < session.to && notes[session.current].t <= session.position) {
@@ -567,14 +784,15 @@ export function player(original, options = {}) {
       }
       if (session.position < startOf(session.current + 1)) break;
       note.hit = false;
+      if (session.holding === session.current) letGo();
       session.current++;
+      moved = true;
     }
     if (moved) showProgress();
-    if (session.position >= startOf(session.to)) {
-      clearHeard();
-      waitForPlayer();
-    }
     placeStars();
+    if (session.position < startOf(session.to)) return;
+    if (session.mode === "with") finishAlong();
+    else waitForPlayer();
   }
 
   function tick(now) {
@@ -594,10 +812,8 @@ export function player(original, options = {}) {
     clearHeard();
     removeCountIn();
     session.mode = "turn";
-    session.current = session.from;
-    skipRests();
-    render();
     restart();
+    render();
     updateControls();
   }
 
@@ -688,17 +904,15 @@ export function player(original, options = {}) {
   }
 
   function wireDock() {
-    $("#listen").onclick = () => {
-      clearHeard();
-      run("listen");
-    };
-    $("#with").onclick = () => {
-      clearHeard();
-      removeCountIn();
-      run("with");
-    };
+    $("#listen").onclick = () => run("listen");
+    $("#turn").onclick = waitForPlayer;
+    $("#with").onclick = () => run("with");
     $("#gotit").onclick = () => {
       if (session.current >= session.to) return;
+      if (session.mode === "with") {
+        handleNote(0, false, true);
+        return;
+      }
       if (!Sound.mic) Sound.note(notes[session.current].m, 0, 0.5);
       handleNote(0, false, true);
     };
@@ -706,9 +920,11 @@ export function player(original, options = {}) {
     $("#fast").onclick = () => setTempo(session.tempo + 10);
     $("#speed").oninput = (event) => setTempo(Number(event.target.value));
     $("#tp").onclick = () => setTempo(100);
-    $(".dock").addEventListener("click", (event) => {
+    $("#parts")?.addEventListener("click", (event) => {
       const part = event.target.closest("[data-ph]")?.dataset.ph;
-      if (part) pickPart(part);
+      if (!part) return;
+      $("#more").click(); // the options have done their job
+      pickPart(part);
     });
   }
 
@@ -717,6 +933,8 @@ export function player(original, options = {}) {
     stage.onclick = (event) => {
       const i = event.target.closest("[data-i]")?.dataset.i;
       if (!i || session.mode !== "turn") return;
+      letGo();
+      session.lastHit = null;
       session.current = Number(i);
       skipRests();
       const midi = notes[session.current]?.m;

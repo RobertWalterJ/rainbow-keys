@@ -57,7 +57,7 @@ Want to add a song, a scale or a stage? See [CONTRIBUTING.md](CONTRIBUTING.md). 
 
 ## Licence
 
-The code is under the [MIT Licence](LICENSE). Music symbols come from [Bravura](https://github.com/steinbergmedia/bravura) by Steinberg, under the [SIL Open Font License](LICENSE-Bravura.txt). The songs are in the public domain or traditional.
+The code is under the [MIT Licence](LICENSE). Music symbols come from [Bravura](https://github.com/steinbergmedia/bravura) by Steinberg, under the [SIL Open Font License](LICENSE-Bravura.txt). The kalimba recordings are from the Fluid (R3) SoundFont by Frank Wen, under [CC BY 3.0](sounds/README.md). The songs are in the public domain or traditional.
 
 The app includes these libraries, each with its licence beside it in [vendor/](vendor/README.md):
 

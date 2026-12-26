@@ -4,6 +4,7 @@ import { noteTracker } from "./note-tracker.js";
 /**
  * harmonics: loudness of each harmonic, starting with the fundamental.
  * attack and release are in seconds; hold keeps the note at full volume at least that long.
+ * recorded: MIDI numbers of the recordings in sounds/, played on top of the harmonics.
  */
 const VOICES = {
   Piano: { harmonics: [1, 0.5, 0.22, 0.1, 0.05], attack: 0.004, release: 1.5, wave: "sine" },
@@ -11,6 +12,14 @@ const VOICES = {
   Flute: { harmonics: [1, 0.18, 0.06], attack: 0.06, release: 0.7, wave: "sine", hold: 0.5 },
   Guitar: { harmonics: [1, 0.7, 0.45, 0.3, 0.2, 0.1], attack: 0.002, release: 0.9, wave: "triangle" },
   Robot: { harmonics: [0.35, 0, 0.2], attack: 0.01, release: 0.35, wave: "square", hold: 0.3 },
+  // The recording is the pluck; the quiet harmonics let the key ring on, as a real one does.
+  Kalimba: {
+    harmonics: [0.3, 0.03],
+    attack: 0.03,
+    release: 2,
+    wave: "sine",
+    recorded: { folder: "sounds/kalimba/", notes: [60, 65, 71, 76, 81, 86], loudness: 6 },
+  },
 };
 
 let audio = null;
@@ -33,6 +42,38 @@ function context() {
   return audio;
 }
 
+const recordings = new Map(); // address -> AudioBuffer, or null while it loads
+
+/** Fetches the recordings of a voice. Until they arrive, or if they cannot, the harmonics play alone. */
+function loadRecordings({ recorded }) {
+  for (const midi of recorded?.notes || []) {
+    const address = `${recorded.folder}${midi}.mp3`;
+    if (recordings.has(address)) continue;
+    recordings.set(address, null);
+    const decoder = new OfflineAudioContext(1, 1, 44100); // unlike the real one, it needs no tap first
+    fetch(address)
+      .then((response) => response.arrayBuffer())
+      .then((bytes) => decoder.decodeAudioData(bytes))
+      .then((sound) => recordings.set(address, sound))
+      .catch(() => recordings.delete(address));
+  }
+}
+
+/** Plays the nearest recording, sped up or slowed down to the right pitch. */
+function playRecording({ folder, notes, loudness }, midi, volume, start) {
+  const nearest = notes.reduce((best, each) => (Math.abs(each - midi) < Math.abs(best - midi) ? each : best));
+  const sound = recordings.get(`${folder}${nearest}.mp3`);
+  if (!sound) return;
+  const source = audio.createBufferSource();
+  const level = audio.createGain();
+  source.buffer = sound;
+  source.playbackRate.value = 2 ** ((midi - nearest) / 12);
+  level.gain.value = loudness * 0.42 * volume;
+  source.connect(level);
+  level.connect(output);
+  source.start(start);
+}
+
 function note(midi, length = 0, volume = 1, name = voiceName) {
   const ac = context();
   const start = ac.currentTime;
@@ -47,6 +88,7 @@ function note(midi, length = 0, volume = 1, name = voiceName) {
   if (voice.hold) envelope.gain.setValueAtTime(peak, start + Math.max(length, voice.hold));
   envelope.gain.exponentialRampToValueAtTime(0.0008, start + life);
   envelope.connect(output);
+  if (voice.recorded) playRecording(voice.recorded, midi, volume, start);
 
   voice.harmonics.forEach((loudness, i) => {
     if (!loudness) return;
@@ -158,6 +200,7 @@ export const Sound = {
   },
   set voice(name) {
     voiceName = name;
+    loadRecordings(VOICES[name]);
   },
   get mic() {
     return mic;

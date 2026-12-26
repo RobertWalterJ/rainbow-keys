@@ -1,0 +1,50 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { catchNote, isMissed, judgeLength, starsFor } from "../js/music/timing.js";
+
+const SPEED = 2; // quarter notes per second
+const tune = () => [
+  { m: 60, t: 0 },
+  { m: 60, t: 1 },
+  { m: null, t: 2 },
+  { m: 64, t: 3 },
+];
+const is = (wanted) => (midi) => midi === wanted;
+
+test("a note played on time is perfect, and a little late is good", () => {
+  const notes = tune();
+  assert.deepEqual(catchNote(notes, 3.1, SPEED, is(64)), { note: notes[3], result: "perfect" });
+  assert.deepEqual(catchNote(notes, 3.6, SPEED, is(64)), { note: notes[3], result: "good" });
+});
+
+test("a note played far too early, too late or on the wrong key catches nothing", () => {
+  assert.equal(catchNote(tune(), 2, SPEED, is(64)), null);
+  assert.equal(catchNote(tune(), 4, SPEED, is(64)), null);
+  assert.equal(catchNote(tune(), 3, SPEED, is(62)), null);
+});
+
+test("of two equal notes the nearer one is caught, and never twice", () => {
+  const notes = tune();
+  assert.equal(catchNote(notes, 0.9, SPEED, is(60)).note, notes[1]);
+  notes[1].result = "good";
+  assert.equal(catchNote(notes, 0.9, SPEED, is(60)), null);
+});
+
+test("a note is missed only once it can no longer be caught, and a rest never is", () => {
+  const notes = tune();
+  assert.equal(isMissed(notes[3], 3.7, SPEED), false);
+  assert.equal(isMissed(notes[3], 3.8, SPEED), true);
+  assert.equal(isMissed(notes[2], 9, SPEED), false);
+  assert.equal(isMissed({ ...notes[3], result: "good" }, 9, SPEED), false);
+});
+
+test("a long note cut short is told apart from one that was held", () => {
+  assert.equal(judgeLength(0.5, 1), "short");
+  assert.equal(judgeLength(0.9, 1), "right");
+  assert.equal(judgeLength(1.4, 1), "right");
+  assert.equal(judgeLength(4, 1), "long");
+});
+
+test("everybody who joins in gets a star", () => {
+  assert.deepEqual([0.1, 0.7, 1].map(starsFor), [1, 2, 3]);
+});

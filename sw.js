@@ -1,7 +1,7 @@
 // Network first, saved copy when offline. Only ever touches this app's own caches,
 // because every app on the same github.io address shares one store.
 const PREFIX = "rainbowkeys-";
-const OWN = PREFIX + "v9"; // change this number whenever a file is added, moved or removed
+const OWN = PREFIX + "v10"; // change this number whenever a file is added, moved or removed
 
 // The manifest is left out on purpose: a stale copy can stop the app from installing.
 const SHELL = [
@@ -47,6 +47,7 @@ const SHELL = [
   "js/music/scan-worker.js",
   "js/music/scan.js",
   "js/music/theory.js",
+  "js/music/timing.js",
   "js/progress.js",
   "js/screens/beat.js",
   "js/screens/chart.js",
@@ -74,6 +75,12 @@ const SHELL = [
   "vendor/fflate/fflate.js",
   "vendor/midi-file/midi-file.js",
   "vendor/pitchy/pitchy.js",
+  "sounds/kalimba/60.mp3",
+  "sounds/kalimba/65.mp3",
+  "sounds/kalimba/71.mp3",
+  "sounds/kalimba/76.mp3",
+  "sounds/kalimba/81.mp3",
+  "sounds/kalimba/86.mp3",
 ];
 
 self.addEventListener("install", (event) => {
@@ -105,8 +112,12 @@ self.addEventListener("fetch", (event) => {
   const outside = isFont(url);
   const inside = url.href.startsWith(self.registration.scope) && !url.pathname.endsWith(".webmanifest");
   if (request.method !== "GET" || !(inside || outside)) return;
+  // The browser keeps its own copies for ten minutes. Without "no-cache" (ask whether the file has changed),
+  // an update could show new pages with old styles.
+  const newest =
+    inside && request.mode !== "navigate" ? new Request(request, { cache: "no-cache" }) : request;
   event.respondWith(
-    fetch(request)
+    fetch(newest)
       .then((response) => {
         if (response.ok || response.type === "opaque") {
           const copy = response.clone();

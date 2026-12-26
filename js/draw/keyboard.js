@@ -47,8 +47,9 @@ function keysHTML(whites, toy) {
  * Builds a keyboard from `low` to `high` inside `element`.
  * `onKey(midi)` is called for every key press. `toy` is the instrument to draw.
  *
- * @returns {{hint: Function, flash: Function, no: Function}}
+ * @returns {{hint: Function, flash: Function, hold: Function, no: Function}}
  *   hint(midi) marks the key to play (0 clears), flash(midi, ms) shows it pressed,
+ *   hold(midi, ms) shows it pressed and draining for as long as it should be held (0 lets go),
  *   no(midi) shakes a wrong key.
  */
 export function keyboard(element, low, high, onKey, toy = instrument) {
@@ -60,6 +61,7 @@ export function keyboard(element, low, high, onKey, toy = instrument) {
 
   const keyFor = (midi) => element.querySelector(`[data-m="${midi}"]`);
   const held = new Map(); // pointer id -> midi
+  let draining = null; // the light in the key that is being held
 
   // Looked up by position, so that a finger can slide from key to key.
   const keyUnder = (event) => {
@@ -112,6 +114,21 @@ export function keyboard(element, low, high, onKey, toy = instrument) {
       if (!key) return;
       key.classList.add("down");
       setTimeout(() => key.classList.remove("down"), ms);
+    },
+    hold(midi, ms) {
+      draining?.parentElement?.classList.remove("down");
+      draining?.remove();
+      draining = null;
+      const key = midi && keyFor(midi);
+      if (!key) return;
+      const light = document.createElement("i");
+      light.className = "drain";
+      key.append(light);
+      key.classList.add("down");
+      draining = light;
+      light.animate([{ height: "100%" }, { height: "0%" }], ms).onfinish = () => {
+        if (draining === light) this.hold(0);
+      };
     },
     no(midi) {
       const key = keyFor(midi);

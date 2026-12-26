@@ -63,7 +63,7 @@ export const INSTRUMENTS = {
     numbers: true,
     hasBlackKeys: false,
     colours: PIANO_COLOURS,
-    voice: "Bells",
+    voice: "Kalimba",
     highestHz: 2300,
     listening: "Listening. Pluck one key at a time, with the phone close by.",
   },

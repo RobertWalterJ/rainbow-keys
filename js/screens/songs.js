@@ -1,0 +1,48 @@
+/** The song list. */
+import { state as S } from "../state.js";
+import { $, esc, view } from "../ui.js";
+import { input } from "../input.js";
+import { got } from "../progress.js";
+import { songBy } from "../library.js";
+import { SONGS, ON_TOY } from "../data/songs.js";
+import { colOf } from "../music/pitch.js";
+import { starRow } from "../draw/stars.js";
+import { player } from "./player.js";
+import { importer } from "./import.js";
+
+export function songsScreen() {
+  input.onNote = null;
+  const LV = [
+    "",
+    "First tunes",
+    "Five fingers and a stretch",
+    "Moving around",
+    "Longer melodies",
+    "Black keys join in",
+  ];
+  view.innerHTML = `<div class="head"><div class="wrap"><h1>Songs</h1><div class="rowf"><button class="btn go" id="add">Add music</button><input id="find" type="search" placeholder="Search songs" aria-label="Search songs" style="flex:1;min-width:160px;border-radius:25px"></div></div></div><div class="wrap" id="list"></div>`;
+  const row = (s) => {
+    const ns = s.notes.slice(0, 40),
+      ms = ns.filter((n) => n.m).map((n) => n.m),
+      lo = Math.min(...ms);
+    return `<button class="song" data-id="${esc(s.id)}"><h3>${esc(s.title)}</h3>${starRow(got("song-" + s.id))}<small>${esc(s.credit || "Added by you")}${ON_TOY[s.id] ? ". Also on the toy" : ""}</small><span class="tune" aria-hidden="true">${ns.map((n) => `<i style="flex:${n.d};height:${n.m ? 9 + (n.m - lo) * 0.8 : 0}px;--c:${n.m ? colOf(n.m) : "none"}"></i>`).join("")}</span></button>`;
+  };
+  const list = (q) => {
+    const f = (s) => (s.title + " " + s.credit).toLowerCase().includes(q);
+    let h = "";
+    const mine = S.mine.filter(f);
+    if (mine.length) h += `<h2 style="margin-top:14px">Your music</h2>` + mine.map(row).join("");
+    for (let l = 1; l < 6; l++) {
+      const a = SONGS.filter((s) => s.lv === l && f(s));
+      if (a.length) h += `<h2 style="margin-top:24px">${LV[l]}</h2>` + a.map(row).join("");
+    }
+    $("#list").innerHTML = h || "<p>No song by that name yet. You can add it with a music file.</p>";
+  };
+  list("");
+  $("#find").oninput = (e) => list(e.target.value.trim().toLowerCase());
+  $("#add").onclick = importer;
+  $("#list").onclick = (e) => {
+    const b = e.target.closest("[data-id]");
+    if (b) player(songBy(b.dataset.id));
+  };
+}

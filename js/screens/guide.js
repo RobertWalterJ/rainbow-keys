@@ -1,0 +1,33 @@
+/** Notes for grown-ups. */
+import { $, view } from "../ui.js";
+import { input } from "../input.js";
+import { Sound } from "../audio/sound.js";
+import { nameOf, cv } from "../music/pitch.js";
+import { staffSVG } from "../draw/notation.js";
+import { importer } from "./import.js";
+import { chart } from "./chart.js";
+import { tuner } from "./tuner.js";
+
+export function guideScreen() {
+  input.onNote = null;
+  const m = [64, 62, 60];
+  const eg = (c, l) =>
+    staffSVG(
+      { time: [3, 4] },
+      m.map((x) => ({ m: x, d: 1 })),
+      0,
+      { width: 200, scale: 1.5, colour: c, letters: l, only: true },
+    );
+  view.innerHTML = `<div class="head"><div class="wrap"><h1>For grown-ups</h1><p>How the app teaches, how to use it beside the real piano, and where to find more music.</p></div></div><div class="wrap guide">
+    <section><h2>From colours to real reading</h2><p>Colour gets a child playing on day one. It can also become the only thing they look at, so the help fades in four steps. In any song you can switch Colours and Letters on or off yourself.</p><div class="ladder"><figure><div class="rowf" style="gap:4px;justify-content:center;padding:26px 0">${m.map((x) => `<span class="bl" style="${cv(x)};width:34px;height:52px;font-size:20px">${nameOf(x)}</span>`).join("")}</div>Colour blocks</figure><figure>${eg(1, 1)}Colours and letters</figure><figure>${eg(1, 0)}Colours only</figure><figure>${eg(0, 0)}Plain notation</figure></div></section>
+    <section><h2>All the notation</h2><p>Every symbol the app uses, drawn exactly as it appears in the songs.</p><div><button class="btn" id="chart">See the notation chart</button></div></section>
+    <section><h2>Beside the toy piano</h2><ul><li>Stand the phone behind the keys. In Stars view, each stripe on the screen matches a stripe on the piano lid.</li><li>In My turn, the app waits for each note for as long as it takes. When he plays it on the real piano, tap <b>Got it</b> to move on, or tap the key on the screen.</li><li>${Sound.canListen() ? "Turn on <b>Hear my piano</b> and the app listens through the microphone and moves on by itself. Set the toy to one note (Play Music) and its piano sound. Animal and singing sounds will confuse it." : "The microphone is not available in this version of the app. Once it is installed on your phone from its own web address, it can listen to the real piano and move on by itself."}</li></ul>${Sound.canListen() ? '<div><button class="btn" id="tune">Match the app to your piano</button></div>' : ""}</section>
+    <section><h2>What the toy does by itself</h2><ul><li><b>One note, Play Music:</b> free play with ten sounds. Use this setting with the app.</li><li><b>Two notes, Duet Time:</b> press a coloured key to choose a tune, then any keys to play along.</li><li><b>Star, lid up, Follow the Lights:</b> press a coloured key to choose one of 15 tunes, easiest on the left, then follow the stars. Songs marked "Also on the toy" have an <b>On the toy</b> button that says which key. The toy may play the tune from a different starting note.</li><li><b>Star, lid flat, Jam Session:</b> every key makes rock, classical or jazz.</li><li>The blue buttons set a metronome with five speeds. The toy switches itself off after about two minutes without a key press.</li></ul></section>
+    <section><h2>The ideas behind the path</h2><ul><li><b>Ear before eye.</b> He hears and copies a pattern before he sees it written. This is common ground between the Kodály, Suzuki and Gordon approaches.</li><li><b>One new thing at a time.</b> When real notation first appears, the tune, keys and colours are already familiar.</li><li><b>Rhythm in the body.</b> Ta and ti-ti are spoken and tapped before they are read.</li><li><b>Small chunks.</b> Songs split into phrases. Get one phrase easy, then join it to the next.</li><li><b>Remember, then rest, then remember again.</b> Notes come back for a warm-up after 1, 2, 4, 8 and then 16 days. Missed ones come back sooner.</li><li><b>No buzzers.</b> A wrong key simply sounds and wiggles. Two or three stars means ready to move on, and nothing is ever locked.</li></ul></section>
+    <section><h2>Good practice for little ones</h2><ul><li>Let him press everything first. Free play is real learning.</li><li>Sing the song together before opening it.</li><li>Name what he did: "You found every G by yourself."</li><li>If he only wants to watch the stars today, that is fine too.</li></ul></section>
+    <section><h2>Finding more music</h2><p>The app opens MusicXML (.musicxml, .xml, .mxl), MIDI (.mid) and ABC text, then moves the tune to fit these 25 keys. PDFs and photos of sheet music cannot be read yet.</p><ul><li><a href="https://www.mutopiaproject.org" target="_blank" rel="noopener">Mutopia Project</a>: free classical editions, with MIDI files.</li><li><a href="https://abcnotation.com" target="_blank" rel="noopener">abcnotation.com</a>: a huge collection of folk tunes. Copy the ABC text and paste it in.</li><li><a href="https://musescore.com/openscore" target="_blank" rel="noopener">OpenScore on MuseScore</a>: public-domain scores as MusicXML and MIDI. An account may be needed.</li></ul><div><button class="btn go" id="add2">Add music</button></div></section>
+    <p class="soft sm">Rainbow Keys is a home-made companion and is not connected with LeapFrog. Music symbols: Bravura by Steinberg, SIL Open Font License.</p></div>`;
+  $("#add2").onclick = importer;
+  $("#chart").onclick = chart;
+  $("#tune")?.addEventListener("click", tuner);
+}

@@ -64,6 +64,7 @@ The app includes these libraries, each with its licence beside it in [vendor/](v
 - [pitchy](https://github.com/ianprime0509/pitchy) with [fft.js](https://github.com/indutny/fft.js) (MIT), to hear which note is played
 - [midi-file](https://github.com/carter-thaxton/midi-file) (MIT), to read MIDI files
 - [fflate](https://101arrowz.github.io/fflate) (MIT), to open compressed MusicXML
+- [Fuse.js](https://www.fusejs.io/) (Apache-2.0), to search the songs
 - [canvas-confetti](https://github.com/catdad/canvas-confetti) (ISC), for the stars
 - [PDF.js](https://mozilla.github.io/pdf.js/) by Mozilla (Apache 2.0), loaded only when you open a PDF
 

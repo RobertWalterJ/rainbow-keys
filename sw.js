@@ -1,7 +1,7 @@
 // Network first, saved copy when offline. Only ever touches this app's own caches,
 // because every app on the same github.io address shares one store.
 const PREFIX = "rainbowkeys-";
-const OWN = PREFIX + "v10"; // change this number whenever a file is added, moved or removed
+const OWN = PREFIX + "v11"; // change this number whenever a file is added, moved or removed
 
 // The manifest is left out on purpose: a stale copy can stop the app from installing.
 const SHELL = [
@@ -30,6 +30,7 @@ const SHELL = [
   "js/draw/lid.js",
   "js/draw/notation.js",
   "js/draw/stars.js",
+  "js/finder.js",
   "js/input.js",
   "js/install.js",
   "js/library.js",
@@ -73,6 +74,7 @@ const SHELL = [
   "js/ui.js",
   "vendor/canvas-confetti/confetti.js",
   "vendor/fflate/fflate.js",
+  "vendor/fuse/fuse.js",
   "vendor/midi-file/midi-file.js",
   "vendor/pitchy/pitchy.js",
   "sounds/kalimba/60.mp3",

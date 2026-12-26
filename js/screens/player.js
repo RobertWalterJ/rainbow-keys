@@ -63,7 +63,7 @@ function optionsHTML(song, canZoom, ownSongButtons) {
   const toy =
     ON_TOY[song.id] && instrument.id === "piano" ? '<button class="pill" id="toy">On the toy</button>' : "";
   const zoom = canZoom ? '<button class="pill" id="zoom" aria-pressed="false">Big keys</button>' : "";
-  return `<span class="seg" role="group" aria-label="View">${views}</span>${micBtn()}<span class="extra" hidden><button class="pill" id="col">Colours</button><button class="pill" id="let">Letters</button><button class="pill" id="steps">Steps</button><button class="pill" id="clef"></button><button class="pill" id="full" aria-pressed="false">Full page</button>${song.notes.some((note) => note.w) ? '<button class="pill" id="sing">Words</button>' : ""}${toy}${zoom}${ownSongButtons}</span>`;
+  return `<span class="seg" role="group" aria-label="View">${views}</span>${micBtn()}<span class="extra" hidden><button class="pill" id="col">Colours</button><button class="pill" id="let">Letters</button><button class="pill" id="steps">Steps</button><button class="pill" id="clef"></button><button class="pill" id="full" aria-pressed="false">Full page</button>${song.notes.some((note) => note.w) ? '<button class="pill" id="sing">Words</button>' : ""}${toy}${zoom}${ownSongButtons}<small class="soft">${esc(song.credit || "Added by you")}</small></span>`;
 }
 
 function phraseButtonsHTML(count) {

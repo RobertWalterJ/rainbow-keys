@@ -29,6 +29,7 @@
     "esbuild": "0.28.2",
     "fflate": "0.8.4",
     "fft.js": "4.0.4",
+    "fuse.js": "7.5.0",
     "midi-file": "1.2.4",
     "pdfjs-dist": "3.11.174",
     "pitchy": "4.1.0",

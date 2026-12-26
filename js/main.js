@@ -43,5 +43,30 @@ else go("play");
 if (isLittle()) pictures(); // a child was playing last time, so open on the pictures
 
 if ("serviceWorker" in navigator && /github\.io$|localhost/.test(location.hostname)) {
-  navigator.serviceWorker.register("sw.js").catch(() => {});
+  keepUpToDate();
+}
+
+/**
+ * Every start loads the newest files. A phone can keep the app open for days, though, so it also looks for an
+ * update on coming back to the screen, and loads it on the home page only, never in the middle of a song.
+ */
+function keepUpToDate() {
+  const worker = navigator.serviceWorker;
+  let hasUpdate = false;
+  const load = () => hasUpdate && over.hidden && currentTab() === "play" && !Sound.mic && location.reload();
+  const isFirstVisit = !worker.controller;
+  worker.addEventListener("controllerchange", () => {
+    hasUpdate = !isFirstVisit;
+    load();
+  });
+  worker
+    .register("sw.js")
+    .then((registration) =>
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) return;
+        load();
+        registration.update().catch(() => {}); // offline is fine
+      }),
+    )
+    .catch(() => {});
 }

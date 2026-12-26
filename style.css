@@ -486,19 +486,60 @@ select {
 
 /* songs */
 .song {
+  display: flex;
+  align-items: center;
+  border-bottom: 2px solid var(--card);
+}
+.song [data-id],
+.song [data-sheet] {
+  flex: 1;
+  min-width: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 3px 12px;
-  width: 100%;
+  align-items: center;
   text-align: left;
-  padding: 15px 0;
-  border-bottom: 2px solid var(--card);
+  padding: 14px 0;
 }
-.song small {
-  font:
-    500 14px Nunito,
-    sans-serif;
-  color: var(--soft);
+.heart {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  margin-right: -12px;
+  display: grid;
+  place-items: center;
+}
+.heart svg {
+  width: 26px;
+  fill: none;
+  stroke: var(--soft);
+  stroke-width: 2;
+}
+.heart[aria-pressed="true"] svg {
+  fill: var(--go);
+  stroke: var(--go);
+}
+#list section,
+#sheets section {
+  margin-bottom: 26px;
+}
+/* the search and the filters stay in reach while the list scrolls */
+.finder {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+.finder .wrap {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding-block: 14px 12px;
+}
+.finder h1,
+#filters {
+  grid-column: 1/-1;
+}
+#find {
+  min-width: 0;
+  border-radius: 25px;
 }
 .tune {
   grid-column: 1/-1;

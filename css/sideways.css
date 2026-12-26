@@ -66,6 +66,13 @@
     padding-top: 14px;
   }
 
+  .finder h1 {
+    display: none; /* the lit tab already says so */
+  }
+  .finder .wrap {
+    padding-block: 8px;
+  }
+
   /* home: the toy on the left, the buttons on the right */
   .home {
     height: 100%;

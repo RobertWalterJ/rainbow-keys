@@ -46,6 +46,16 @@ const LIBRARIES = [
     licences: ["LICENSE"],
   },
   {
+    name: "fuse",
+    package: "fuse.js",
+    licence: "Apache-2.0",
+    home: "https://www.fusejs.io/",
+    use: "Finds songs in the library, typing mistakes included",
+    importer: "js/finder.js",
+    copy: [["fuse.js", "dist/fuse.basic.min.mjs"]],
+    licences: ["LICENSE"],
+  },
+  {
     name: "canvas-confetti",
     licence: "ISC",
     home: "https://github.com/catdad/canvas-confetti",
@@ -135,7 +145,7 @@ Running \`npm run vendor\` with unchanged versions must leave this folder unchan
 ${rows.join("\n")}
 
 The built files (pitchy, midi-file, fflate) hold only what the app imports, as one readable module each.
-canvas-confetti and PDF.js are copied byte for byte as published (PDF.js is published minified).
+canvas-confetti, Fuse.js and PDF.js are copied byte for byte as published (the last two are published minified).
 
 [Tonal](https://github.com/tonaljs/tonal) is a development dependency only: \`tests/theory-tonal.test.js\` uses it
 to cross-check our scales and chords. The app does not load it, so it is not vendored.

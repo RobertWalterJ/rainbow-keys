@@ -6,11 +6,11 @@ import { actId, award, nextAct, mark } from "../progress.js";
 import { songBy } from "../library.js";
 import { Sound } from "../audio/sound.js";
 import { STAGES } from "../data/stages.js";
-import { isBlack, nameOf, cv } from "../music/pitch.js";
+import { isBlack, nameOf, cv, colOf, colourWord, instrument } from "../music/pitch.js";
 import { starRow } from "../draw/stars.js";
 import { keyboard } from "../draw/keyboard.js";
 import { oneNote } from "../draw/notation.js";
-import { say, COLOUR_WORDS } from "../cues.js";
+import { say } from "../cues.js";
 import { player } from "./player.js";
 import { scaleScreen } from "./scale.js";
 import { beatScreen, patternScreen } from "./beat.js";
@@ -53,7 +53,8 @@ function findCards(stage, style) {
   const highest = /bstaff/.test(style) ? 72 : 84;
   const earlier = STAGES.slice(0, STAGES.indexOf(stage)).flatMap((s) => s.set);
   const old = [...new Set(earlier)].filter(
-    (midi) => !stage.set.includes(midi) && !isBlack(midi) && midi <= highest,
+    (midi) =>
+      instrument.keys.includes(midi) && !stage.set.includes(midi) && !isBlack(midi) && midi <= highest,
   );
 
   let fresh = [];
@@ -69,6 +70,13 @@ function findCards(stage, style) {
     if (other > 0) [cards[i], cards[other]] = [cards[other], cards[i]];
   }
   return cards;
+}
+
+/** The octave or two of the piano to show for these notes. The other toys are always shown whole. */
+function keyRange(pitches) {
+  const { keys } = instrument;
+  if (!instrument.hasBlackKeys) return [keys[0], keys.at(-1)];
+  return [Math.min(...pitches) < 72 ? 60 : 72, Math.max(...pitches) > 72 ? 84 : 72];
 }
 
 /** Starts activity `index` of a stage in the learning path. */
@@ -155,8 +163,7 @@ export function findGame(options) {
   let locked = false;
 
   const pitches = cards.map((card) => card[0]);
-  const low = Math.min(...pitches) < 72 ? 60 : 72;
-  const high = Math.max(...pitches) > 72 ? 84 : 72;
+  const [low, high] = keyRange(pitches);
   show(
     `${bar(title, micBtn())}<div></div><div class="game" id="g"></div><div class="kwrap" style="padding-inline:8px"><div id="kb" style="--kh:min(26vh,190px)"></div></div><div class="dock"><div class="rowf" style="justify-content:center"><button class="btn" id="hearit">${I.ear}Hear it</button><button class="btn" id="gotit">${I.hand}Got it</button></div></div>`,
   );
@@ -167,7 +174,7 @@ export function findGame(options) {
     misses = 0;
     locked = false;
     $("#g").innerHTML = `<div class="dots">${dotsHTML(cards.length, index)}</div>` + cardHTML(midi, style);
-    if (style === "colour") say(`Find ${COLOUR_WORDS[nameOf(midi)]}`);
+    if (style === "colour") say(`Find ${colourWord(midi)}`);
     else if (style === "letter") say(`Find ${nameOf(midi).replace("♯", " sharp")}`);
   };
 
@@ -204,8 +211,9 @@ export function findGame(options) {
     if (!fromMic) Sound.note(midi);
     if (locked) return;
     const [wanted, style] = cards[index];
-    // a letter or colour names every octave; a written note names exactly one
-    if (same(midi, wanted, fromMic || !/staff/.test(style))) {
+    // a letter or a colour can be in several places; a written note is in exactly one
+    const anyOf = { letter: (midi - wanted) % 12 === 0, colour: colOf(midi) === colOf(wanted) };
+    if (anyOf[style] || same(midi, wanted, fromMic)) {
       found(wanted, style, fromMic);
     } else if (!fromMic) {
       misses++;
@@ -241,7 +249,7 @@ export function echoGame(options) {
   let clean = 0; // rounds with fewer than two wrong keys
   let busy = true;
 
-  const high = Math.max(...options.set) > 72 ? 84 : 72;
+  const [, high] = keyRange(options.set);
   show(
     `${bar(options.title, micBtn())}<div></div><div class="game"><div class="dots" id="d"></div><h1 id="who"></h1><div class="beats" id="b"></div></div><div class="kwrap" style="padding-inline:8px"><div id="kb" style="--kh:min(26vh,190px)"></div></div><div class="dock"><div class="rowf" style="justify-content:center"><button class="btn" id="rep">${I.ear}Hear it again</button><button class="btn" id="gotit">${I.hand}Got it</button></div></div>`,
   );

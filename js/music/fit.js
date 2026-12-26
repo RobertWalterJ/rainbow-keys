@@ -1,4 +1,4 @@
-/** Moves a tune onto the 25 keys of the piano. */
+/** Moves a tune onto the keys of a toy. */
 import { LOW, HIGH, isBlack } from "./pitch.js";
 
 /** Scores a transposition; lower is better. */
@@ -49,5 +49,28 @@ export function fitToPiano(song) {
       m: note.m === null ? null : foldIntoRange(note.m + best.shift),
     })),
     fit: { shift: best.shift, folded: best.outside, black: best.black },
+  };
+}
+
+/**
+ * Moves a tune, without changing its shape, so that every note is one of `keys`.
+ * It stays where it is if it can, then tries whole octaves, then the nearest other key.
+ *
+ * @returns {object|null} a copy of the song, or null if it cannot be played on those keys
+ */
+export function fitExactly(song, keys) {
+  const pitches = [...new Set(song.notes.filter((note) => note.m !== null).map((note) => note.m))];
+  const playable = [];
+  for (let shift = -36; shift <= 36; shift++) {
+    if (pitches.every((pitch) => keys.includes(pitch + shift))) playable.push(shift);
+  }
+  if (!playable.length) return null;
+  const price = (shift) => Math.abs(shift) + (shift % 12 ? 100 : 0);
+  const shift = playable.reduce((best, next) => (price(next) < price(best) ? next : best));
+  if (!shift) return song;
+  return {
+    ...song,
+    flats: false,
+    notes: song.notes.map((note) => (note.m === null ? note : { ...note, m: note.m + shift })),
   };
 }

@@ -2,6 +2,10 @@
 
 Thank you for helping. Ideas, bug reports, songs and code are all welcome. Open an issue to talk about anything large before you build it.
 
+## Add a toy
+
+Describe it in `js/data/instruments.js`: its keys, their colours and how they lie from left to right. Draw its keys in `js/draw/keyboard.js` and `css/toys.css`, and add its words to `TOY_HELP` and `LISTENING_HELP`. Songs that fit are found for you.
+
 ## Add a song
 
 Add an entry to `js/data/songs.js`:

@@ -1,5 +1,4 @@
 /** Everything heard: a small synthesiser, clicks, and the microphone listener. */
-import { state } from "../state.js";
 import { noteTracker } from "./note-tracker.js";
 
 /**
@@ -107,8 +106,8 @@ function canListen() {
   return window.top === window;
 }
 
-/** Starts listening. Resolves to an object with stop(). */
-async function listen(onNote) {
+/** Starts listening. `hearing` is passed to the note tracker. Resolves to an object with stop(). */
+async function listen(onNote, hearing) {
   const stream = await navigator.mediaDevices.getUserMedia({
     audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
   });
@@ -118,7 +117,7 @@ async function listen(onNote) {
   const samples = new Float32Array(2048);
   ac.createMediaStreamSource(stream).connect(analyser);
 
-  const tracker = noteTracker(ac.sampleRate, onNote, () => state.tune || 0);
+  const tracker = noteTracker(ac.sampleRate, onNote, hearing);
   const timer = setInterval(() => {
     if (performance.now() < busyUntil) {
       tracker.pause(); // ignore the app's own sound

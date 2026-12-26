@@ -6,15 +6,17 @@
  */
 import { $, over, bar, calm, show, whenClosed, close, toast } from "../ui.js";
 import { state, save } from "../state.js";
-import { say, showHow, stopTalking, toyPicture, pressToy, pointToy, COLOUR_WORDS } from "../cues.js";
+import { say, showHow, stopTalking, toyPicture, pressToy, pointToy } from "../cues.js";
 import { input, micBtn, startListening } from "../input.js";
 import { Sound } from "../audio/sound.js";
-import { songBy } from "../library.js";
-import { LOW, HIGH, WHITES, colOf, cv, isBlack, nameOf } from "../music/pitch.js";
+import { songBy, forToy } from "../library.js";
+import { colOf, colourWord, cv, isBlack, nameOf, instrument } from "../music/pitch.js";
 import { STAR, starFriend } from "../draw/stars.js";
 import { keyboard } from "../draw/keyboard.js";
+import { ontoToy } from "../audio/hearing.js";
+import { leftToRight } from "../data/instruments.js";
 
-const EASY_SONGS = { rain: "🌧️", buns: "🍞", mary: "🐑", twinkle: "⭐", jingle: "🔔" };
+const EASY_SONGS = { rain: "🌧️", shark: "🦈", mary: "🐑", twinkle: "⭐", jingle: "🔔" };
 const HOLD_TO_LEAVE = 900; // milliseconds, so that a small hand does not leave by accident
 
 const GAMES = [
@@ -49,6 +51,15 @@ const GAMES = [
   },
 ];
 
+const LISTENING_HELP = {
+  piano:
+    "Turn on <b>Hear my piano</b>, set the toy to its piano sound, and stand the phone or tablet sideways on the ledge above the keys. Your child plays the real piano and the stars answer. The screen shows a picture of the keys, and a hand points down to the real ones.",
+  xylophone:
+    "Turn on <b>Hear my xylophone</b>, and stand the phone or tablet sideways just behind the bars, out of reach of the mallet. Put the longest bar, the purple one, on the left. Your child plays the real xylophone and the stars answer. First, teach the app how your bars sound, on the Grown-ups page.",
+  kalimba:
+    "Turn on <b>Hear my kalimba</b>, and stand the phone or tablet sideways just behind it. Hold the kalimba for your child and let them pluck. The keys are plain metal, so for the colour game put a small coloured sticker near the top of each key. Keep the stickers out of little mouths.",
+};
+
 /** The page for the grown-up: how it works, and what to switch on. */
 export function littleOnes() {
   leaveLittle();
@@ -57,7 +68,7 @@ export function littleOnes() {
     <button class="lstart" id="go">${starFriend("awake", "#fff36b")}<b>Start</b></button>
     <p>For about one to three years old, together with you. After this page there are only pictures. A hand shows what to do, and a voice says it.</p>
     <div class="rowf">${micBtn()}<button class="pill" id="voice" aria-pressed="${!state.quiet}">Voice</button></div>
-    <p>${Sound.canListen() ? "Turn on <b>Hear my piano</b>, set the toy to its piano sound, and stand the phone or tablet sideways on the ledge above the keys. Your child plays the real piano and the stars answer. The screen shows a picture of the keys, and a hand points down to the real ones." : "This version cannot hear the piano, so touch the screen as your child plays."}</p>
+    <p>${Sound.canListen() ? LISTENING_HELP[instrument.id] : "This version cannot hear the toy, so touch the screen as your child plays."}</p>
     <h2>The four games</h2><ul class="labout">${about}</ul>
     <p>Before about two, singing, bouncing and banging on real keys teach more than any screen. A few minutes together is plenty. At fifteen months, the first two games are enough.</p>
     <p>To leave a game or the pictures, <b>hold the arrow</b> for a second. The app opens on the pictures next time. To stop small hands from leaving the app, look for <b>App pinning</b> in the security settings of an Android phone.</p>
@@ -158,11 +169,11 @@ function middleHint() {
 /** While the app listens to the real piano, the hand presses a picture of it instead of the screen. */
 const toyIfListening = () => (state.listening && Sound.canListen() ? toyPicture() : "");
 
-/** Moves a heard note onto the 25 keys: the microphone is only sure of the note's name. */
-function onPiano(midi) {
-  while (midi < LOW) midi += 12;
-  while (midi > HIGH) midi -= 12;
-  return midi;
+/** Where a key lies across the toy, from 0 on the left to 1 on the right. A black key is between two others. */
+function across(midi) {
+  const row = leftToRight(instrument);
+  const place = isBlack(midi) ? row.indexOf(midi - 1) + 1 : row.indexOf(midi) + 0.5;
+  return place / row.length;
 }
 
 /** Sends every note to `play(midi)`: from the piano, the computer keyboard, or a finger anywhere on the stage. */
@@ -181,14 +192,16 @@ function listenEverywhere(stage, words) {
     input.onNote = (midi, heard) => {
       help.seen();
       if (!heard) Sound.note(midi);
-      pressToy(midi);
-      play(onPiano(midi));
+      const here = ontoToy(midi, instrument);
+      pressToy(here);
+      play(here);
     };
     stage.addEventListener("pointerdown", (event) => {
       if (event.target.closest("#leave")) return;
       help.seen();
-      const column = Math.floor((event.clientX / innerWidth) * WHITES.length);
-      const midi = WHITES[Math.min(WHITES.length - 1, column)];
+      const row = leftToRight(instrument);
+      const column = Math.floor((event.clientX / innerWidth) * row.length);
+      const midi = row[Math.min(row.length - 1, column)];
       Sound.note(midi);
       navigator.vibrate?.(8);
       play(midi);
@@ -280,7 +293,7 @@ function paintGame() {
     stage,
     "Play, play, play!",
   )((midi) => {
-    const x = ((midi - LOW + 0.5) / (HIGH - LOW + 1)) * stage.clientWidth;
+    const x = across(midi) * stage.clientWidth;
     const y = stage.clientHeight * (0.3 + Math.random() * 0.45);
     const star = document.createElement("div");
     star.className = "lbig";
@@ -338,7 +351,7 @@ function findGame() {
     Sound.note(target);
     keys.flash(target, 500);
     hop(hero, 20);
-    say(COLOUR_WORDS[nameOf(target)]);
+    say(colourWord(target));
   });
   function ask() {
     resting = false;
@@ -347,7 +360,7 @@ function findGame() {
     hero.innerHTML = starFriend("awake", "#fff");
     hop(hero, 20);
     keys.hint(target);
-    say(COLOUR_WORDS[nameOf(target)]);
+    say(colourWord(target));
   }
   function answer(midi) {
     const box = hero.getBoundingClientRect();
@@ -364,7 +377,8 @@ function findGame() {
     turn++;
     setTimeout(() => stage.isConnected && ask(), 1300);
   }
-  input.onNote = (midi, heard) => {
+  input.onNote = (played, heard) => {
+    const midi = ontoToy(played, instrument);
     help.seen();
     if (!heard) Sound.note(midi);
     pressToy(midi);
@@ -398,7 +412,7 @@ function songGame() {
   );
   stage.classList.add("night");
   const hero = $("#hero");
-  let song = songBy(Object.keys(EASY_SONGS)[0]);
+  let song = forToy(songBy(Object.keys(EASY_SONGS)[0]));
   let place = 0;
   let resting = false;
   let timer;
@@ -452,7 +466,7 @@ function songGame() {
     const button = event.target.closest("[data-song]");
     if (!button) return;
     clearTimeout(timer);
-    song = songBy(button.dataset.song);
+    song = forToy(songBy(button.dataset.song));
     place = 0;
     resting = false;
     stage

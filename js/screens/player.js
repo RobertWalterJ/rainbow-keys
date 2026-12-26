@@ -6,8 +6,10 @@ import { $, $$, esc, over, I, toast, calm, confetti, show, close, bar, whenClose
 import { input, same, micBtn } from "../input.js";
 import { got } from "../progress.js";
 import { Sound } from "../audio/sound.js";
+import { forToy } from "../library.js";
+import { INSTRUMENTS, leftToRight } from "../data/instruments.js";
 import { ON_TOY, toyKey } from "../data/songs.js";
-import { LOW, HIGH, isBlack, COL, colOf, onOf, nameOf, cv, WHITES } from "../music/pitch.js";
+import { isBlack, colOf, onOf, nameOf, cv, instrument } from "../music/pitch.js";
 import { STAR, starFriend } from "../draw/stars.js";
 import { keyboard } from "../draw/keyboard.js";
 import { staffSVG, layoutBars } from "../draw/notation.js";
@@ -53,7 +55,8 @@ const OPTIONS_BUTTON =
 
 function optionsHTML(song, canZoom, ownSongButtons) {
   const views = VIEWS.map(([view, label]) => `<button data-view="${view}">${label}</button>`).join("");
-  const toy = ON_TOY[song.id] ? '<button class="pill" id="toy">On the toy</button>' : "";
+  const toy =
+    ON_TOY[song.id] && instrument.id === "piano" ? '<button class="pill" id="toy">On the toy</button>' : "";
   const zoom = canZoom ? '<button class="pill" id="zoom" aria-pressed="false">Big keys</button>' : "";
   return `<span class="seg" role="group" aria-label="View">${views}</span>${micBtn()}<span class="extra" hidden><button class="pill" id="col">Colours</button><button class="pill" id="let">Letters</button><button class="pill" id="steps">Steps</button><button class="pill" id="clef"></button><button class="pill" id="full" aria-pressed="false">Full page</button>${song.notes.some((note) => note.w) ? '<button class="pill" id="sing">Words</button>' : ""}${toy}${zoom}${ownSongButtons}</span>`;
 }
@@ -94,10 +97,10 @@ function fallingRestHTML(note, pixelsPerBeat) {
   return `<div class="nt night" data-i="${note.i}" style="bottom:${note.t * pixelsPerBeat}px;height:${height}px">${starFriend("asleep", "#cfdcf2")}</div>`;
 }
 
-function starsHTML(notes, low, high, pixelsPerBeat) {
-  const whites = WHITES.filter((midi) => midi >= low && midi <= high);
+function starsHTML(notes, low, high, pixelsPerBeat, toy) {
+  const whites = leftToRight(toy).filter((midi) => midi >= low && midi <= high);
   const columnWidth = 100 / whites.length;
-  const columns = whites.map((midi) => `<div class="col" style="--c:${COL[nameOf(midi)]}"></div>`).join("");
+  const columns = whites.map((midi) => `<div class="col" style="--c:${colOf(midi)}"></div>`).join("");
   const stars = notes
     .map((note) =>
       note.m === null
@@ -203,12 +206,16 @@ function scrollToCurrent(stage, jump) {
 /**
  * Opens the player for a song.
  *
- * @param {object} song
+ * @param {object} original the song, as it is written for the piano
  * @param {object} [options] view ("stars", "blocks" or "staff"), colour, letters,
  *   clef ("treble", "bass" or "grand"),
  *   and, when played as part of the learning path, id (activity) and more (offer Next)
  */
-export function player(song, options = {}) {
+export function player(original, options = {}) {
+  // A song that the toy has no notes for is shown on the piano's keys instead.
+  const moved = forToy(original);
+  const song = moved || original;
+  const toy = moved ? instrument : INSTRUMENTS.piano;
   const session = {
     view: options.view || state.view || "blocks",
     colour: options.colour ?? true,
@@ -225,12 +232,12 @@ export function player(song, options = {}) {
     tempo: state.tempo[song.id] || 100, // percent
     misses: 0, // wrong keys on the current note
     hits: 0, // notes found first time
-    low: LOW,
-    high: HIGH,
+    low: toy.keys[0],
+    high: toy.keys.at(-1),
   };
   const { notes, endTime } = timeline(song);
   const phraseStarts = notes.filter((note) => note.p).map((note) => note.i);
-  const range = smallRange(notes);
+  const range = toy.id === "piano" ? smallRange(notes) : null;
   const beatLength = song.time[1] === 8 && song.time[0] % 3 === 0 ? 1.5 : 4 / song.time[1];
   const fullBar = (4 * song.time[0]) / song.time[1];
 
@@ -252,8 +259,8 @@ export function player(song, options = {}) {
   /* ---- drawing ---- */
 
   function buildKeys() {
-    const [low, high] = wholeKeyboard || !range ? [LOW, HIGH] : range;
-    keys = keyboard($("#kb"), low, high, (midi) => handleNote(midi));
+    const [low, high] = wholeKeyboard || !range ? [toy.keys[0], toy.keys.at(-1)] : range;
+    keys = keyboard($("#kb"), low, high, (midi) => handleNote(midi), toy);
     session.low = low;
     session.high = high;
   }
@@ -268,7 +275,7 @@ export function player(song, options = {}) {
   function drawStage(shown) {
     const width = stage.clientWidth;
     if (session.view === "stars") {
-      stage.innerHTML = starsHTML(shown, session.low, session.high, pixelsPerBeat());
+      stage.innerHTML = starsHTML(shown, session.low, session.high, pixelsPerBeat(), toy);
       fallingLayer = $(".layer", stage);
     } else if (session.view === "blocks") {
       const bars = layoutBars(song, shown, shown[0].t);
@@ -354,7 +361,7 @@ export function player(song, options = {}) {
     $("#words").hidden = !session.words;
     $("#steps").hidden = session.view !== "blocks";
     $("#steps").setAttribute("aria-pressed", session.steps);
-    $("#clef").hidden = session.view !== "staff";
+    $("#clef").hidden = session.view !== "staff" || !toy.hasBlackKeys;
     $("#clef").textContent = CLEFS[session.clef].label;
     $("#col").setAttribute("aria-pressed", session.colour);
     $("#let").setAttribute("aria-pressed", session.letters);
@@ -446,7 +453,7 @@ export function player(song, options = {}) {
     state.prog["song-" + song.id] = Math.max(got("song-" + song.id), stars);
     state.last = song.id;
     const { view, colour, letters, clef } = session;
-    const again = () => player(song, { ...options, view, colour, letters, clef });
+    const again = () => player(original, { ...options, view, colour, letters, clef });
     finish(options.id, stars, `You played all of ${esc(song.title)}.`, again, options.more);
   }
 
@@ -638,7 +645,7 @@ export function player(song, options = {}) {
       extra.hidden = !extra.hidden;
       event.currentTarget.setAttribute("aria-expanded", !extra.hidden);
     };
-    $("#edit")?.addEventListener("click", () => editor(song));
+    $("#edit")?.addEventListener("click", () => editor(original));
     $("#toy")?.addEventListener("click", explainToy);
     $("#del")?.addEventListener("click", removeSong);
   }

@@ -1,5 +1,6 @@
-/** The on-screen piano keyboard: touch, mouse and screen-reader presses. */
-import { WHITES, cv, nameOf, isBlack } from "../music/pitch.js";
+/** The on-screen keys, bars of the xylophone or keys of the kalimba: touch, mouse and screen-reader presses. */
+import { cv, nameOf, isBlack, instrument } from "../music/pitch.js";
+import { leftToRight } from "../data/instruments.js";
 
 function whiteKey(midi) {
   const name = nameOf(midi);
@@ -14,7 +15,25 @@ function blackKey(midi, index, whiteWidth) {
   return `<button class="bk" data-m="${midi}" style="width:${width}%;left:${left}%" aria-label="${name}"><span>${name}</span></button>`;
 }
 
-function keysHTML(whites) {
+/** A bar of the xylophone. The low ones are the longest. */
+function toneBar(midi, index, bars) {
+  const length = 100 - (38 * index) / Math.max(7, bars.length - 1);
+  const name = nameOf(midi);
+  return `<button class="k tone" data-m="${midi}" style="${cv(midi)};height:${length}%" aria-label="${name}"><span>${name}</span></button>`;
+}
+
+/** A metal key of the kalimba, longest in the middle, with its number: 1 is C, and a dot above is an octave up. */
+function tine(midi, toy) {
+  const rank = toy.keys.indexOf(midi);
+  const length = 100 - (52 * rank) / (toy.keys.length - 1);
+  const number = `${"·".repeat(Math.floor(midi / 12) - 5)}<br>${(rank % 7) + 1}`;
+  const name = nameOf(midi);
+  return `<button class="k tine" data-m="${midi}" style="${cv(midi)};height:${length}%" aria-label="${name}"><span>${name}<small>${number}</small></span></button>`;
+}
+
+function keysHTML(whites, toy) {
+  if (toy.id === "kalimba") return whites.map((midi) => tine(midi, toy)).join("");
+  if (toy.id === "xylophone") return whites.map(toneBar).join("");
   const whiteWidth = 100 / whites.length; // percent
   const whiteKeys = whites.map(whiteKey).join("");
   const blackKeys = whites
@@ -26,18 +45,18 @@ function keysHTML(whites) {
 
 /**
  * Builds a keyboard from `low` to `high` inside `element`.
- * `onKey(midi)` is called for every key press.
+ * `onKey(midi)` is called for every key press. `toy` is the instrument to draw.
  *
  * @returns {{hint: Function, flash: Function, no: Function}}
  *   hint(midi) marks the key to play (0 clears), flash(midi, ms) shows it pressed,
  *   no(midi) shakes a wrong key.
  */
-export function keyboard(element, low, high, onKey) {
-  const whites = WHITES.filter((midi) => midi >= low && midi <= high);
-  element.className = "keys";
+export function keyboard(element, low, high, onKey, toy = instrument) {
+  const whites = leftToRight(toy).filter((midi) => midi >= low && midi <= high);
+  element.className = `keys ${toy.id}`;
   element.setAttribute("role", "group");
-  element.setAttribute("aria-label", "Piano keys");
-  element.innerHTML = keysHTML(whites);
+  element.setAttribute("aria-label", `${toy.title} keys`);
+  element.innerHTML = keysHTML(whites, toy);
 
   const keyFor = (midi) => element.querySelector(`[data-m="${midi}"]`);
   const held = new Map(); // pointer id -> midi

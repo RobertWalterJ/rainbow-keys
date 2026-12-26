@@ -6,6 +6,7 @@ import { Sound } from "../audio/sound.js";
 import { keyboard } from "../draw/keyboard.js";
 import { STAR } from "../draw/stars.js";
 import { WHITES, LOW, HIGH, nameOf, colOf, onOf } from "../music/pitch.js";
+import { INSTRUMENTS } from "../data/instruments.js";
 import { STEP_NAMES, STEP_SHORT, scaleNotes, scaleRun, prefersFlats } from "../music/theory.js";
 import { finish } from "./games.js";
 import { player } from "./player.js";
@@ -135,7 +136,7 @@ export function scaleScreen(options) {
   whenClosed(clock.clear);
 
   const [low, high] = keyRange(root);
-  const keys = keyboard($("#kb"), low, high, (midi) => handleNote(midi));
+  const keys = keyboard($("#kb"), low, high, (midi) => handleNote(midi), INSTRUMENTS.piano);
   markKeys($("#kb"), [...up, ...down], flats);
 
   const drawStrip = (goingDown) => {

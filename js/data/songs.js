@@ -27,6 +27,20 @@ G/G/ E/E/ G/G/ E|G E G/G/ E`,
 C/C/C/C/ D/D/D/D/|E D C2`,
   ],
   [
+    "shark",
+    "Baby Shark",
+    "Traditional campfire song",
+    1,
+    "4/4",
+    200,
+    `G2 A2|c/c/c/c/ c/c/ c|G2 A2|c/c/c/c/ c/c/ c
+G2 A2|c/c/c/c/ c/c/ c|c2 c2|B4
+G2 A2|c/c/c/c/ c/c/ c|G2 A2|c/c/c/c/ c/c/ c
+G2 A2|c/c/c/c/ c/c/ c|c2 c2|B4
+G2 A2|c/c/c/c/ c/c/ c|G2 A2|c/c/c/c/ c/c/ c
+G2 A2|c/c/c/c/ c/c/ c|c2 c2|B4`,
+  ],
+  [
     "clair",
     "Au clair de la lune",
     "French traditional, first part",
@@ -161,6 +175,16 @@ e e f/f/ f|d d e/e/ e|c c d/d/ d/c/|B/G/A/B/ c c`,
     108,
     `G/|c c/ c c/|c3/2 z d/|e e/ e e/|e3/2 z3/2
 g3/2 g a/|g e/ c d/|e e/ d d/|c3/2`,
+  ],
+  [
+    "oldman",
+    "This Old Man",
+    "Traditional",
+    2,
+    "4/4",
+    112,
+    `G E G2|G E G2|A G F E|D E F E/F/
+G C C/C/ C|C/D/E/F/ G2|G D D F|E D C2`,
   ],
   [
     "jacques",

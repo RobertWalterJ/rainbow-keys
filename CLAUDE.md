@@ -14,6 +14,8 @@ See README.md for the folders. ES modules, no bundler. `js/music/` and `js/data/
 
 Key colours: C red, D orange, E yellow, F green, G blue, A purple, B pink. Keys are numbered C4 to C6 here; the toy's sounding octave is not in its manual, so the microphone matches note names only.
 
+Other toys: `js/data/instruments.js` describes each one (xylophone colours come from the toy and its booklet; the kalimba borrows the piano colours). `instrument` in `js/music/pitch.js` is the toy in use. Songs, stages and scales are written for the piano, and `forToy` / `canDo` pick what suits the others.
+
 ## UX rules
 
 Notation uses standard engraved shapes. Never alter a note head to fit a label: letters go underneath.

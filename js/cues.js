@@ -7,19 +7,10 @@
 import { state } from "./state.js";
 import { Sound } from "./audio/sound.js";
 import { calm } from "./ui.js";
-import { cv, nameOf, WHITES } from "./music/pitch.js";
+import { cv, nameOf, instrument } from "./music/pitch.js";
+import { leftToRight } from "./data/instruments.js";
 
 const canSpeak = "speechSynthesis" in window;
-export const COLOUR_WORDS = {
-  C: "red",
-  D: "orange",
-  E: "yellow",
-  F: "green",
-  G: "blue",
-  A: "purple",
-  B: "pink",
-};
-
 /** Says a few words aloud, unless the voice is switched off. The microphone ignores it. */
 export function say(words) {
   if (!canSpeak || state.quiet) return;
@@ -44,13 +35,22 @@ const HAND = `<svg viewBox="0 0 88 96" aria-hidden="true"><g fill="none" stroke-
  * its colours line up with the keys below, and the hand points down to them.
  */
 export const toyPicture = () =>
-  `<div class="ltoy" aria-hidden="true">${WHITES.map((midi) => `<i data-name="${nameOf(midi)}" style="${cv(midi)}"></i>`).join("")}</div>`;
+  `<div class="ltoy ${instrument.id}" aria-hidden="true">${leftToRight(instrument)
+    .map(
+      (midi) =>
+        `<i data-m="${midi}" data-name="${nameOf(midi)}" style="${cv(midi)};--i:${instrument.keys.indexOf(midi)}"></i>`,
+    )
+    .join("")}</div>`;
 
-const toyKeys = (name) => document.querySelectorAll(`.ltoy [data-name="${name}"]`);
+// On the piano and the kalimba one colour is in two or three places, and any of them is right. On the xylophone the two Cs differ.
+const toyKeys = (midi) =>
+  document.querySelectorAll(
+    instrument.id !== "xylophone" ? `.ltoy [data-name="${nameOf(midi)}"]` : `.ltoy [data-m="${midi}"]`,
+  );
 
 /** Shows a key going down on the picture, wherever that note is. */
 export function pressToy(midi) {
-  toyKeys(nameOf(midi)).forEach((key) => {
+  toyKeys(midi).forEach((key) => {
     key.classList.add("down");
     setTimeout(() => key.classList.remove("down"), 350);
   });
@@ -60,7 +60,7 @@ export function pressToy(midi) {
 export function pointToy(midi) {
   document.querySelector(".ltoy")?.classList.add("choosing");
   document.querySelectorAll(".ltoy .hint").forEach((key) => key.classList.remove("hint"));
-  toyKeys(nameOf(midi)).forEach((key) => key.classList.add("hint"));
+  toyKeys(midi).forEach((key) => key.classList.add("hint"));
 }
 
 /**

@@ -1,7 +1,7 @@
 // Network first, saved copy when offline. Only ever touches this app's own caches,
 // because every app on the same github.io address shares one store.
 const PREFIX = "rainbowkeys-";
-const OWN = PREFIX + "v5"; // change this number whenever a file is added, moved or removed
+const OWN = PREFIX + "v6"; // change this number whenever a file is added, moved or removed
 
 // The manifest is left out on purpose: a stale copy can stop the app from installing.
 const SHELL = [
@@ -15,11 +15,14 @@ const SHELL = [
   "css/little.css",
   "css/reader.css",
   "css/sideways.css",
+  "css/toys.css",
+  "js/audio/hearing.js",
   "js/audio/note-tracker.js",
   "js/audio/pitch-detect.js",
   "js/audio/sound.js",
   "js/cues.js",
   "js/data/glyphs.js",
+  "js/data/instruments.js",
   "js/data/lyrics.js",
   "js/data/songs.js",
   "js/data/stages.js",

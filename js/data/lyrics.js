@@ -7,6 +7,12 @@ export const LYRICS = {
 Lit-tle chil-dren want to play. Rain, rain, go a-way.`,
   buns: `Hot cross buns! Hot cross buns!
 One a pen-ny, two a pen-ny, hot cross buns!`,
+  shark: `Ba-by shark, doo doo doo doo doo doo, Ba-by shark, doo doo doo doo doo doo,
+Ba-by shark, doo doo doo doo doo doo, Ba-by shark!
+Mom-my shark, doo doo doo doo doo doo, Mom-my shark, doo doo doo doo doo doo,
+Mom-my shark, doo doo doo doo doo doo, Mom-my shark!
+Dad-dy shark, doo doo doo doo doo doo, Dad-dy shark, doo doo doo doo doo doo,
+Dad-dy shark, doo doo doo doo doo doo, Dad-dy shark!`,
   mary: `Mar-y had a lit-tle lamb, lit-tle lamb, lit-tle lamb.
 Mar-y had a lit-tle lamb, its fleece was white as snow.`,
   saints: `Oh, when the saints go march-ing in,
@@ -33,6 +39,8 @@ on that farm he had a cow, E, I, E, I, O!`,
 B, I, N, G, O! B, I, N, G, O! B, I, N, G, O! And Bin-go was his name, oh!`,
   dell: `The farm-er in the dell, the farm-er in the dell.
 Heigh ho, the der-ry-o, the farm-er in the dell.`,
+  oldman: `This old man, he played one, he played knick-knack on my thumb, with a
+knick-knack pad-dy whack, give a dog a bone, this old man came roll-ing home.`,
   jacques: `Frè-re Jac-ques, Frè-re Jac-ques, dor-mez vous? Dor-mez vous?
 Son-nez les ma-ti-nes! Son-nez les ma-ti-nes! Din, din, don. Din, din, don.`,
   birthday: `Hap-py birth-day to you,

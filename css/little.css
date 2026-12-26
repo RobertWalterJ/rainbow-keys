@@ -337,6 +337,22 @@
     opacity 0.3s;
   transform-origin: top;
 }
+.ltoy.xylophone,
+.ltoy.kalimba {
+  align-items: center;
+  gap: 6px;
+}
+.ltoy.xylophone i {
+  height: calc(92% - 5% * var(--i));
+  border-radius: 14px;
+}
+.ltoy.kalimba {
+  align-items: flex-start;
+}
+.ltoy.kalimba i {
+  height: calc(94% - 3.2% * var(--i));
+  border-radius: 0 0 14px 14px;
+}
 .ltoy.choosing i:not(.hint) {
   opacity: 0.3;
 }

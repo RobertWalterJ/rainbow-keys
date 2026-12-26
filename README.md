@@ -12,7 +12,8 @@ On a phone, open the link in Chrome and choose **Add to Home screen**. After the
 
 - **Little ones:** screens for about one to three years old, with nothing to read and no wrong answers. A voice and a waving hand show what to do. The phone listens to the real piano and answers with stars.
 - **Learn:** a path of small steps, from two notes to reading both clefs on a grand staff. Colour and letter help fades as reading grows.
-- **Songs:** 37 public-domain and traditional tunes, with Christmas carols and words to sing along to. The app waits for each note, plays it for you, or plays along with you.
+- **Three toys:** the piano, a Fisher-Price xylophone and a 17-key kalimba in C. Songs, colours and lessons follow the toy you choose, and the app can be taught how yours is tuned.
+- **Songs:** 39 public-domain and traditional tunes, with Christmas carols and words to sing along to. The app waits for each note, plays it for you, or plays along with you.
 - **Explore:** scales and modes from major to Dorian to Hijaz, time signatures, tempo, rhythm patterns and ear training.
 - **Sheet music reader:** keep PDFs and photos in the app, turn pages, and colour the printed notes or add letters without changing the page.
 - **Add music:** scan a photo or PDF of printed sheet music, open MusicXML, MIDI or ABC, or play a tune in and edit it.

@@ -1,12 +1,16 @@
 /** Starts the app. */
 import "./install.js";
-import { onSaveFail } from "./state.js";
+import { onSaveFail, state } from "./state.js";
 import { over, close, toast } from "./ui.js";
+import { Sound } from "./audio/sound.js";
+import { instrument, useInstrument } from "./music/pitch.js";
 import { computerKey } from "./input.js";
 import { isLittle, pictures } from "./screens/little.js";
 import { go, startTabs, currentTab, refresh } from "./tabs.js";
 
 onSaveFail(() => toast("This browser is not keeping progress."));
+useInstrument(state.instrument);
+Sound.voice = instrument.voice;
 startTabs();
 
 addEventListener("keydown", (event) => {

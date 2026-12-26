@@ -1,5 +1,6 @@
 /** Decides when a new note has been played, from what the microphone hears. */
 import { detectPitch } from "./pitch-detect.js";
+import { nearestNote } from "./hearing.js";
 
 const loudness = (samples) => {
   let total = 0;
@@ -7,19 +8,20 @@ const loudness = (samples) => {
   return Math.sqrt(total / samples.length);
 };
 
+const STEADY = 0.12; // semitones between one frame and the next
+
 /** A frequency as a MIDI note number with a fraction. */
 const exactMidi = (frequency) => 69 + 12 * Math.log2(frequency / 440);
 
 /**
  * Turns a stream of audio frames into note events: each new or re-struck note is reported once,
- * as onNote(nearest midi, exact midi).
+ * as onNote(midi, exact midi). `nearest` turns an exact pitch into a midi number, or null if it is no note at all.
  *
  * Call pause() on every frame while the app itself is making sound. Afterwards, a note that is already ringing
  * (the app's own tail, or a key still held on the piano) is not news: only a fresh, louder strike is reported.
  */
-export function noteTracker(sampleRate, onNote, tuning = () => 0) {
-  let candidate = null;
-  let seen = 0; // frames in a row that agreed on the candidate
+export function noteTracker(sampleRate, onNote, { nearest = nearestNote, highestHz = () => 2300 } = {}) {
+  let before = 0; // the exact pitch one frame ago
   let held = null; // the note already reported and still sounding
   let quietest = 1; // lowest level since the held note was struck
   let quietFrames = 0;
@@ -30,7 +32,7 @@ export function noteTracker(sampleRate, onNote, tuning = () => 0) {
       held = null;
       resuming = true;
       quietest = 1;
-      candidate = null;
+      before = 0;
       quietFrames = 0;
     },
     hear(samples) {
@@ -51,29 +53,25 @@ export function noteTracker(sampleRate, onNote, tuning = () => 0) {
         if (level > quietest * 1.8 && level > 0.015) {
           held = null;
           resuming = false;
+          before = 0;
         }
       }
 
-      const frequency = detectPitch(samples, sampleRate);
+      const frequency = detectPitch(samples, sampleRate, highestHz());
       if (!frequency) return;
-      const tuned = exactMidi(frequency) - tuning();
-      const midi = Math.round(tuned);
-      if (Math.abs(tuned - midi) > 0.42) return; // too close to halfway between two notes
-
-      if (midi === candidate) {
-        seen++;
-      } else {
-        candidate = midi;
-        seen = 1;
-      }
-      if (seen >= 2 && midi !== held) {
+      const pitch = exactMidi(frequency);
+      // A fresh strike slides for a moment, until the note before it has died away. Wait for it to settle.
+      const settled = Math.abs(pitch - before) < STEADY;
+      before = pitch;
+      const midi = settled ? nearest(pitch) : null;
+      if (midi !== null && midi !== held) {
         held = midi;
         quietest = level;
         if (resuming) {
           resuming = false;
           return;
         }
-        onNote(midi, exactMidi(frequency));
+        onNote(midi, pitch);
       }
     },
   };

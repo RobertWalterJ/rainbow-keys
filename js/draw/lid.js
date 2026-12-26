@@ -1,4 +1,4 @@
-import { WHITES, COL, nameOf, isBlack } from "../music/pitch.js";
+import { WHITES, colOf, isBlack } from "../music/pitch.js";
 import { STAR } from "./stars.js";
 export function lidSVG() {
   let seed = 7;
@@ -6,7 +6,7 @@ export function lidSVG() {
   const shape =
     "M14 560V250C20 90 190 16 430 14C680 12 820 92 1010 128C1120 150 1230 142 1330 146C1440 152 1484 200 1486 300V560Z";
   let s = `<svg class="lid" viewBox="0 0 1500 566" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><clipPath id="lc"><path d="${shape}"/></clipPath><g clip-path="url(#lc)">`;
-  WHITES.forEach((m, i) => (s += `<rect x="${i * 100}" width="101" height="566" fill="${COL[nameOf(m)]}"/>`));
+  WHITES.forEach((m, i) => (s += `<rect x="${i * 100}" width="101" height="566" fill="${colOf(m)}"/>`));
   for (let i = 0; i < 90; i++) {
     const x = R() * 1500,
       y = R() * 560,

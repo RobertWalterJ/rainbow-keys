@@ -1,6 +1,6 @@
 /** Shared interface pieces: icons, messages, confetti and the full-screen layer. */
 import confettiLibrary from "../vendor/canvas-confetti/confetti.js";
-import { COL } from "./music/pitch.js";
+import { instrument } from "./music/pitch.js";
 import { STAR } from "./draw/stars.js";
 import { Sound } from "./audio/sound.js";
 import { input, toggleMic, startListening } from "./input.js";
@@ -49,7 +49,7 @@ export function confetti() {
     ticks: 110,
     scalar: 1.7,
     origin: { y: 0.45 },
-    colors: Object.values(COL),
+    colors: Object.values(instrument.colours).map(([colour]) => colour),
     shapes: [starShape],
     zIndex: 8,
     disableForReducedMotion: true,

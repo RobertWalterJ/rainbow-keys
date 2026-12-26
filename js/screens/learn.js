@@ -1,9 +1,9 @@
 /** The learning path. */
 import { $, esc, view, I, shuffle } from "../ui.js";
 import { input } from "../input.js";
-import { actId, got, nextAct, actName, due } from "../progress.js";
+import { actId, got, nextAct, actName, due, canDo, stagesForToy } from "../progress.js";
 import { STAGES } from "../data/stages.js";
-import { nameOf, cv } from "../music/pitch.js";
+import { nameOf, cv, instrument } from "../music/pitch.js";
 import { starRow } from "../draw/stars.js";
 import { runAct, findGame } from "./games.js";
 
@@ -11,16 +11,21 @@ let open = null;
 export function learnScreen() {
   input.onNote = null;
   const nx = nextAct(),
-    d = due();
-  open ??= nx?.st.id;
+    d = due(),
+    stages = stagesForToy();
+  if (open === null || !stages.some((st) => st.id === open || open === "")) open = nx?.st.id ?? "";
   const total = STAGES.reduce((a, s) => a + s.acts.reduce((b, _, i) => b + got(actId(s, i)), 0), 0);
   view.innerHTML = `<div class="head"><div class="wrap"><h1>Learn</h1><p>Five minutes is plenty. Stop while it is still fun.</p><div class="rowf">${nx ? `<button class="btn go" id="cont">${I.play}${esc(actName(nx.st.acts[nx.i]))}</button>` : ""}${d.length >= 3 ? `<button class="btn" id="warm">Warm-up: ${Math.min(8, d.length)} notes</button>` : ""}<b class="f">${total} ${total === 1 ? "star" : "stars"} so far</b></div></div></div>
-    <div class="wrap path">${STAGES.map((st) => {
-      const k = st.acts.filter((_, i) => got(actId(st, i)) >= 2).length,
-        o = open === st.id,
-        m = st.set[st.id === "s6" ? 2 : 0];
-      return `<section class="stage"><button data-st="${st.id}" id="b-${st.id}" aria-expanded="${o}"><span class="key" style="${cv(m)}">${nameOf(m)}</span><span><h3>${st.t}</h3><span class="soft">${st.sub}</span></span><span class="f">${k}/${st.acts.length}</span></button>${o ? `<div class="in"><p>${st.why}</p><div class="acts">${st.acts.map((a, i) => `<button class="tile" data-a="${st.id}:${i}"><span>${esc(actName(a))}</span>${starRow(got(actId(st, i)))}</button>`).join("")}</div></div>` : ""}</section>`;
-    }).join("")}</div>`;
+    <div class="wrap path">${stages
+      .map((st) => {
+        const doable = st.acts.map((act, i) => [act, i]).filter(([act]) => canDo(st, act)),
+          words = { ...st, ...st[instrument.id] },
+          k = doable.filter(([, i]) => got(actId(st, i)) >= 2).length,
+          o = open === st.id,
+          m = st.set[st.id === "s6" ? 2 : 0];
+        return `<section class="stage"><button data-st="${st.id}" id="b-${st.id}" aria-expanded="${o}"><span class="key" style="${cv(m)}">${nameOf(m)}</span><span><h3>${words.t}</h3><span class="soft">${words.sub}</span></span><span class="f">${k}/${doable.length}</span></button>${o ? `<div class="in"><p>${words.why}</p><div class="acts">${doable.map(([a, i]) => `<button class="tile" data-a="${st.id}:${i}"><span>${esc(actName(a))}</span>${starRow(got(actId(st, i)))}</button>`).join("")}</div></div>` : ""}</section>`;
+      })
+      .join("")}</div>`;
   $("#cont")?.addEventListener("click", () => runAct(nx.st, nx.i));
   $("#warm")?.addEventListener("click", () =>
     findGame({

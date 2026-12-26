@@ -1,6 +1,7 @@
 import { WHITES } from "../music/pitch.js";
 
 // The learning path. Each stage adds one new idea and keeps using the old ones.
+// An entry named after a toy replaces words that only suit the piano.
 const n = (s) => [...s].map((c) => WHITES["CDEFGABcdefgabq".indexOf(c)]);
 export const STAGES = [
   {
@@ -21,6 +22,9 @@ export const STAGES = [
     sub: "E, D, C",
     set: n("CDE"),
     why: 'Notes next door to each other feel like stairs. Say "down, down, down" as the hand moves left, and "up" as it moves right.',
+    kalimba: {
+      why: 'Notes next door to each other feel like stairs. On the kalimba the bottom step is the long key in the middle, and the thumbs take turns: right, left, middle for E, D, C. Say "down, down, down".',
+    },
     acts: [
       ["find", "Find the colour", "colour"],
       ["echo", "Copy me", 3],
@@ -45,6 +49,14 @@ export const STAGES = [
     sub: "C to G",
     set: n("CDEFG"),
     why: "Thumb on C, one finger for each key. The hand can stay still, so attention is free for the tune. Prompts now show the letter without its colour.",
+    xylophone: {
+      t: "Five bars in a row",
+      why: "The five longest bars, from purple to yellow. Hold the mallet loosely, near the end, and let it bounce. Prompts now show the letter without its colour.",
+    },
+    kalimba: {
+      t: "Five keys in the middle",
+      why: "C is the long key in the middle. D and F are to its left, E and G to its right, so the thumbs take turns all the way up. Prompts now show the letter without its colour.",
+    },
     acts: [
       ["find", "Find the letter", "letter"],
       ["echo", "Copy me", 3],
@@ -58,6 +70,12 @@ export const STAGES = [
     sub: "C to A",
     set: n("CDEFGA"),
     why: "The first stretch out of home position, and the first jump: Twinkle leaps from C to G.",
+    xylophone: {
+      why: "One more bar, and the first jump: Twinkle leaps from C to G, over three bars in between.",
+    },
+    kalimba: {
+      why: "One more key on the left, and the first jump: Twinkle leaps from C to G, both on the right thumb.",
+    },
     acts: [
       ["find", "Find the letter", "letter"],
       ["echo", "Copy me", 4],
@@ -83,6 +101,9 @@ export const STAGES = [
     sub: "C to high C",
     set: n("CDEFGABc"),
     why: "The letters come off and the colours stay. Less help each time is what turns copying into reading.",
+    xylophone: {
+      why: "The two shortest bars complete the row. The longest and the shortest are both called C. The letters come off and the colours stay: less help each time is what turns copying into reading.",
+    },
     acts: [
       ["find", "Read the note", "cstaff"],
       ["song", "baa", "staff", 1, 0],
@@ -95,6 +116,9 @@ export const STAGES = [
     sub: "High C to high C",
     set: n("GABcdefgabq"),
     why: "The colours repeat because the notes do. Play both red Cs together and listen: the same note, one higher.",
+    kalimba: {
+      why: "The letters come round again further out. Play two Cs together and listen: the same note, one higher.",
+    },
     acts: [
       ["find", "Read the note", "cstaff"],
       ["song", "jacques", "staff", 1, 1],
@@ -169,6 +193,12 @@ export const STAGES = [
     sub: "Tone, tone, semitone",
     set: n("CDEFGABc"),
     why: "A scale is a pattern of steps, not a list of notes. Tone, tone, semitone, tone, tone, tone, semitone. Start on C and it is all coloured keys. Start on G and the same recipe needs one black key.",
+    xylophone: {
+      why: "A scale is a pattern of steps, not a list of notes. Tone, tone, semitone, tone, tone, tone, semitone. That is exactly the xylophone, from the longest bar to the shortest.",
+    },
+    kalimba: {
+      why: "A scale is a pattern of steps, not a list of notes. Tone, tone, semitone, tone, tone, tone, semitone. Start on the long key in the middle and take turns, and the kalimba plays it for you.",
+    },
     acts: [
       ["scale", "Walk up from C", "major", 60],
       ["ear", "Small step or big step?", "steps"],

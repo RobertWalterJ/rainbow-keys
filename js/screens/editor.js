@@ -4,6 +4,7 @@ import { $, $$, bar, esc, show, toast, whenClosed, I } from "../ui.js";
 import { input, micBtn } from "../input.js";
 import { Sound } from "../audio/sound.js";
 import { LOW, HIGH, nameOf } from "../music/pitch.js";
+import { INSTRUMENTS } from "../data/instruments.js";
 import { barProblems, tidySong } from "../music/check.js";
 import { staffSVG, noteSymbol } from "../draw/notation.js";
 import { keyboard } from "../draw/keyboard.js";
@@ -75,10 +76,16 @@ export function editor(original, { picture } = {}) {
   let playing = 0;
 
   show(pageHTML(song, picture));
-  const keys = keyboard($("#kb"), LOW, HIGH, (midi) => {
-    Sound.note(midi);
-    enter(midi);
-  });
+  const keys = keyboard(
+    $("#kb"),
+    LOW,
+    HIGH,
+    (midi) => {
+      Sound.note(midi);
+      enter(midi);
+    },
+    INSTRUMENTS.piano,
+  );
 
   function remember() {
     past.push(JSON.stringify({ song, at }));

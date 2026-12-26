@@ -409,6 +409,67 @@
   box-shadow: 0 0 0 3px #0d3a40;
   opacity: 1;
 }
+/* the beat above, the taps below: on time, two marks make one line */
+.lane {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0 10px;
+  width: min(100%, 560px);
+  padding: 6px 12px 6px 10px;
+  border-radius: 16px;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: left;
+}
+.tracks {
+  grid-area: 1 / 2 / 3 / 3;
+  position: relative;
+}
+.tracks > div {
+  position: relative;
+  height: 24px;
+}
+.tracks i {
+  position: absolute;
+  bottom: 0;
+  width: 8px;
+  height: 18px;
+  translate: -50%;
+  border-radius: 4px 4px 0 0;
+  background: var(--ink);
+}
+.tracks .strong {
+  height: 24px;
+}
+#taps i {
+  top: 0;
+  bottom: auto;
+  border-radius: 0 0 4px 4px;
+}
+#taps .with {
+  background: var(--go);
+}
+#taps .early,
+#taps .late {
+  background: none;
+  border: 3px solid var(--go);
+}
+.tracks b {
+  position: absolute;
+  inset: 0 auto;
+  width: 2px;
+  translate: -50%;
+  background: var(--soft);
+}
+.game .lane {
+  width: min(100%, 460px);
+}
+.game .tracks {
+  margin-inline: 4px;
+}
 .sfield .pad {
   width: clamp(104px, 20vh, 190px);
   height: clamp(104px, 20vh, 190px);
@@ -450,6 +511,12 @@
 .tempoline span {
   display: grid;
   line-height: 1.25;
+}
+.tempoline .pill {
+  flex: none;
+}
+.scontrols .rowf {
+  flex-wrap: nowrap;
 }
 .bpm {
   font-size: 40px;
@@ -564,8 +631,9 @@
     height: 34px;
     font-size: 16px;
   }
-  .sig {
-    font-size: 22px;
+  .studio .meterline,
+  .studio .unit {
+    display: none;
   }
   .sfield .pad {
     width: 100px;
@@ -616,10 +684,6 @@
   .sfield .pad {
     width: 88px;
     height: 88px;
-  }
-  .studio .meterline,
-  .studio .unit {
-    display: none;
   }
   .scontrols {
     align-content: center;

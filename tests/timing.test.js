@@ -1,6 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { catchNote, isMissed, judgeLength, starsFor } from "../js/music/timing.js";
+import {
+  catchNote,
+  compareRhythm,
+  isMissed,
+  judgeLength,
+  lastStretch,
+  starsFor,
+} from "../js/music/timing.js";
 
 const SPEED = 2; // quarter notes per second
 const tune = () => [
@@ -47,4 +54,25 @@ test("a long note cut short is told apart from one that was held", () => {
 
 test("everybody who joins in gets a star", () => {
   assert.deepEqual([0.1, 0.7, 1].map(starsFor), [1, 2, 3]);
+});
+
+test("a rhythm matches at any steady speed near the one that was heard", () => {
+  assert.ok(compareRhythm([0, 600, 1200], [1, 1, 2], 600).matched);
+  assert.ok(compareRhythm([0, 800, 1600], [1, 1, 2], 600).matched);
+  assert.ok(!compareRhythm([0, 200, 1200], [1, 1, 2], 600).matched);
+  assert.ok(!compareRhythm([0, 200], [2, 2], 600).matched, "two taps have only their speed to go by");
+});
+
+test("the tap that was furthest off is found", () => {
+  const { starts, played, worst } = compareRhythm([0, 600, 900, 1800], [1, 1, 1, 1], 600);
+  assert.deepEqual(starts, [0, 1, 2, 3]);
+  assert.deepEqual(played, [0, 1, 1.5, 3]);
+  assert.equal(worst, 2);
+});
+
+test("the stretch to hear again is the last bar and a little before it", () => {
+  assert.deepEqual(lastStretch([0, 1, 2, 3, 4, 5, 6], 4), { from: 0, to: 6 });
+  assert.deepEqual(lastStretch([4, 5, 9], 2), { from: 4, to: 9 });
+  assert.deepEqual(lastStretch([30, 40], 16), { from: 16, to: 40 });
+  assert.deepEqual(lastStretch([13], 4), { from: 12, to: 13 });
 });

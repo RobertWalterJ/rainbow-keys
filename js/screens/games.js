@@ -15,6 +15,9 @@ import { player } from "./player.js";
 import { scaleScreen } from "./scale.js";
 import { beatScreen, patternScreen } from "./beat.js";
 import { earGame } from "./ear.js";
+import { drum, playTogether } from "./pulse.js";
+import { compareRhythm } from "../music/timing.js";
+import { lane } from "../draw/lane.js";
 import { SCALES, PATTERNS } from "../music/theory.js";
 
 /**
@@ -373,16 +376,6 @@ const RHYTHMS = {
 const RHYTHM_WORDS = { 1: "ta", 2: "ta-a", 0.5: "ti" };
 const BEAT_MS = 620;
 
-/** Whether the gaps between taps are in proportion to the note lengths, at any steady speed. */
-function tapsMatch(taps, lengths) {
-  const gaps = taps.slice(1).map((time, i) => time - taps[i]);
-  // The last note has no tap after it, so it cannot be timed.
-  const expected = lengths.slice(0, -1);
-  const total = (values) => values.reduce((a, b) => a + b, 0);
-  const msPerBeat = total(gaps) / total(expected);
-  return gaps.every((gap, i) => Math.abs(gap / msPerBeat - expected[i]) < 0.38 * Math.max(0.7, expected[i]));
-}
-
 /** Highlights beat number `current` (-1 for none). */
 const lightBeat = (current) => $$("#b i").forEach((beat, i) => beat.classList.toggle("on", i === current));
 
@@ -400,9 +393,16 @@ export function rhythmGame(options) {
   let retried = false; // each rhythm gets one second chance
 
   show(
-    `${bar(options.title)}<div></div><div class="game"><div class="dots" id="d"></div><h1 id="who"></h1><div class="beats" id="b"></div><button class="pad f" id="pad">Tap</button></div><div></div><div class="dock"><div class="rowf" style="justify-content:center"><button class="btn" id="rep">${I.ear}Hear it again</button></div></div>`,
+    `${bar(options.title)}<div></div><div class="game"><div class="dots" id="d"></div><h1 id="who"></h1><div class="beats" id="b"></div><div id="lane"></div><button class="pad f" id="pad">Tap</button></div><div></div><div class="dock"><div class="rowf" style="justify-content:center"><button class="btn" id="rep">${I.ear}Hear it again</button></div></div>`,
   );
-  const later = screenTimers();
+  const timers = [];
+  const later = (action, delay) => timers.push(setTimeout(action, delay));
+  let stopTogether = null;
+  whenClosed(() => {
+    timers.forEach(clearTimeout);
+    stopTogether?.();
+  });
+  let timeline;
 
   const playRhythm = () => {
     busy = true;
@@ -411,6 +411,10 @@ export function rhythmGame(options) {
     $("#d").innerHTML = dotsHTML(rhythms.length, round);
     callOut(I.ear, "Listen");
     $("#b").innerHTML = lengths.map((d) => `<i style="--d:${d}">${RHYTHM_WORDS[d]}</i>`).join("");
+
+    let start = 0;
+    const beats = lengths.map((d, i) => ({ at: (start += d) - d, strong: i === 0 }));
+    timeline = lane($("#lane"), { beats, from: 0, to: start });
 
     let delay = 600;
     lengths.forEach((d, i) => {
@@ -441,33 +445,61 @@ export function rhythmGame(options) {
     );
   };
 
-  const check = () => {
-    busy = true;
-    const matched = tapsMatch(taps, rhythms[round]);
-    if (matched) clean++;
-    $("#who").textContent = matched ? "That matched!" : "Good try. Listen once more.";
-    navigator.vibrate?.(matched ? 25 : 8);
+  const goOn = (matched) => {
     if (matched || retried) {
       retried = false;
       round++;
     } else {
       retried = true;
     }
-    later(nextRhythm, 1100);
+    nextRhythm();
   };
 
-  const tap = () => {
-    Sound.note(67);
+  /** Shows the taps under the rhythm. After a miss, both are heard together, and the tap furthest off is named. */
+  const check = () => {
+    busy = true;
+    const { matched, starts, played, worst } = compareRhythm(taps, rhythms[round], BEAT_MS);
+    const near = 0.2; // beats
+    played.forEach((at, i) => {
+      const off = at - starts[i];
+      timeline.tap(at, Math.abs(off) <= near ? "with" : off < 0 ? "early" : "late");
+    });
+    navigator.vibrate?.(matched ? 25 : 8);
+    if (matched) {
+      clean++;
+      $("#who").textContent = "That matched!";
+      later(() => goOn(true), 1300);
+      return;
+    }
+    const off = played[worst] - starts[worst];
+    const which = `Tap ${worst + 1} came a little ${off < 0 ? "early" : "late"}`;
+    $("#who").textContent = Math.abs(off) > near ? which : "Nearly. Try the same speed";
+    later(() => {
+      stopTogether = playTogether({
+        clicks: starts.map((at) => ({ at: (at * BEAT_MS) / 1000, accent: 2 })),
+        taps: played.map((at) => (at * BEAT_MS) / 1000),
+        length: ((starts.at(-1) + 1) * BEAT_MS) / 1000,
+        onFrame: (at) => timeline.now(Math.max(0, (at * 1000) / BEAT_MS)),
+        onEnd() {
+          timeline.now(null);
+          later(() => goOn(false), 700);
+        },
+      });
+    }, 900);
+  };
+
+  const tap = (at = performance.now()) => {
+    drum();
     navigator.vibrate?.(10);
     if (busy) return;
-    taps.push(performance.now());
+    taps.push(at);
     lightBeat(taps.length - 1);
     if (taps.length === rhythms[round].length) check();
   };
 
   $("#pad").onpointerdown = (event) => {
     event.preventDefault();
-    tap();
+    tap(event.timeStamp);
   };
   // A click with no pointer behind it comes from the keyboard or a screen reader.
   $("#pad").onclick = (event) => {

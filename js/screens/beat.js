@@ -3,7 +3,9 @@ import { $, $$, I, esc, show, bar, whenClosed } from "../ui.js";
 import { Sound } from "../audio/sound.js";
 import { METERS, tempoFor } from "../music/theory.js";
 import { finish } from "./games.js";
-import { createPulse } from "./pulse.js";
+import { lane } from "../draw/lane.js";
+import { lastStretch } from "../music/timing.js";
+import { createPulse, drum, playTogether } from "./pulse.js";
 
 const MIN_BPM = 40;
 const MAX_BPM = 200;
@@ -80,6 +82,7 @@ function studioHTML(track, { title, picker, bpm, id }) {
       ${picker}
       <div class="meterline">${track.heading}<p>${esc(track.line)}</p></div>
       <div class="pulse">${track.dots}</div>
+      <div id="lane"></div>
       <p class="status f" id="status" role="status">Tap along with the beat</p>
       <button class="pad f" id="pad">Tap</button>
       ${counter}
@@ -88,10 +91,11 @@ function studioHTML(track, { title, picker, bpm, id }) {
       <div class="tempoline" aria-live="polite">
         <b class="bpm f" id="bpm"></b>
         <span><b class="f" id="tname"></b><span class="soft sm" id="tmeans"></span></span>
+        <button class="pill" id="taptempo" title="Tap this at the speed you want">Tap a speed</button>
       </div>
       <input id="speed" type="range" min="${MIN_BPM}" max="${MAX_BPM}" value="${bpm}" aria-label="Tempo in beats per minute">
       <p class="soft sm unit">${esc(track.unit)}</p>
-      <div class="rowf"><button class="btn" id="taptempo">Tap tempo</button><button class="btn go" id="play"></button></div>
+      <div class="rowf"><button class="btn" id="back" disabled></button><button class="btn go" id="play"></button></div>
     </div>
   </div>`;
 }
@@ -108,6 +112,9 @@ function studio(track, options) {
   let close = 0; // taps that were with the beat
   let tempoTaps = [];
   let done = false;
+  let tapped = []; // { step, at, verdict } of every tap, with `at` in steps since the start
+  let marks = []; // the taps on the lane, as { step, remove }
+  let stopBack = null; // stops the playback of the taps, while there is one
 
   show(studioHTML(track, options));
   const dots = $$(".pulse .d");
@@ -115,12 +122,37 @@ function studio(track, options) {
   const lightDot = (index) =>
     dots.forEach((dot) => dot.classList.toggle("on", Number(dot.dataset.i) === index));
 
+  // Half a step of room on each side, for a tap just before the first beat.
+  const timeline = lane($("#lane"), {
+    beats: Array.from({ length: track.length }, (_, i) => ({ at: i, strong: track.accent(i) === 2 })).filter(
+      ({ at }) => track.isTarget(at),
+    ),
+    from: -0.5,
+    to: track.length - 0.5,
+  });
+  const inBar = (at) => ((at + 0.5) % track.length) - 0.5;
+
+  /** Shows a tap below the beat that it was meant for. */
+  const markTap = ({ step, at, verdict }) => {
+    const remove = timeline.tap((step % track.length) + at - step, verdict);
+    marks.push({ step, remove });
+  };
+  /** Takes away the marks that the line is about to reach again. */
+  const wipe = (step) => {
+    marks.filter((mark) => mark.step <= step - track.length).forEach((mark) => mark.remove());
+    marks = marks.filter((mark) => mark.step > step - track.length);
+  };
+
   const pulse = createPulse({
     length: track.length,
     seconds: () => track.seconds(bpm),
     accent: track.accent,
     isTarget: track.isTarget,
-    onBeat: lightDot,
+    onBeat(index, step) {
+      lightDot(index);
+      wipe(step + 1);
+    },
+    onFrame: (step) => timeline.now(inBar(step)),
   });
   const onHide = () => {
     if (document.hidden) stop();
@@ -128,18 +160,80 @@ function studio(track, options) {
   document.addEventListener("visibilitychange", onHide);
   whenClosed(() => {
     pulse.stop();
+    stopBack?.();
     document.removeEventListener("visibilitychange", onHide);
   });
 
   const drawPlay = () => {
     $("#play").innerHTML = pulse.playing ? `${I.stop}Stop` : `${I.play}Play`;
+    $("#back").innerHTML = stopBack ? `${I.stop}Stop` : `${I.ear}Hear my taps`;
+    $("#back").disabled = !tapped.length;
+  };
+  const clearLane = () => {
+    timeline.clear();
+    timeline.now(null);
+    marks = [];
+  };
+  const resetPad = () => {
+    delete $("#pad").dataset.verdict;
+    $("#pad").textContent = "Tap";
   };
   const start = () => {
+    endBack();
+    clearLane();
+    resetPad();
+    tapped = [];
     pulse.start();
     drawPlay();
   };
   const stop = () => {
     pulse.stop();
+    endBack();
+    timeline.now(null);
+    drawPlay();
+  };
+  const endBack = () => {
+    stopBack?.();
+    stopBack = null;
+    lightDot(-1);
+  };
+
+  /** Plays the last bars again, with the beat and the taps at the moments they really came. */
+  const hearBack = (then) => {
+    pulse.stop();
+    clearLane();
+    resetPad();
+    const seconds = track.seconds(bpm);
+    const { from, to } = lastStretch(
+      tapped.map(({ step }) => step),
+      track.length,
+    );
+    const steps = Array.from({ length: to - from + 1 }, (_, i) => from + i);
+    const again = tapped.filter(({ step }) => step >= from);
+    let bar = -1;
+    stopBack = playTogether({
+      clicks: steps
+        .map((step) => ({ at: (step - from) * seconds, accent: track.accent(step % track.length) }))
+        .filter(({ accent }) => accent >= 0),
+      taps: again.map(({ at }) => (at - from) * seconds),
+      length: (steps.length + 0.5) * seconds,
+      onFrame(at) {
+        const step = Math.max(from - 0.5, Math.min(to + 0.49, from + at / seconds));
+        const barNow = Math.floor((step + 0.5) / track.length);
+        if (barNow !== bar) {
+          bar = barNow;
+          clearLane();
+          again.filter((tap) => Math.floor(tap.step / track.length) === bar).forEach(markTap);
+        }
+        timeline.now(inBar(step));
+        lightDot(at < 0 ? -1 : Math.floor(step) % track.length);
+      },
+      onEnd() {
+        stop();
+        then?.();
+      },
+    });
+    $("#status").textContent = "High click: the beat. Drum: you.";
     drawPlay();
   };
 
@@ -167,6 +261,7 @@ function studio(track, options) {
     $("#status").textContent = `Your speed: ${bpm}`;
   };
 
+  /** Says how close a tap was. Returns with, early or late. */
   const feedback = ({ offset, window }) => {
     const pad = $("#pad");
     const verdict = Math.abs(offset) <= window ? "with" : offset < 0 ? "early" : "late";
@@ -178,11 +273,10 @@ function studio(track, options) {
     }[verdict];
     pad.textContent = { with: "Yes!", early: "Early", late: "Late" }[verdict];
     navigator.vibrate?.(verdict === "with" ? 20 : 8);
-    return verdict === "with";
+    return verdict;
   };
 
   const complete = () => {
-    done = true;
     const share = close / taps;
     finish(
       options.id,
@@ -193,28 +287,44 @@ function studio(track, options) {
     );
   };
 
-  const tap = () => {
-    if (done) return;
+  /** @param {number} ago seconds since the finger landed */
+  const tap = (ago = 0) => {
+    if (done) {
+      complete();
+      return;
+    }
+    drum();
     if (!pulse.playing) {
       start();
       $("#status").textContent = "Listen, then tap along";
       return;
     }
-    if (feedback(pulse.judge())) close++;
+    const { offset, window, step } = pulse.judge(ago);
+    const verdict = feedback({ offset, window });
+    if (verdict === "with") close++;
+    const latest = { step, at: step + offset / track.seconds(bpm), verdict };
+    tapped = [...tapped, latest].slice(-64);
+    markTap(latest);
+    $("#back").disabled = false;
     taps++;
     $$("#count i")[taps - 1]?.classList.add("y");
-    if (options.id && taps >= TAPS_TO_FINISH) complete();
+    if (options.id && taps >= TAPS_TO_FINISH) {
+      done = true; // from here a tap skips the playback
+      hearBack(complete);
+      $("#pad").textContent = "Next";
+    }
   };
 
   $("#pad").onpointerdown = (event) => {
     event.preventDefault();
-    tap();
+    tap(Math.min(0.2, Math.max(0, performance.now() - event.timeStamp) / 1000));
   };
   // A click with no pointer behind it comes from the keyboard or a screen reader.
   $("#pad").onclick = (event) => {
     if (event.detail === 0) tap();
   };
   $("#play").onclick = () => (pulse.playing ? stop() : start());
+  $("#back").onclick = () => (stopBack ? stop() : hearBack(done ? complete : null));
   $("#speed").oninput = (event) => setTempo(Number(event.target.value));
   $("#taptempo").onclick = tapTempo;
 

@@ -219,6 +219,43 @@ d d e c|d e/f/ e c|d e/f/ e d|c d G2
 e e f g|g f e d|c c d e|d3/2 c/ c2`,
   ],
   [
+    "scarborough",
+    "Scarborough Fair",
+    "English traditional, in the Dorian mode",
+    4,
+    "3/4",
+    104,
+    `D2 D|A2 A|E3/2 F/ E|D3
+z A c|d2 c|A B G|A3
+z2 d|d2 d|c2 A|A G F|E C2
+D2 A|G2 F|E D C|D3`,
+  ],
+  [
+    "gentlemen",
+    "God Rest Ye Merry, Gentlemen",
+    "English carol, in a minor key",
+    4,
+    "4/4",
+    112,
+    `A|A e e d|c B A G|A B c d|e3
+A|A e e d|c B A G|A B c d|e3
+e|f d e f|g a e d|c A B c|d2
+c d|e2 f e|e d c B|A2 c/B/ A|d2
+c d|e f g a|e d c B|A3`,
+  ],
+  [
+    "sakura",
+    "Sakura",
+    "Japanese traditional, in the In scale",
+    4,
+    "4/4",
+    76,
+    `a a b2|a a b2|a b c' b|a b/a/ f2
+e c e f|e e/c/ B2|a b c' b|a b/a/ f2
+e c e f|e e/c/ B2|a a b2|a a b2
+e f b/a/ f|e4`,
+  ],
+  [
     "minuet",
     "Minuet in G",
     "Christian Petzold, about 1725",

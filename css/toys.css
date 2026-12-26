@@ -192,3 +192,15 @@
     font-size: 15px;
   }
 }
+/* under falling stars, every key sits right below its own column */
+#stage.lane + .kwrap #kb {
+  max-width: none;
+}
+#stage.lane + .kwrap .keys {
+  gap: 0;
+  padding-inline: 0;
+}
+#stage.lane + .kwrap .tone,
+#stage.lane + .kwrap .tine {
+  margin-inline: clamp(1px, 0.5vw, 6px);
+}

@@ -70,18 +70,26 @@ function phraseButtonsHTML(count) {
   return `<button class="pill" data-ph="all">Whole song</button>${parts}`;
 }
 
+const SLOWEST = 30; // percent of the written speed
+const FASTEST = 150;
+
+const tempoHTML = `<div class="tempo" role="group" aria-label="Speed"><button id="slow" aria-label="Slower">🐢</button><input id="speed" type="range" min="${SLOWEST}" max="${FASTEST}" step="5" aria-label="Speed, in percent"><button id="tp" title="Back to normal speed"></button><button id="fast" aria-label="Faster">🐇</button></div>`;
+
 function pageHTML(song, phraseCount, canZoom) {
   const isMine = state.mine.some((mine) => mine.id === song.id);
   const remove = isMine
     ? '<button class="pill" id="edit">Edit</button><button class="pill" id="del">Remove</button>'
     : "";
+  const parts = phraseButtonsHTML(phraseCount);
   return `${bar(song.title, OPTIONS_BUTTON)}
   <div class="opts">${optionsHTML(song, canZoom, remove)}</div>
   <div id="stage"></div><div class="kwrap"><p id="words" hidden></p><div id="kb" style="--kh:min(20vh,150px)"></div></div>
-  <div class="dock"><div class="big"><button class="btn" id="listen"></button><button class="btn" id="with"></button><button class="btn go" id="gotit">${I.hand}Got it</button></div><div class="scroll"><span class="tempo"><button id="slow" aria-label="Slower">−</button><span id="tp"></span><button id="fast" aria-label="Faster">+</button></span>${phraseButtonsHTML(phraseCount)}</div></div>`;
+  <div class="dock"><div class="big"><button class="btn" id="listen"></button><button class="btn" id="with"></button><button class="btn go" id="gotit">${I.hand}Got it</button></div><div class="pace">${tempoHTML}${parts ? `<div class="scroll">${parts}</div>` : ""}</div>`;
 }
 
-/* ---- stars view: notes fall towards the keys ---- */
+/* ---- stars view: notes fall into a row of boxes, one above each key, and are played when they get there ---- */
+
+const LANDING = `<svg viewBox="-12 -12 24 24"><path d="${STAR}"/></svg>`;
 
 function fallingStarHTML(note, whites, columnWidth, pixelsPerBeat) {
   const black = isBlack(note.m);
@@ -108,7 +116,8 @@ function starsHTML(notes, low, high, pixelsPerBeat, toy) {
         : fallingStarHTML(note, whites, columnWidth, pixelsPerBeat),
     )
     .join("");
-  return `${columns}<div class="layer">${stars}</div>`;
+  const boxes = whites.map((midi) => `<i data-box="${midi}">${LANDING}</i>`).join("");
+  return `${columns}<div class="boxes">${boxes}</div><div class="layer">${stars}</div>`;
 }
 
 /* ---- blocks view ---- */
@@ -252,7 +261,10 @@ export function player(original, options = {}) {
   const stage = $("#stage");
 
   const startOf = (i) => (i < notes.length ? notes[i].t : endTime);
-  const pixelsPerBeat = () => Math.max(46, stage.clientHeight / (4.6 * Math.max(1, song.bpm / 100)));
+  // Quick notes need enough room between them to tell which star is in the box.
+  const shortestNote = Math.max(0.5, Math.min(...notes.map((note) => note.d)));
+  const pixelsPerBeat = () =>
+    Math.max(46, 32 / shortestNote, stage.clientHeight / (4.6 * Math.max(1, song.bpm / 100)));
   const clearHeard = () => notes.forEach((note) => (note.hit = false));
   const removeCountIn = () => $(".count", over)?.remove();
 
@@ -320,7 +332,9 @@ export function player(original, options = {}) {
       const i = Number(element.dataset.i);
       element.classList.toggle("done", i < session.current);
       element.classList.toggle("on", i === session.current);
+      element.classList.toggle("hit", Boolean(notes[i].hit));
     });
+    showBox();
     showWords();
     const waiting = session.mode === "turn" && session.current < session.to;
     keys.hint(waiting ? notes[session.current].m : 0);
@@ -329,6 +343,26 @@ export function player(original, options = {}) {
       session.position = startOf(session.current);
       placeStars();
     }
+  }
+
+  /** The boxes a note lands in: its own, or for a black key the two it sits between. */
+  function boxesFor(midi) {
+    const landing = isBlack(midi) ? [midi - 1, midi + 1] : [midi];
+    return $$(".boxes i", stage).filter((box) => landing.includes(Number(box.dataset.box)));
+  }
+
+  /** Lights the box that the next star lands in. */
+  function showBox() {
+    $$(".boxes .due", stage).forEach((box) => box.classList.remove("due"));
+    const midi = notes[session.current]?.m;
+    if (midi && session.current < session.to) boxesFor(midi).forEach((box) => box.classList.add("due"));
+  }
+
+  /** The box flashes at the moment its note is played. */
+  function popBox(midi) {
+    boxesFor(midi).forEach((box) =>
+      box.animate?.([{ background: "#fff" }, { background: "#fff0" }], { duration: 350, easing: "ease-out" }),
+    );
   }
 
   /** The line to sing, with the syllable of the current note lit up. */
@@ -366,6 +400,7 @@ export function player(original, options = {}) {
     $("#col").setAttribute("aria-pressed", session.colour);
     $("#let").setAttribute("aria-pressed", session.letters);
     $("#tp").textContent = session.tempo + "%";
+    $("#speed").value = session.tempo;
     $("#listen").innerHTML = session.mode === "listen" ? I.stop + "Stop" : I.play + "Listen";
     $("#with").innerHTML = session.mode === "with" ? I.stop + "Stop" : "Together";
     $("#gotit").disabled = session.mode !== "turn";
@@ -416,6 +451,7 @@ export function player(original, options = {}) {
 
     if (sure || same(midi, wanted.m, fromMic)) {
       if (fromMic || sure) keys.flash(wanted.m);
+      popBox(wanted.m);
       if (!session.misses) session.hits++;
       session.misses = 0;
       session.current++;
@@ -512,7 +548,8 @@ export function player(original, options = {}) {
       showNap(note);
       return;
     }
-    if (session.mode === "listen") Sound.note(note.m, (note.d * 60) / song.bpm);
+    popBox(note.m);
+    if (session.mode === "listen") Sound.note(note.m, (note.d * 60) / song.bpm / (session.tempo / 100));
     const lit = (note.d * 60000) / song.bpm / (session.tempo / 100) - 70;
     keys.flash(note.m, Math.max(130, lit));
   }
@@ -571,8 +608,8 @@ export function player(original, options = {}) {
     updateControls();
   }
 
-  function changeTempo(change) {
-    session.tempo = Math.min(150, Math.max(40, session.tempo + change));
+  function setTempo(percent) {
+    session.tempo = Math.min(FASTEST, Math.max(SLOWEST, percent));
     state.tempo[song.id] = session.tempo;
     save();
     updateControls();
@@ -665,8 +702,10 @@ export function player(original, options = {}) {
       if (!Sound.mic) Sound.note(notes[session.current].m, 0, 0.5);
       handleNote(0, false, true);
     };
-    $("#slow").onclick = () => changeTempo(-10);
-    $("#fast").onclick = () => changeTempo(10);
+    $("#slow").onclick = () => setTempo(session.tempo - 10);
+    $("#fast").onclick = () => setTempo(session.tempo + 10);
+    $("#speed").oninput = (event) => setTempo(Number(event.target.value));
+    $("#tp").onclick = () => setTempo(100);
     $(".dock").addEventListener("click", (event) => {
       const part = event.target.closest("[data-ph]")?.dataset.ph;
       if (part) pickPart(part);

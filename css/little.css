@@ -36,11 +36,14 @@
   place-items: center;
   align-content: center;
   background: #17345ab8;
+  translate: 0 calc(var(--box, 0px) / -2); /* begins at the middle of the box, as the stars do */
 }
 .nt.night::before {
   display: none;
 }
 .nt.night .friend {
+  position: static;
+  translate: none;
   width: min(40px, 100%);
   height: min(40px, 90%);
   margin: 0;

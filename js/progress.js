@@ -9,6 +9,7 @@ export const got = (id) => S.prog[id] || 0;
 export const award = (id, k) => {
   if (id) {
     S.prog[id] = Math.max(got(id), k);
+    S.lastAct = id;
     save();
   }
 };
@@ -27,12 +28,29 @@ export function canDo(st, act) {
 /** Stages worth showing: at least two things to do on this toy. */
 export const stagesForToy = () => STAGES.filter((st) => st.acts.filter((act) => canDo(st, act)).length > 1);
 
-export const nextAct = () => {
-  for (const st of stagesForToy())
-    for (let i = 0; i < st.acts.length; i++)
-      if (canDo(st, st.acts[i]) && got(actId(st, i)) < 2) return { st, i };
-  return null;
-};
+/** Every activity of the path that suits this toy, in order. */
+const path = () =>
+  stagesForToy().flatMap((st) =>
+    st.acts.map((act, i) => ({ st, i, act })).filter(({ act }) => canDo(st, act)),
+  );
+
+/** The activity that follows this one on the path, whatever its stars. Null after the last one. */
+export function actAfter(id) {
+  const all = path();
+  const at = all.findIndex(({ st, i }) => actId(st, i) === id);
+  return (at >= 0 && all[at + 1]) || null;
+}
+
+/**
+ * Where to carry on: the first new activity after the one finished last. When there is none,
+ * the first new one that was skipped. Null when everything has been done.
+ */
+export function nextAct() {
+  const all = path();
+  const isNew = ({ st, i }) => !got(actId(st, i));
+  const last = all.findIndex(({ st, i }) => actId(st, i) === S.lastAct);
+  return all.slice(last + 1).find(isNew) || all.find(isNew) || null;
+}
 export const actName = (a) => (a[0] === "song" ? songBy(a[1]).title : a[1]);
 const DAY = 864e5,
   WAIT = [0, 1, 2, 4, 8, 16];

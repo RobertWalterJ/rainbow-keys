@@ -1,8 +1,8 @@
 /** Short activities: find the note, copy me, and rhythm. */
 import { save } from "../state.js";
-import { $, $$, I, shuffle, confetti, show, bar, whenClosed } from "../ui.js";
+import { $, $$, esc, I, shuffle, confetti, show, bar, whenClosed } from "../ui.js";
 import { input, same, micBtn } from "../input.js";
-import { actId, award, nextAct, mark } from "../progress.js";
+import { actId, actAfter, actName, award, nextAct, mark } from "../progress.js";
 import { songBy } from "../library.js";
 import { Sound } from "../audio/sound.js";
 import { STAGES } from "../data/stages.js";
@@ -30,16 +30,19 @@ export function finish(id, stars, line, again, more) {
   award(id, stars);
   Sound.win();
   navigator.vibrate?.([20, 40, 60]);
-  const next = nextAct();
-  const offerNext = more && next;
+  const next = more && (actAfter(id) || nextAct());
 
   const praise = ["", "You did it!", "Lovely playing!", "Beautiful!"][stars];
-  const forward = offerNext
+  const forward = next
     ? `<button class="btn go" id="nx">${I.play}Next</button>`
     : '<button class="btn go" id="x">Done</button>';
-  const stop = offerNext ? '<button class="pill" id="x">Finish for today</button>' : "";
+  // Lessons in different stages can share a name, so a new stage is named too.
+  const stage =
+    next && !id.startsWith(next.st.id + "-") ? `${{ ...next.st, ...next.st[instrument.id] }.t}: ` : "";
+  const coming = next ? `<p class="soft">Next: ${stage}${esc(actName(next.st.acts[next.i]))}</p>` : "";
+  const stop = next ? '<button class="pill" id="x">Finish for today</button>' : "";
   show(
-    `<div class="win">${starRow(stars)}<h1>${praise}</h1><p>${line}</p><div class="rowf" style="justify-content:center"><button class="btn" id="again">Again</button>${forward}</div>${stop}</div>`,
+    `<div class="win">${starRow(stars)}<h1>${praise}</h1><p>${line}</p>${coming}<div class="rowf" style="justify-content:center"><button class="btn" id="again">Again</button>${forward}</div>${stop}</div>`,
   );
   confetti();
   $("#again").onclick = again;

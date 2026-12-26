@@ -661,7 +661,8 @@ export function player(original, options = {}) {
       return;
     }
     const { right, total } = session.held;
-    const lengths = total ? ` You held ${right} of ${total} long notes for their full length.` : "";
+    const count = right === total ? `all ${total}` : `${right} of ${total}`;
+    const lengths = right ? ` You held ${count} long notes for their full length.` : "";
     celebrate(stars, `You played all of ${esc(song.title)}.${lengths}`);
   }
 

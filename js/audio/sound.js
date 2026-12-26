@@ -1,6 +1,6 @@
 /** Everything heard: a small synthesiser, clicks, and the microphone listener. */
 import { state } from "../state.js";
-import { detectPitch } from "./pitch-detect.js";
+import { noteTracker } from "./note-tracker.js";
 
 /**
  * harmonics: loudness of each harmonic, starting with the fundamental.
@@ -62,7 +62,7 @@ function note(midi, length = 0, volume = 1, name = voiceName) {
     oscillator.stop(start + life + 0.05);
   });
 
-  busyUntil = Math.max(busyUntil, performance.now() + 450);
+  busyUntil = Math.max(busyUntil, performance.now() + 700);
 }
 
 /** A metronome tick; `accent` is the higher one that marks the first beat. */
@@ -107,68 +107,6 @@ function canListen() {
   return window.top === window;
 }
 
-const loudness = (samples) => {
-  let total = 0;
-  for (const sample of samples) total += sample * sample;
-  return Math.sqrt(total / samples.length);
-};
-
-/** A frequency as a MIDI note number with a fraction. */
-const exactMidi = (frequency) => 69 + 12 * Math.log2(frequency / 440);
-
-/**
- * Turns a stream of audio frames into note events: each new or re-struck note is reported once,
- * as onNote(nearest midi, exact midi).
- */
-function noteTracker(sampleRate, onNote) {
-  let candidate = null;
-  let seen = 0; // frames in a row that agreed on the candidate
-  let held = null; // the note already reported and still sounding
-  let quietest = 1; // lowest level since the held note was struck
-  let quietFrames = 0;
-
-  return {
-    release() {
-      held = null;
-    },
-    hear(samples) {
-      const level = loudness(samples);
-      if (level < 0.008) {
-        if (++quietFrames > 2) {
-          held = null;
-          quietest = 1;
-        }
-        return;
-      }
-      quietFrames = 0;
-
-      if (held !== null) {
-        quietest = Math.min(quietest, level);
-        // A jump in volume means the same key was struck again.
-        if (level > quietest * 1.8 && level > 0.015) held = null;
-      }
-
-      const frequency = detectPitch(samples, sampleRate);
-      if (!frequency) return;
-      const tuned = exactMidi(frequency) - (state.tune || 0);
-      const midi = Math.round(tuned);
-      if (Math.abs(tuned - midi) > 0.42) return; // too close to halfway between two notes
-
-      if (midi === candidate) {
-        seen++;
-      } else {
-        candidate = midi;
-        seen = 1;
-      }
-      if (seen >= 2 && midi !== held) {
-        held = midi;
-        quietest = level;
-        onNote(midi, exactMidi(frequency));
-      }
-    },
-  };
-}
-
 /** Starts listening. Resolves to an object with stop(). */
 async function listen(onNote) {
   const stream = await navigator.mediaDevices.getUserMedia({
@@ -180,21 +118,23 @@ async function listen(onNote) {
   const samples = new Float32Array(2048);
   ac.createMediaStreamSource(stream).connect(analyser);
 
-  const tracker = noteTracker(ac.sampleRate, onNote);
+  const tracker = noteTracker(ac.sampleRate, onNote, () => state.tune || 0);
   const timer = setInterval(() => {
     if (performance.now() < busyUntil) {
-      tracker.release(); // ignore the app's own sound
+      tracker.pause(); // ignore the app's own sound
       return;
     }
     analyser.getFloatTimeDomainData(samples);
     tracker.hear(samples);
   }, 28);
 
+  document.documentElement.classList.add("listening");
   mic = {
     stop() {
       clearInterval(timer);
       stream.getTracks().forEach((track) => track.stop());
       mic = null;
+      document.documentElement.classList.remove("listening");
     },
   };
   return mic;
@@ -222,4 +162,8 @@ export const Sound = {
     return mic;
   },
   wake: context,
+  /** Makes the microphone ignore the next `ms`, because the app is about to speak. */
+  hush(ms) {
+    busyUntil = Math.max(busyUntil, performance.now() + ms);
+  },
 };

@@ -6,6 +6,7 @@ import { $, bar, show, toast, whenClosed } from "../ui.js";
 import { state, save } from "../state.js";
 import { openPicture, greyPicture, scan } from "../music/pictures.js";
 import { colOf, isBlack, nameOf, onOf } from "../music/pitch.js";
+import { canTrust } from "../music/check.js";
 import { saveSheet, removeSheet } from "../sheets.js";
 import { scanner } from "./scanner.js";
 
@@ -101,7 +102,10 @@ export async function reader(sheet) {
     paper.classList.add("reading");
     let result = { marks: [], key: 0 };
     try {
-      result = await scan(greyPicture(canvas), {});
+      const found = await scan(greyPicture(canvas), {});
+      if (canTrust(found)) result = found;
+      else if (!closed)
+        toast("This page is too small or too crowded to colour correctly, so it is shown as it is.");
     } catch (error) {
       if (!closed) toast(error.message);
     }

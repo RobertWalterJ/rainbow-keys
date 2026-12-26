@@ -90,6 +90,7 @@ export function scanPicture(picture, options = {}) {
     key,
     staves: wanted.length,
     paired,
+    gap: measured.gap,
   };
 }
 

@@ -4,90 +4,143 @@
  * There is nothing to read, no wrong answer and no end. The child touches the real piano; the phone sits
  * behind the keys, listens, and answers with colour and a star with a face. Touching the screen works too.
  */
-import { $, bar, calm, show, whenClosed, close, toast } from "../ui.js";
-import { input, micBtn } from "../input.js";
+import { $, over, bar, calm, show, whenClosed, close, toast } from "../ui.js";
+import { state, save } from "../state.js";
+import { say, showHow, stopTalking, toyPicture, pressToy, pointToy, COLOUR_WORDS } from "../cues.js";
+import { input, micBtn, startListening } from "../input.js";
 import { Sound } from "../audio/sound.js";
 import { songBy } from "../library.js";
 import { LOW, HIGH, WHITES, colOf, cv, isBlack, nameOf } from "../music/pitch.js";
 import { STAR, starFriend } from "../draw/stars.js";
 import { keyboard } from "../draw/keyboard.js";
 
-const EASY_SONGS = ["rain", "buns", "mary", "twinkle"];
+const EASY_SONGS = { rain: "🌧️", buns: "🍞", mary: "🐑", twinkle: "⭐" };
 const HOLD_TO_LEAVE = 900; // milliseconds, so that a small hand does not leave by accident
 
 const GAMES = [
   {
     id: "wake",
     name: "Wake the star",
-    mood: "asleep",
-    colour: "#fff36b",
+    picture: () => starFriend("asleep", "#cfdcf2"),
     say: "Any note wakes the star. When it is quiet, the star falls asleep.",
     start: wakeGame,
   },
   {
     id: "paint",
     name: "Star shower",
-    mood: "awake",
-    colour: colOf(67),
+    picture: () => [60, 67, 64].map((midi) => starFriend("awake", colOf(midi))).join(""),
     say: "Every note throws a star of its own colour. Low on the left, high on the right.",
     start: paintGame,
   },
   {
     id: "find",
     name: "Find my colour",
-    mood: "awake",
-    colour: colOf(60),
+    picture: () => `${starFriend("awake", colOf(60))}<i style="${cv(60)}"></i>`,
     say: "One big colour at a time. Say it, point to it, and let your child press it.",
     start: findGame,
   },
   {
     id: "song",
     name: "Star song",
-    mood: "awake",
-    colour: colOf(69),
+    picture: () =>
+      `${starFriend("awake", "#fff36b")}<svg class="lnote" viewBox="0 0 24 24"><path d="M9 18V6l11-2v12M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3Zm11-2a3 3 0 1 1-3-3 3 3 0 0 1 3 3Z"/></svg>`,
     say: "Any key plays the next note of a real song.",
     start: songGame,
   },
 ];
 
-/** The choice of games, written for the grown-up. */
+/** The page for the grown-up: how it works, and what to switch on. */
 export function littleOnes() {
-  const tiles = GAMES.map(
-    (game) =>
-      `<button class="lgame" data-game="${game.id}">${starFriend(game.mood, game.colour)}<b>${game.name}</b><span>${game.say}</span></button>`,
-  ).join("");
-  show(`<div class="sheet">${bar("Little ones", micBtn())}<div class="wrap little">
-    <p>For about one to three years old, together with you. Stand the phone behind the piano and let your child play the <b>real keys</b>. ${Sound.canListen() ? "Turn on <b>Hear my piano</b> first, with the toy on its piano sound." : "This version cannot hear the piano, so tap the screen as they play."}</p>
-    <div class="lgames">${tiles}</div>
-    <p class="soft sm">A few minutes is plenty. Before about two, singing, bouncing and banging on real keys teach more than any screen, so treat this as a light show for your playing. Hold the arrow to leave a game.</p>
+  leaveLittle();
+  const about = GAMES.map((game) => `<li><b>${game.name}.</b> ${game.say}</li>`).join("");
+  show(`<div class="sheet">${bar("Little ones")}<div class="wrap little">
+    <button class="lstart" id="go">${starFriend("awake", "#fff36b")}<b>Start</b></button>
+    <p>For about one to three years old, together with you. After this page there are only pictures. A hand shows what to do, and a voice says it.</p>
+    <div class="rowf">${micBtn()}<button class="pill" id="voice" aria-pressed="${!state.quiet}">Voice</button></div>
+    <p>${Sound.canListen() ? "Turn on <b>Hear my piano</b>, set the toy to its piano sound, and stand the phone or tablet sideways on the ledge above the keys. Your child plays the real piano and the stars answer. The screen shows a picture of the keys, and a hand points down to the real ones." : "This version cannot hear the piano, so touch the screen as your child plays."}</p>
+    <h2>The four games</h2><ul class="labout">${about}</ul>
+    <p>Before about two, singing, bouncing and banging on real keys teach more than any screen. A few minutes together is plenty. At fifteen months, the first two games are enough.</p>
+    <p>To leave a game or the pictures, <b>hold the arrow</b> for a second. The app opens on the pictures next time. To stop small hands from leaving the app, look for <b>App pinning</b> in the security settings of an Android phone.</p>
   </div></div>`);
-  $(".lgames").onclick = (event) => {
-    const id = event.target.closest("[data-game]")?.dataset.game;
-    GAMES.find((game) => game.id === id)?.start();
+  $("#go").onclick = pictures;
+  $("#voice").onclick = (event) => {
+    state.quiet = !state.quiet;
+    save();
+    event.currentTarget.setAttribute("aria-pressed", !state.quiet);
+    say("Hello, star!");
   };
 }
 
-/** A full screen with nothing on it but the game and a back arrow that must be held. */
-function openGame(name, content, withKeys = false) {
-  Sound.wake();
-  show(
-    `<div class="lstage" aria-label="${name}">${content}<button class="ico lhold" id="leave" aria-label="Hold to leave"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div>${withKeys ? '<div class="kwrap lkeys"><div id="kb"></div></div>' : ""}`,
-  );
-  const leave = $("#leave");
+function leaveLittle() {
+  state.little = false;
+  save();
+}
+
+/** True while a child is in the pictures or a game, so that Back and reopening stay there. */
+export const isLittle = () => Boolean(state.little);
+
+/** The child's own menu: four moving pictures and no words. */
+export function pictures() {
+  state.little = true;
+  save();
+  const tiles = GAMES.map(
+    (game) =>
+      `<button class="lpic lpic-${game.id}" data-game="${game.id}" aria-label="${game.name}">${game.picture()}</button>`,
+  ).join("");
+  show(`<div class="lstage lmenu">${tiles}${HOLD_ARROW}</div>`);
+  holdToLeave(() => {
+    leaveLittle();
+    close();
+  });
+  $(".lmenu").addEventListener("click", (event) => {
+    const id = event.target.closest("[data-game]")?.dataset.game;
+    const game = GAMES.find((item) => item.id === id);
+    if (!game) return;
+    Sound.wake();
+    // The microphone may only start after a touch, so this is the moment.
+    if (state.listening && !Sound.mic) startListening().catch(() => {});
+    game.start();
+  });
+}
+
+const HOLD_ARROW =
+  '<button class="ico lhold" id="leave" aria-label="Hold to leave"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>';
+
+/** The arrow must be held. A ring fills while it is, and a quick tap shows the grown-up what to do. */
+function holdToLeave(leave) {
+  const arrow = $("#leave");
   let timer;
-  leave.onpointerdown = () => {
-    leave.classList.add("holding");
-    timer = setTimeout(littleOnes, HOLD_TO_LEAVE);
+  arrow.onpointerdown = () => {
+    arrow.classList.add("holding");
+    timer = setTimeout(leave, HOLD_TO_LEAVE);
   };
-  leave.onpointerup = leave.onpointerleave = () => {
-    if (leave.classList.contains("holding") && $("#leave")) toast("Hold the arrow to leave.");
-    leave.classList.remove("holding");
+  arrow.onpointerup = arrow.onpointerleave = () => {
+    if (arrow.classList.contains("holding") && arrow.isConnected) toast("Hold the arrow to leave.");
+    arrow.classList.remove("holding");
     clearTimeout(timer);
   };
   // from a keyboard or a screen reader there is no pointer to hold
-  leave.onclick = (event) => event.detail === 0 && close();
+  arrow.onclick = (event) => event.detail === 0 && leave();
+}
+
+/** A full screen with nothing on it but the game and the arrow. */
+function openGame(name, content, withKeys = false) {
+  Sound.wake();
+  show(
+    `<div class="lstage" aria-label="${name}">${content}${HOLD_ARROW}</div>${withKeys ? '<div class="kwrap lkeys"><div id="kb"></div></div>' : ""}`,
+  );
+  holdToLeave(pictures);
   return $(".lstage");
 }
+
+/** A note can be in two or three places on the piano: the hand points to the middle one. */
+function middleHint() {
+  const keys = document.querySelectorAll(".ltoy .hint");
+  return keys[keys.length >> 1];
+}
+
+/** While the app listens to the real piano, the hand presses a picture of it instead of the screen. */
+const toyIfListening = () => (state.listening && Sound.canListen() ? toyPicture() : "");
 
 /** Moves a heard note onto the 25 keys: the microphone is only sure of the note's name. */
 function onPiano(midi) {
@@ -97,19 +150,35 @@ function onPiano(midi) {
 }
 
 /** Sends every note to `play(midi)`: from the piano, the computer keyboard, or a finger anywhere on the stage. */
-function listenEverywhere(stage, play) {
-  input.onNote = (midi, heard) => {
-    if (!heard) Sound.note(midi);
-    play(onPiano(midi));
+function listenEverywhere(stage, words) {
+  return (play) => {
+    say(words);
+    const help = showHow(
+      stage,
+      () => $('.ltoy [data-name="G"]', stage) || $("#hero", stage) || stage,
+      () => {
+        pressToy(67);
+        Sound.note(67, 0, 0.6);
+        play(67);
+      },
+    );
+    input.onNote = (midi, heard) => {
+      help.seen();
+      if (!heard) Sound.note(midi);
+      pressToy(midi);
+      play(onPiano(midi));
+    };
+    stage.addEventListener("pointerdown", (event) => {
+      if (event.target.closest("#leave")) return;
+      help.seen();
+      const column = Math.floor((event.clientX / innerWidth) * WHITES.length);
+      const midi = WHITES[Math.min(WHITES.length - 1, column)];
+      Sound.note(midi);
+      navigator.vibrate?.(8);
+      play(midi);
+    });
+    return help;
   };
-  stage.addEventListener("pointerdown", (event) => {
-    if (event.target.closest("#leave")) return;
-    const column = Math.floor((event.clientX / innerWidth) * WHITES.length);
-    const midi = WHITES[Math.min(WHITES.length - 1, column)];
-    Sound.note(midi);
-    navigator.vibrate?.(8);
-    play(midi);
-  });
 }
 
 function hop(element, height = 40) {
@@ -156,7 +225,7 @@ function burst(stage, x, y, colour, count = 7) {
 function wakeGame() {
   const stage = openGame(
     "Wake the star",
-    `<div class="lhero" id="hero">${starFriend("asleep", "#cfdcf2")}</div>`,
+    `<div class="lhero" id="hero">${starFriend("asleep", "#cfdcf2")}</div>${toyIfListening()}`,
   );
   stage.classList.add("night");
   const hero = $("#hero");
@@ -167,7 +236,10 @@ function wakeGame() {
     stage.classList.add("night");
     stage.style.removeProperty("--glow");
   };
-  listenEverywhere(stage, (midi) => {
+  const help = listenEverywhere(
+    stage,
+    "Wake up, star!",
+  )((midi) => {
     hero.innerHTML = starFriend("awake", isBlack(midi) ? "#fff36b" : colOf(midi));
     stage.classList.remove("night");
     hop(hero);
@@ -176,15 +248,22 @@ function wakeGame() {
     clearTimeout(sleepTimer);
     sleepTimer = setTimeout(sleep, 2600);
   });
-  whenClosed(() => clearTimeout(sleepTimer));
+  whenClosed(() => {
+    clearTimeout(sleepTimer);
+    help.stop();
+    stopTalking();
+  });
 }
 
 /* ---- star shower: every note answers ---- */
 
 function paintGame() {
-  const stage = openGame("Star shower", "");
+  const stage = openGame("Star shower", toyIfListening());
   stage.classList.add("night");
-  listenEverywhere(stage, (midi) => {
+  const help = listenEverywhere(
+    stage,
+    "Play, play, play!",
+  )((midi) => {
     const x = ((midi - LOW + 0.5) / (HIGH - LOW + 1)) * stage.clientWidth;
     const y = stage.clientHeight * (0.3 + Math.random() * 0.45);
     const star = document.createElement("div");
@@ -205,6 +284,10 @@ function paintGame() {
       .finished.finally(() => star.remove());
     burst(stage, x, y, colOf(midi), 5);
   });
+  whenClosed(() => {
+    help.stop();
+    stopTalking();
+  });
 }
 
 /* ---- find my colour ---- */
@@ -213,15 +296,33 @@ function paintGame() {
 const COLOUR_ORDER = [60, 60, 67, 60, 67, 67, 64, 60, 64, 67, 65, 64, 62, 65, 60, 62];
 
 function findGame() {
-  const stage = openGame("Find my colour", `<div class="lhero" id="hero"></div>`, true);
+  const stage = openGame(
+    "Find my colour",
+    `<div class="lhero" id="hero"></div>${toyIfListening()}`,
+    !toyIfListening(),
+  );
   const hero = $("#hero");
   let turn = 0;
   let target;
   let resting = false;
 
-  const keys = keyboard($("#kb"), 60, 67, (midi) => {
-    Sound.note(midi);
-    answer(midi);
+  const onRealPiano = Boolean($(".ltoy"));
+  // With the phone standing above the real piano there are no keys to touch on the screen, only a picture of them.
+  const keys = onRealPiano
+    ? { hint: pointToy, flash: pressToy }
+    : keyboard($("#kb"), 60, 67, (midi) => {
+        help.seen();
+        Sound.note(midi);
+        answer(midi);
+      });
+  if (!onRealPiano) $("#kb").classList.add("lfind");
+  const targetKey = () => (onRealPiano ? middleHint() : $(`#kb [data-m="${target}"]`));
+  // The hand presses the right key, which lights up and sounds, and then it is the child's turn.
+  const help = showHow(over, targetKey, () => {
+    Sound.note(target);
+    keys.flash(target, 500);
+    hop(hero, 20);
+    say(COLOUR_WORDS[nameOf(target)]);
   });
   function ask() {
     resting = false;
@@ -230,6 +331,7 @@ function findGame() {
     hero.innerHTML = starFriend("awake", "#fff");
     hop(hero, 20);
     keys.hint(target);
+    say(COLOUR_WORDS[nameOf(target)]);
   }
   function answer(midi) {
     const box = hero.getBoundingClientRect();
@@ -247,7 +349,9 @@ function findGame() {
     setTimeout(() => stage.isConnected && ask(), 1300);
   }
   input.onNote = (midi, heard) => {
+    help.seen();
     if (!heard) Sound.note(midi);
+    pressToy(midi);
     answer(midi);
   };
   // Touching the star itself plays its note, to show what it is asking for.
@@ -256,6 +360,10 @@ function findGame() {
     hop(hero, 20);
   };
   ask();
+  whenClosed(() => {
+    help.stop();
+    stopTalking();
+  });
 }
 
 /* ---- star song: any key plays the next note ---- */
@@ -263,10 +371,18 @@ function findGame() {
 function songGame() {
   const stage = openGame(
     "Star song",
-    `<div class="lhero" id="hero"></div><div class="lnext" id="next"></div><div class="lsongs">${EASY_SONGS.map((id, i) => `<button class="pill" data-song="${id}" aria-pressed="${!i}">${songBy(id).title}</button>`).join("")}</div>`,
+    `<div class="lhero" id="hero"></div><div class="lnext" id="next"></div><div class="lsongs">${Object.entries(
+      EASY_SONGS,
+    )
+      .map(
+        ([id, picture], i) =>
+          `<button data-song="${id}" aria-label="${songBy(id).title}" aria-pressed="${!i}">${picture}</button>`,
+      )
+      .join("")}</div>${toyIfListening()}`,
   );
+  stage.classList.add("night");
   const hero = $("#hero");
-  let song = songBy(EASY_SONGS[0]);
+  let song = songBy(Object.keys(EASY_SONGS)[0]);
   let place = 0;
   let resting = false;
   let timer;
@@ -274,8 +390,8 @@ function songGame() {
   function draw() {
     const note = song.notes[place];
     const coming = [1, 2, 3].map((ahead) => song.notes[(place + ahead) % song.notes.length]);
-    stage.style.background = colOf(note.m);
-    hero.innerHTML = starFriend("awake", "#fff");
+    pointToy(note.m);
+    hero.innerHTML = starFriend("awake", colOf(note.m));
     $("#next").innerHTML = coming
       .map((next) => (next.m === null ? starFriend("asleep", "#cfdcf2") : `<i style="${cv(next.m)}"></i>`))
       .join("");
@@ -296,7 +412,8 @@ function songGame() {
   function play() {
     if (resting) return;
     const { m, d } = song.notes[place];
-    Sound.note(m, (d * 60) / song.bpm);
+    pressToy(m);
+    Sound.note(m, (d * 60) / song.bpm, Sound.mic ? 0.6 : 1);
     const box = hero.getBoundingClientRect();
     burst(stage, box.x + box.width / 2, box.y + box.height / 2, "#fff36b", 5);
     hop(hero, 30);
@@ -304,11 +421,16 @@ function songGame() {
     resting = true;
     timer = setTimeout(advance, 260);
   }
-  input.onNote = play;
+  const help = showHow(stage, () => middleHint() || hero, play);
+  const joinIn = () => {
+    help.seen();
+    play();
+  };
+  input.onNote = joinIn;
   stage.addEventListener("pointerdown", (event) => {
     if (event.target.closest("button")) return;
     navigator.vibrate?.(8);
-    play();
+    joinIn();
   });
   $(".lsongs").onclick = (event) => {
     const button = event.target.closest("[data-song]");
@@ -322,6 +444,11 @@ function songGame() {
       .forEach((other) => other.setAttribute("aria-pressed", other === button));
     draw();
   };
-  whenClosed(() => clearTimeout(timer));
+  whenClosed(() => {
+    clearTimeout(timer);
+    help.stop();
+    stopTalking();
+  });
   draw();
+  say("Sing with me!");
 }

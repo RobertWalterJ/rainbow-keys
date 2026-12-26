@@ -81,39 +81,6 @@
   display: grid;
   gap: 18px;
 }
-.lgames {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 156px), 1fr));
-  gap: 12px;
-}
-.lgame {
-  display: grid;
-  justify-items: center;
-  align-content: start;
-  gap: 6px;
-  padding: 16px 12px 18px;
-  border-radius: 28px;
-  background: var(--card);
-  text-align: center;
-  transition: transform 0.16s var(--spring);
-}
-.lgame:active {
-  transform: scale(0.95);
-}
-.lgame .friend {
-  width: 84px;
-}
-.lgame b {
-  font:
-    600 19px/1.2 Fredoka,
-    sans-serif;
-}
-.lgame span {
-  font:
-    500 14px/1.4 Nunito,
-    sans-serif;
-  color: var(--soft);
-}
 .lstage {
   position: relative;
   grid-row: 1/-1;
@@ -195,17 +162,273 @@
   padding-inline: 12px;
   scrollbar-width: none;
 }
-.lsongs .pill {
-  background: #ffffffc9;
-  color: #0d3a40;
-  flex: none;
-}
-.lsongs .pill[aria-pressed="true"] {
-  background: #0d3a40;
-  color: #fff;
-}
 @media (prefers-reduced-motion: reduce) {
   .lhero .asleep {
     animation: none;
+  }
+}
+
+/* The doors and pictures that need no reading. */
+.ldoor,
+.lstart {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  border-radius: 28px;
+  background: #17345a;
+  color: #fff;
+  padding: 10px 20px 10px 14px;
+}
+.ldoor {
+  margin: 0 14px;
+  font-size: 15px;
+}
+.ldoor .friend {
+  width: 58px;
+}
+.ldoor b,
+.lstart b {
+  display: block;
+  font:
+    600 21px/1.2 Fredoka,
+    sans-serif;
+}
+.lstart {
+  justify-content: center;
+  padding: 20px;
+}
+.lstart .friend {
+  width: 96px;
+}
+.lstart b {
+  font-size: 34px;
+}
+.labout {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 20px;
+}
+.lmenu {
+  grid-template: 1fr 1fr / 1fr 1fr;
+  place-items: stretch;
+}
+@media (orientation: landscape) {
+  .lmenu {
+    grid-template: 1fr / repeat(4, 1fr);
+  }
+}
+.lpic {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.lpic:active .friend {
+  scale: 0.85;
+}
+.lpic .friend {
+  width: min(34vw, 24vh);
+  transition: scale 0.16s var(--spring);
+}
+.lpic-wake {
+  background: #17345a;
+}
+.lpic-wake .friend {
+  animation: breathe 3.4s ease-in-out infinite;
+}
+.lpic-paint {
+  background: #f6d34a;
+}
+.lpic-paint .friend {
+  position: absolute;
+  width: min(20vw, 14vh);
+  animation: rise 3.6s linear infinite;
+}
+.lpic-paint .friend:nth-child(1) {
+  left: 8%;
+}
+.lpic-paint .friend:nth-child(2) {
+  left: 36%;
+  animation-delay: -1.2s;
+}
+.lpic-paint .friend:nth-child(3) {
+  right: 6%;
+  animation-delay: -2.4s;
+}
+@keyframes rise {
+  from {
+    transform: translateY(24vh);
+  }
+  to {
+    transform: translateY(-34vh);
+  }
+}
+.lpic-find {
+  background: #4fc4c4;
+}
+.lpic-find .friend {
+  width: min(26vw, 18vh);
+  margin-bottom: 60px;
+}
+.lpic-find i {
+  position: absolute;
+  bottom: -6px;
+  width: 34%;
+  height: 30%;
+  border-radius: 0 0 14px 14px;
+  border: 5px solid #fff;
+  background: var(--c);
+  animation: press 1.8s ease-in-out infinite;
+}
+@keyframes press {
+  50% {
+    transform: translateY(16px);
+  }
+}
+.lpic-song {
+  background: #7c55b3;
+}
+.lpic-song .friend {
+  width: min(26vw, 18vh);
+  animation: sway 1.4s ease-in-out infinite alternate;
+}
+.lnote {
+  position: absolute;
+  right: 10%;
+  top: 14%;
+  width: 26%;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.4;
+}
+@keyframes sway {
+  from {
+    transform: rotate(-12deg);
+  }
+  to {
+    transform: rotate(12deg);
+  }
+}
+.lhand {
+  position: absolute;
+  z-index: 5;
+  width: 120px;
+  margin-left: -60px;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 0 #0003);
+}
+.ltoy {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  gap: 3px;
+  height: 21vh;
+  padding: 0 max(4px, var(--sr)) 0 max(4px, var(--sl));
+  background: #0d3a40;
+  border-top: 5px solid #fff;
+}
+.ltoy i {
+  flex: 1;
+  background: var(--c);
+  transition:
+    transform 0.12s,
+    opacity 0.3s;
+  transform-origin: top;
+}
+.ltoy.choosing i:not(.hint) {
+  opacity: 0.3;
+}
+.ltoy i.hint {
+  animation: press 1.4s ease-in-out infinite;
+}
+.ltoy i.down {
+  opacity: 1 !important;
+  filter: brightness(1.15);
+  transform: translateY(12px);
+}
+.lstage:has(.ltoy) {
+  padding-bottom: 21vh;
+}
+.lstage:has(.ltoy) .lhero .friend {
+  width: min(56vw, 50vh);
+}
+/* fingers down: the real keys are just below the screen */
+.lhand.above svg {
+  transform: translateY(-96px) rotate(180deg);
+}
+.lstage:has(.ltoy) .lsongs {
+  bottom: calc(21vh + 14px);
+}
+.lstage:has(.ltoy) .lnext {
+  bottom: calc(21vh + 100px);
+}
+@media (orientation: landscape) {
+  .lsongs {
+    inset: 0 calc(12px + var(--sr)) 0 auto;
+    flex-direction: column;
+    padding: 8px;
+    justify-content: center;
+  }
+  .lstage .lsongs button {
+    width: min(72px, 14vh);
+    height: min(72px, 14vh);
+    font-size: min(38px, 7.5vh);
+    flex: none;
+  }
+  .lstage:has(.ltoy) .lsongs {
+    bottom: 21vh;
+  }
+  .lnext,
+  .lstage:has(.ltoy) .lnext {
+    bottom: auto;
+    left: calc(20px + var(--sl));
+    flex-direction: column;
+  }
+}
+/* The real keys are being played, so the ones on the screen give up their room to the music. */
+.listening #stage + .kwrap .keys {
+  --kh: min(13vh, 84px) !important;
+}
+.lfind [data-m]:not(.hint) {
+  opacity: 0.45;
+}
+.lfind .hint {
+  animation: press 1.4s ease-in-out infinite;
+}
+.lsongs {
+  justify-content: center;
+  padding-block: 8px;
+}
+.lsongs button {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: #ffffffc9;
+  font-size: 38px;
+  line-height: 1;
+}
+.lsongs button[aria-pressed="true"] {
+  outline: 5px solid #0d3a40;
+  background: #fff;
+}
+.lnext {
+  bottom: calc(112px + var(--sb));
+}
+#who svg {
+  width: 1em;
+  height: 1em;
+  margin-right: 0.3em;
+  vertical-align: -0.12em;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lpic *,
+  .lfind .hint {
+    animation: none !important;
+  }
+  .lpic-paint .friend {
+    position: relative;
+    inset: auto !important;
   }
 }

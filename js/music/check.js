@@ -54,3 +54,20 @@ export function tidySong(song) {
   if (song.notes.length) song.notes[0].p = true;
   return { ...song, pick };
 }
+
+const SMALLEST_GAP = 7; // pixels between staff lines; below this, heads and accidentals blur together
+
+/**
+ * Whether a scan is good enough to print names on the page. Wrong names are worse than none, so this is strict:
+ * the picture must be large enough, and most bars must hold the same number of beats.
+ */
+export function canTrust({ bars, gap }) {
+  if (gap < SMALLEST_GAP) return false;
+  if (bars.length < 4) return true;
+  const count = new Map();
+  for (const bar of bars) {
+    const beats = Math.round(bar.reduce((sum, note) => sum + note.d, 0) * 4);
+    count.set(beats, (count.get(beats) || 0) + 1);
+  }
+  return Math.max(...count.values()) / bars.length >= 0.5;
+}

@@ -10,7 +10,7 @@ On a phone, open the link in Chrome and choose **Add to Home screen**. After the
 
 ## What it does
 
-- **Little ones:** screens for about one to three years old, with nothing to read and no wrong answers. The phone listens to the real piano and answers with stars.
+- **Little ones:** screens for about one to three years old, with nothing to read and no wrong answers. A voice and a waving hand show what to do. The phone listens to the real piano and answers with stars.
 - **Learn:** a path of small steps, from two notes to reading both clefs on a grand staff. Colour and letter help fades as reading grows.
 - **Songs:** 25 public-domain and traditional tunes. The app waits for each note, plays it for you, or plays along with you.
 - **Explore:** scales and modes from major to Dorian to Hijaz, time signatures, tempo, rhythm patterns and ear training.
@@ -22,7 +22,7 @@ There are no accounts, adverts, tracking or purchases. Your music, pictures and 
 
 ## About the scanner
 
-It reads clean, printed music with one melody line. In our tests on 26 computer-engraved pages it read about 99 in 100 notes correctly, and slightly fewer when the same pages were blurred, tilted and shaded to look like photos. Old, handwritten or crowded piano scores will have more mistakes. Bars that do not add up are marked, and any note can be fixed in the editor.
+It reads clean, printed music with one melody line. In our tests on 26 computer-engraved pages it read about 99 in 100 notes correctly, and slightly fewer when the same pages were blurred, tilted and shaded to look like photos. Old, small or crowded piano scores do not read well yet: when a page looks unreliable, the reader leaves it uncoloured rather than guess. Bars that do not add up are marked, and any note can be fixed in the editor.
 
 ## Run it yourself
 

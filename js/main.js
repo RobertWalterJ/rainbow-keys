@@ -2,6 +2,7 @@
 import { onSaveFail } from "./state.js";
 import { over, close, toast } from "./ui.js";
 import { computerKey } from "./input.js";
+import { isLittle, pictures } from "./screens/little.js";
 import { go, startTabs, currentTab, refresh } from "./tabs.js";
 
 onSaveFail(() => toast("This browser is not keeping progress."));
@@ -23,7 +24,9 @@ if (window.top === window) {
     if (!over.hidden && history.state !== "o") history.pushState("o", "");
   }).observe(over, { attributes: true, childList: true });
   addEventListener("popstate", () => {
-    if (!over.hidden) close();
+    if (over.hidden) return;
+    if (isLittle()) pictures();
+    else close();
   });
 }
 
@@ -32,6 +35,7 @@ const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({ tab: currentTab() }));
 if (hot?.ready) hot.ready((data) => go(data?.tab));
 else go("play");
+if (isLittle()) pictures(); // a child was playing last time, so open on the pictures
 
 if ("serviceWorker" in navigator && /github\.io$|localhost/.test(location.hostname)) {
   navigator.serviceWorker.register("sw.js").catch(() => {});

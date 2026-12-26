@@ -10,6 +10,7 @@ import { isBlack, nameOf, cv } from "../music/pitch.js";
 import { starRow } from "../draw/stars.js";
 import { keyboard } from "../draw/keyboard.js";
 import { oneNote } from "../draw/notation.js";
+import { say, COLOUR_WORDS } from "../cues.js";
 import { player } from "./player.js";
 import { scaleScreen } from "./scale.js";
 import { beatScreen, patternScreen } from "./beat.js";
@@ -107,6 +108,12 @@ export function runAct(stage, index) {
 const dotsHTML = (total, done) =>
   Array.from({ length: total }, (_, i) => `<i class="${i < done ? "y" : ""}"></i>`).join("");
 
+/** Shows and says whose turn it is, for children who do not read yet. */
+function callOut(icon, words) {
+  $("#who").innerHTML = icon + words;
+  say(words);
+}
+
 /** Timers that are cancelled when the screen closes. Call after show(). */
 function screenTimers() {
   const timers = [];
@@ -151,7 +158,7 @@ export function findGame(options) {
   const low = Math.min(...pitches) < 72 ? 60 : 72;
   const high = Math.max(...pitches) > 72 ? 84 : 72;
   show(
-    `${bar(title, micBtn())}<div></div><div class="game" id="g"></div><div class="kwrap" style="padding-inline:8px"><div id="kb" style="--kh:min(26vh,190px)"></div></div><div class="dock"><div class="rowf" style="justify-content:center"><button class="btn" id="hearit">Hear it</button><button class="btn" id="gotit">Got it</button></div></div>`,
+    `${bar(title, micBtn())}<div></div><div class="game" id="g"></div><div class="kwrap" style="padding-inline:8px"><div id="kb" style="--kh:min(26vh,190px)"></div></div><div class="dock"><div class="rowf" style="justify-content:center"><button class="btn" id="hearit">${I.ear}Hear it</button><button class="btn" id="gotit">${I.hand}Got it</button></div></div>`,
   );
   const keys = keyboard($("#kb"), low, high, (midi) => handleNote(midi));
 
@@ -160,6 +167,8 @@ export function findGame(options) {
     misses = 0;
     locked = false;
     $("#g").innerHTML = `<div class="dots">${dotsHTML(cards.length, index)}</div>` + cardHTML(midi, style);
+    if (style === "colour") say(`Find ${COLOUR_WORDS[nameOf(midi)]}`);
+    else if (style === "letter") say(`Find ${nameOf(midi).replace("♯", " sharp")}`);
   };
 
   const nextCard = () => {
@@ -234,7 +243,7 @@ export function echoGame(options) {
 
   const high = Math.max(...options.set) > 72 ? 84 : 72;
   show(
-    `${bar(options.title, micBtn())}<div></div><div class="game"><div class="dots" id="d"></div><h1 id="who"></h1><div class="beats" id="b"></div></div><div class="kwrap" style="padding-inline:8px"><div id="kb" style="--kh:min(26vh,190px)"></div></div><div class="dock"><div class="rowf" style="justify-content:center"><button class="btn" id="rep">Hear it again</button><button class="btn" id="gotit">Got it</button></div></div>`,
+    `${bar(options.title, micBtn())}<div></div><div class="game"><div class="dots" id="d"></div><h1 id="who"></h1><div class="beats" id="b"></div></div><div class="kwrap" style="padding-inline:8px"><div id="kb" style="--kh:min(26vh,190px)"></div></div><div class="dock"><div class="rowf" style="justify-content:center"><button class="btn" id="rep">${I.ear}Hear it again</button><button class="btn" id="gotit">${I.hand}Got it</button></div></div>`,
   );
   const keys = keyboard($("#kb"), 60, high, (midi) => handleNote(midi));
   const later = screenTimers();
@@ -250,7 +259,7 @@ export function echoGame(options) {
     busy = true;
     position = 0;
     keys.hint(0);
-    $("#who").textContent = "Listen";
+    callOut(I.ear, "Listen");
     drawDots();
     pattern.forEach((midi, i) =>
       later(
@@ -265,7 +274,7 @@ export function echoGame(options) {
     later(
       () => {
         busy = false;
-        $("#who").textContent = "Your turn";
+        callOut(I.hand, "Your turn");
         drawDots();
       },
       700 + pattern.length * 620,
@@ -380,7 +389,7 @@ export function rhythmGame(options) {
   let retried = false; // each rhythm gets one second chance
 
   show(
-    `${bar(options.title)}<div></div><div class="game"><div class="dots" id="d"></div><h1 id="who"></h1><div class="beats" id="b"></div><button class="pad f" id="pad">Tap</button></div><div></div><div class="dock"><div class="rowf" style="justify-content:center"><button class="btn" id="rep">Hear it again</button></div></div>`,
+    `${bar(options.title)}<div></div><div class="game"><div class="dots" id="d"></div><h1 id="who"></h1><div class="beats" id="b"></div><button class="pad f" id="pad">Tap</button></div><div></div><div class="dock"><div class="rowf" style="justify-content:center"><button class="btn" id="rep">${I.ear}Hear it again</button></div></div>`,
   );
   const later = screenTimers();
 
@@ -389,7 +398,7 @@ export function rhythmGame(options) {
     taps = [];
     const lengths = rhythms[round];
     $("#d").innerHTML = dotsHTML(rhythms.length, round);
-    $("#who").textContent = "Listen";
+    callOut(I.ear, "Listen");
     $("#b").innerHTML = lengths.map((d) => `<i style="--d:${d}">${RHYTHM_WORDS[d]}</i>`).join("");
 
     let delay = 600;
@@ -402,7 +411,7 @@ export function rhythmGame(options) {
     });
     later(() => {
       busy = false;
-      $("#who").textContent = "Your turn";
+      callOut(I.hand, "Your turn");
       lightBeat(-1);
     }, delay);
   };

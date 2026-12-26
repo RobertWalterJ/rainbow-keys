@@ -10,7 +10,7 @@ See README.md for the folders. ES modules, no bundler. `js/music/` and `js/data/
 
 - Scanner: `js/music/scan.js` (classical image processing, sizes in staff gaps), run by `scan-worker.js`, opened by `pictures.js`. It is tuned on engraved single-line music. Re-test on several scores before changing a threshold.
 - Rests are shown to children as a sleeping star; the notation keeps the real rest symbol.
-- Little ones (`js/screens/little.js`): no reading, no failure, hold to leave, built for the microphone.
+- Little ones (`js/screens/little.js`): no reading, no failure, hold to leave, built for the microphone. Every child's screen says it once and then shows it (`js/cues.js`): a spoken word, then a hand that does it when nobody has joined in.
 
 Key colours: C red, D orange, E yellow, F green, G blue, A purple, B pink. Keys are numbered C4 to C6 here; the toy's sounding octave is not in its manual, so the microphone matches note names only.
 

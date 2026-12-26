@@ -70,7 +70,7 @@ export const STAGES = [
     t: "Notes climb the ladder",
     sub: "Real notation, in colour",
     set: n("CDEFG"),
-    why: "The same colours and letters now sit on the five lines of real music. He already knows the tune, so the only new thing is where the notes live.",
+    why: "The same colours and letters now sit on the five lines of real music. Your child already knows the tune, so the only new thing is where the notes live.",
     acts: [
       ["find", "Read the note", "cstaff"],
       ["song", "mary", "staff", 1, 1],

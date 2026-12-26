@@ -16,6 +16,7 @@ export const I = {
   play: '<svg viewBox="0 0 24 24"><path d="M7 4.500v15l12-7.500Z"/></svg>',
   stop: '<svg viewBox="0 0 24 24"><path d="M6 6h12v12H6Z"/></svg>',
   hand: '<svg viewBox="-12 -12 24 24"><path d="' + STAR + '"/></svg>',
+  ear: '<svg viewBox="0 0 24 24"><path d="M5 9v6h4l5 4V5L9 9Zm12-1a5 5 0 0 1 0 8"/></svg>',
   mic: '<svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3Zm-6 8a6 6 0 0 0 12 0m-6 6v4"/></svg>',
 };
 let toastT;

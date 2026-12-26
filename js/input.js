@@ -1,20 +1,34 @@
 /** Notes from the screen, the computer keyboard and the microphone all arrive at input.onNote. */
 import { Sound } from "./audio/sound.js";
 import { toast } from "./ui.js";
+import { state, save } from "./state.js";
 
 export const input = { onNote: null, hear: null };
 export const same = (a, b, mic) => (mic ? (a - b) % 12 === 0 : a === b);
+/** Keeps the choice, so that the little ones' games can listen again without another button. */
+function remember(listening) {
+  state.listening = listening;
+  save();
+}
+
+/** Starts the microphone. Rejects if the browser says no. */
+export function startListening() {
+  return Sound.listen((midi, exact) => {
+    input.hear?.(exact);
+    input.onNote?.(midi, true);
+  });
+}
+
 export async function toggleMic(btn) {
   if (Sound.mic) {
     Sound.mic.stop();
+    remember(false);
     btn.setAttribute("aria-pressed", false);
     return;
   }
   try {
-    await Sound.listen((m, raw) => {
-      input.hear?.(raw);
-      input.onNote?.(m, true);
-    });
+    await startListening();
+    remember(true);
     btn.setAttribute("aria-pressed", true);
     toast("Listening. Use the piano sound on the toy, with the phone close by.");
   } catch {

@@ -57,9 +57,13 @@ export async function toggleMic(btn) {
     toast("The microphone is blocked. Allow it in the browser settings for this site.");
   }
 }
+const MIC =
+  '<svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3Zm-6 8a6 6 0 0 0 12 0m-6 6v4"/></svg>';
+
+/** The button that turns the microphone on, so that the app hears the real toy. */
 export const micBtn = () =>
   Sound.canListen()
-    ? `<button class="pill" id="mic" aria-pressed="${!!Sound.mic}">Hear my ${instrument.name}</button>`
+    ? `<button class="pill" id="mic" aria-pressed="${!!Sound.mic}" title="Hear my ${instrument.name}">${MIC}<span class="off">Hear me</span><span class="on">Hearing</span></button>`
     : "";
 
 /** True when this browser can take notes from a digital piano (USB or Bluetooth MIDI). */

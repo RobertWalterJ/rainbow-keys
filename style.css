@@ -294,7 +294,7 @@ select {
 }
 .toy {
   /* what is left after the header, lid, doors and tabs */
-  --kh: clamp(104px, calc(100dvh - 490px - 32vw), 300px);
+  --kh: clamp(104px, calc(100dvh - 526px - 32vw), 300px);
 }
 .sounds {
   display: grid;
@@ -1089,15 +1089,54 @@ select {
   padding: 13px 16px;
   border-radius: 16px;
 }
-.guide {
+.folds {
   display: grid;
-  gap: 34px;
+  gap: 10px;
 }
-.guide section {
+.fold {
+  background: var(--card);
+  border-radius: 22px;
+}
+.fold summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 58px;
+  padding: 8px 20px;
+  cursor: pointer;
+  list-style: none;
+  font:
+    600 19px/1.25 Fredoka,
+    sans-serif;
+}
+.fold summary::-webkit-details-marker {
+  display: none;
+}
+.fold summary::after {
+  content: "";
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin: -5px 4px 0 0;
+  border: solid currentColor;
+  border-width: 0 3px 3px 0;
+  rotate: 45deg;
+  transition: rotate 0.2s;
+}
+.fold[open] summary::after {
+  rotate: 225deg;
+  margin-top: 5px;
+}
+.fold > div {
   display: grid;
-  gap: 11px;
+  gap: 12px;
+  padding: 2px 20px 20px;
 }
-.guide ul {
+.fold .btn:not(.go) {
+  background: var(--bg);
+}
+.fold ul {
   margin: 0;
   padding-left: 20px;
   display: grid;
@@ -1185,7 +1224,7 @@ select {
 }
 @media (max-height: 720px) and (orientation: portrait) {
   .toy {
-    --kh: clamp(104px, calc(100dvh - 546px), 300px);
+    --kh: clamp(104px, calc(100dvh - 580px), 300px);
   }
   .toy .lid {
     height: 56px;

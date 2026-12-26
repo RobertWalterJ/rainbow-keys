@@ -22,7 +22,7 @@ const PICTURES = {
   kalimba: [45, 60, 80, 100, 90, 70, 52],
 };
 
-/** Small pictures of the toys, to choose one without reading. */
+/** The switch between toys: a small picture of each, for choosing without reading, over its name. */
 const picker = () =>
   `<div class="pick" role="group" aria-label="Which toy?">${Object.values(INSTRUMENTS)
     .map(({ id, title, colours }) => {
@@ -30,7 +30,7 @@ const picker = () =>
       const bars = PICTURES[id]
         .map((height, i) => `<i style="--c:${paint[i][0]};height:${height}%"></i>`)
         .join("");
-      return `<button class="${id}" data-toy="${id}" aria-label="${title}" title="${title}" aria-pressed="${id === instrument.id}">${bars}</button>`;
+      return `<button class="${id}" data-toy="${id}" aria-pressed="${id === instrument.id}"><span>${bars}</span>${title}</button>`;
     })
     .join("")}</div>`;
 
@@ -55,7 +55,7 @@ const toyHTML = () =>
 
 export function pianoScreen() {
   const nx = nextAct();
-  view.innerHTML = `<div class="home"><header><h1>Rainbow Keys</h1>${picker()}<div class="rowf homeact">${micBtn()}${installBtn()}</div></header>${toyHTML()}
+  view.innerHTML = `<div class="home"><header><h1>Rainbow Keys</h1><div class="rowf homeact">${micBtn()}${installBtn()}</div>${picker()}</header>${toyHTML()}
     <button class="ldoor" id="little">${starFriend("awake", "#fff36b")}<span><b>Little ones</b>One to three years old</span></button>
     <div class="next">${nx ? `<div><span class="soft sm">Up next: ${nx.st.t}</span><b>${esc(actName(nx.st.acts[nx.i]))}</b></div><button class="btn go" id="goNext">${I.play}Start</button>` : `<div><span class="soft sm">Every stage finished</span><b>Pick any song</b></div><button class="btn go" id="goSongs">Songs</button>`}</div></div>`;
   const root = $(".home"),

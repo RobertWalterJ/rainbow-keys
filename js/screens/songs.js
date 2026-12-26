@@ -28,7 +28,7 @@ export function songsScreen() {
     const box = $("#sheets");
     if (box && sheets.length) box.innerHTML = `<h2>Your sheet music</h2>${sheets.map(sheetRow).join("")}`;
   });
-  view.innerHTML = `<div class="head"><div class="wrap"><h1>Songs</h1><div class="rowf"><button class="btn go" id="add">Add music</button><input id="find" type="search" placeholder="Search songs" aria-label="Search songs" style="flex:1;min-width:160px;border-radius:25px"></div></div></div><div class="wrap songlists"><div id="sheets"></div><div id="list"></div></div>`;
+  view.innerHTML = `<div class="head"><div class="wrap"><h1>Songs</h1><div class="rowf"><input id="find" type="search" placeholder="Search songs" aria-label="Search songs" style="flex:1;min-width:160px;border-radius:25px"><button class="btn" id="add">Add music</button></div></div></div><div class="wrap songlists"><div id="sheets"></div><div id="list"></div></div>`;
   const row = (song) => {
     const s = forToy(song) || song; // moved to the notes of the toy
     const ns = s.notes.slice(0, 40),

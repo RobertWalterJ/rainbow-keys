@@ -20,7 +20,7 @@ addEventListener("keydown", (event) => {
   else computerKey(event.key);
 });
 
-// The Hear my piano button appears once the page learns that it may listen.
+// The Hear me button appears once the page learns that it may listen.
 addEventListener("rainbowkeys:mic", () => over.hidden && refresh());
 
 // The phone's back button closes a full-screen page instead of leaving the app.

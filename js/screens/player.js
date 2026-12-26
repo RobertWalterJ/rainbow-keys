@@ -1,4 +1,4 @@
-/** The song player: stars, blocks or notes, with listen, wait-for-me and play-together modes. */
+/** The song player: stars, blocks or notes, with listen, wait-for-me and play-along modes. */
 import { editor } from "./editor.js";
 import { refresh } from "../tabs.js";
 import { state, save } from "../state.js";
@@ -402,7 +402,7 @@ export function player(original, options = {}) {
     $("#tp").textContent = session.tempo + "%";
     $("#speed").value = session.tempo;
     $("#listen").innerHTML = session.mode === "listen" ? I.stop + "Stop" : I.play + "Listen";
-    $("#with").innerHTML = session.mode === "with" ? I.stop + "Stop" : "Together";
+    $("#with").innerHTML = session.mode === "with" ? I.stop + "Stop" : "Play along";
     $("#gotit").disabled = session.mode !== "turn";
     $$("[data-ph]").forEach((button) =>
       button.setAttribute("aria-pressed", button.dataset.ph === (session.part ?? "all")),

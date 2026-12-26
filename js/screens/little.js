@@ -4,7 +4,7 @@
  * There is nothing to read, no wrong answer and no end. The child touches the real piano; the phone sits
  * behind the keys, listens, and answers with colour and a star with a face. Touching the screen works too.
  */
-import { $, over, bar, calm, show, whenClosed, close, toast } from "../ui.js";
+import { $, over, bar, calm, show, whenClosed, close, toast, fold } from "../ui.js";
 import { state, save } from "../state.js";
 import { say, showHow, stopTalking, toyPicture, pressToy, pointToy } from "../cues.js";
 import { input, micBtn, startListening } from "../input.js";
@@ -53,25 +53,26 @@ const GAMES = [
 
 const LISTENING_HELP = {
   piano:
-    "Turn on <b>Hear my piano</b>, set the toy to its piano sound, and stand the phone or tablet sideways on the ledge above the keys. Your child plays the real piano and the stars answer. The screen shows a picture of the keys, and a hand points down to the real ones.",
+    "Turn on <b>Hear me</b>, set the toy to its piano sound, and stand the phone or tablet sideways on the ledge above the keys. Your child plays the real piano and the stars answer. The screen shows a picture of the keys, and a hand points down to the real ones.",
   xylophone:
-    "Turn on <b>Hear my xylophone</b>, and stand the phone or tablet sideways just behind the bars, out of reach of the mallet. Put the longest bar, the purple one, on the left. Your child plays the real xylophone and the stars answer. First, teach the app how your bars sound, on the Grown-ups page.",
+    "Turn on <b>Hear me</b>, and stand the phone or tablet sideways just behind the bars, out of reach of the mallet. Put the longest bar, the purple one, on the left. Your child plays the real xylophone and the stars answer. First, teach the app how your bars sound, on the Grown-ups page.",
   kalimba:
-    "Turn on <b>Hear my kalimba</b>, and stand the phone or tablet sideways just behind it. Hold the kalimba for your child and let them pluck. The keys are plain metal, so for the colour game put a small coloured sticker near the top of each key. Keep the stickers out of little mouths.",
+    "Turn on <b>Hear me</b>, and stand the phone or tablet sideways just behind it. Hold the kalimba for your child and let them pluck. The keys are plain metal, so for the colour game put a small coloured sticker near the top of each key. Keep the stickers out of little mouths.",
 };
+
+const LEAVING =
+  "<p>To leave a game or the pictures, <b>hold the arrow</b> for a second. The app opens on the pictures next time. To stop small hands from leaving the app, look for <b>App pinning</b> in the security settings of an Android phone.</p>";
 
 /** The page for the grown-up: how it works, and what to switch on. */
 export function littleOnes() {
   leaveLittle();
   const about = GAMES.map((game) => `<li><b>${game.name}.</b> ${game.say}</li>`).join("");
+  const setUp = `<p>${Sound.canListen() ? LISTENING_HELP[instrument.id] : "This version cannot hear the toy, so touch the screen as your child plays."}</p>`;
   show(`<div class="sheet">${bar("Little ones")}<div class="wrap little">
     <button class="lstart" id="go">${starFriend("awake", "#fff36b")}<b>Start</b></button>
-    <p>For about one to three years old, together with you. After this page there are only pictures. A hand shows what to do, and a voice says it.</p>
-    <div class="rowf">${micBtn()}<button class="pill" id="voice" aria-pressed="${!state.quiet}">Voice</button></div>
-    <p>${Sound.canListen() ? LISTENING_HELP[instrument.id] : "This version cannot hear the toy, so touch the screen as your child plays."}</p>
-    <h2>The four games</h2><ul class="labout">${about}</ul>
-    <p>Before about two, singing, bouncing and banging on real keys teach more than any screen. A few minutes together is plenty. At fifteen months, the first two games are enough.</p>
-    <p>To leave a game or the pictures, <b>hold the arrow</b> for a second. The app opens on the pictures next time. To stop small hands from leaving the app, look for <b>App pinning</b> in the security settings of an Android phone.</p>
+    <p>For about one to three years old, together with you. There are only pictures from here: a hand shows what to do, and a voice says it.</p>
+    <div class="rowf">${micBtn()}<button class="pill" id="voice" aria-pressed="${!state.quiet}">Spoken help</button></div>
+    <div class="folds">${fold("Setting up", setUp, "little")}${fold("The four games", `<ul class="labout">${about}</ul><p>At fifteen months, the first two games are enough. A few minutes together is plenty: before about two, singing, bouncing and banging on real keys teach more than any screen.</p>`, "little")}${fold("Leaving, and keeping small hands in", LEAVING, "little")}</div>
   </div></div>`);
   $("#go").onclick = pictures;
   $("#voice").onclick = (event) => {

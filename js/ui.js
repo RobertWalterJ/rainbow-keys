@@ -110,3 +110,7 @@ export function close() {
 }
 export const bar = (t, extra = "") =>
   `<div class="bar"><button class="ico" id="x" aria-label="Close">${I.back}</button><h2>${esc(t)}</h2>${extra}</div>`;
+
+/** A section that opens with a tap. Those with the same `group` close each other. */
+export const fold = (title, body, group) =>
+  `<details class="fold" name="${group}"><summary>${title}</summary><div>${body}</div></details>`;

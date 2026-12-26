@@ -71,6 +71,13 @@
   flex-wrap: nowrap;
   gap: 8px;
 }
+#mic .on,
+#mic[aria-pressed="true"] .off {
+  display: none;
+}
+#mic[aria-pressed="true"] .on {
+  display: inline;
+}
 .homeact .pill {
   background: #ffffffc9;
   color: #0d3a40;

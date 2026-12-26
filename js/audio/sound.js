@@ -1,154 +1,212 @@
-import { state as S } from "../state.js";
+/** Everything heard: a small synthesiser, clicks, and the microphone listener. */
+import { state } from "../state.js";
 import { detectPitch } from "./pitch-detect.js";
-// Everything heard: a small synthesiser, clicks, and the microphone listener.
-export const Sound = (() => {
-  let ac, out;
-  const voices = {
-    Piano: { h: [1, 0.5, 0.22, 0.1, 0.05], a: 0.004, r: 1.5, t: "sine" },
-    Bells: { h: [1, 0, 0.35, 0, 0, 0.25], a: 0.002, r: 2.2, t: "sine" },
-    Flute: { h: [1, 0.18, 0.06], a: 0.06, r: 0.7, t: "sine", hold: 0.5 },
-    Guitar: { h: [1, 0.7, 0.45, 0.3, 0.2, 0.1], a: 0.002, r: 0.9, t: "triangle" },
-    Robot: { h: [0.35, 0, 0.2], a: 0.01, r: 0.35, t: "square", hold: 0.3 },
-  };
-  let voice = "Piano",
-    busyUntil = 0;
-  const ctx = () => {
-    if (!ac) {
-      ac = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "interactive" });
-      const c = ac.createDynamicsCompressor();
-      out = ac.createGain();
-      out.gain.value = 0.5;
-      out.connect(c);
-      c.connect(ac.destination);
-    }
-    if (ac.state !== "running") ac.resume().catch(() => {});
-    return ac;
-  };
-  function note(m, len = 0, vol = 1, v = voice) {
-    const c = ctx(),
-      t = c.currentTime,
-      f = 440 * 2 ** ((m - 69) / 12),
-      V = voices[v],
-      g = c.createGain(),
-      life = V.r + (V.hold ? Math.max(len, V.hold) : 0);
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(0.42 * vol, t + V.a);
-    if (V.hold) g.gain.setValueAtTime(0.42 * vol, t + Math.max(len, V.hold));
-    g.gain.exponentialRampToValueAtTime(0.0008, t + life);
-    g.connect(out);
-    V.h.forEach((a, i) => {
-      if (!a) return;
-      const o = c.createOscillator(),
-        og = c.createGain();
-      o.type = V.t;
-      o.frequency.value = f * (i + 1);
-      og.gain.value = a;
-      o.connect(og);
-      og.connect(g);
-      o.start(t);
-      o.stop(t + life + 0.05);
-    });
-    busyUntil = Math.max(busyUntil, performance.now() + 450);
-  }
-  function click(hi) {
-    const c = ctx(),
-      t = c.currentTime,
-      o = c.createOscillator(),
-      g = c.createGain();
-    o.type = "triangle";
-    o.frequency.value = hi ? 1500 : 1000;
-    g.gain.setValueAtTime(0.35, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
-    o.connect(g);
-    g.connect(out);
-    o.start(t);
-    o.stop(t + 0.07);
-  }
-  const win = () => [72, 76, 79, 84].forEach((m, i) => setTimeout(() => note(m, 0, 0.7, "Bells"), i * 95));
 
-  // Microphone: reports each new note as a pitch class, so the toy's octave does not matter.
-  let mic = null;
-  const canListen = () =>
-    !!(navigator.mediaDevices?.getUserMedia && window.isSecureContext) &&
-    (document.featurePolicy ? document.featurePolicy.allowsFeature("microphone") : window.top === window);
-  async function listen(cb) {
-    const s = await navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
-    });
-    const c = ctx(),
-      an = c.createAnalyser(),
-      b = new Float32Array(2048);
-    an.fftSize = 2048;
-    c.createMediaStreamSource(s).connect(an);
-    let cand = null,
-      seen = 0,
-      held = null,
-      low = 1,
-      quiet = 0;
-    const id = setInterval(() => {
-      if (performance.now() < busyUntil) {
-        held = null;
-        return;
-      } // ignore the app's own sound
-      an.getFloatTimeDomainData(b);
-      let r = 0;
-      for (const x of b) r += x * x;
-      r = Math.sqrt(r / b.length);
-      if (r < 0.008) {
-        if (++quiet > 2) {
+/**
+ * harmonics: loudness of each harmonic, starting with the fundamental.
+ * attack and release are in seconds; hold keeps the note at full volume at least that long.
+ */
+const VOICES = {
+  Piano: { harmonics: [1, 0.5, 0.22, 0.1, 0.05], attack: 0.004, release: 1.5, wave: "sine" },
+  Bells: { harmonics: [1, 0, 0.35, 0, 0, 0.25], attack: 0.002, release: 2.2, wave: "sine" },
+  Flute: { harmonics: [1, 0.18, 0.06], attack: 0.06, release: 0.7, wave: "sine", hold: 0.5 },
+  Guitar: { harmonics: [1, 0.7, 0.45, 0.3, 0.2, 0.1], attack: 0.002, release: 0.9, wave: "triangle" },
+  Robot: { harmonics: [0.35, 0, 0.2], attack: 0.01, release: 0.35, wave: "square", hold: 0.3 },
+};
+
+let audio = null;
+let output = null;
+let voiceName = "Piano";
+let busyUntil = 0; // the app is making noise until this time, so the microphone should ignore it
+let mic = null;
+
+/** The shared AudioContext, created on first use and resumed if the browser paused it. */
+function context() {
+  if (!audio) {
+    audio = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "interactive" });
+    const compressor = audio.createDynamicsCompressor();
+    output = audio.createGain();
+    output.gain.value = 0.5;
+    output.connect(compressor);
+    compressor.connect(audio.destination);
+  }
+  if (audio.state !== "running") audio.resume().catch(() => {});
+  return audio;
+}
+
+function note(midi, length = 0, volume = 1, name = voiceName) {
+  const ac = context();
+  const start = ac.currentTime;
+  const frequency = 440 * 2 ** ((midi - 69) / 12);
+  const voice = VOICES[name];
+  const peak = 0.42 * volume;
+  const life = voice.release + (voice.hold ? Math.max(length, voice.hold) : 0);
+
+  const envelope = ac.createGain();
+  envelope.gain.setValueAtTime(0, start);
+  envelope.gain.linearRampToValueAtTime(peak, start + voice.attack);
+  if (voice.hold) envelope.gain.setValueAtTime(peak, start + Math.max(length, voice.hold));
+  envelope.gain.exponentialRampToValueAtTime(0.0008, start + life);
+  envelope.connect(output);
+
+  voice.harmonics.forEach((loudness, i) => {
+    if (!loudness) return;
+    const oscillator = ac.createOscillator();
+    const level = ac.createGain();
+    oscillator.type = voice.wave;
+    oscillator.frequency.value = frequency * (i + 1);
+    level.gain.value = loudness;
+    oscillator.connect(level);
+    level.connect(envelope);
+    oscillator.start(start);
+    oscillator.stop(start + life + 0.05);
+  });
+
+  busyUntil = Math.max(busyUntil, performance.now() + 450);
+}
+
+/** A metronome tick; `accent` is the higher one that marks the first beat. */
+function click(accent) {
+  const ac = context();
+  const start = ac.currentTime;
+  const oscillator = ac.createOscillator();
+  const level = ac.createGain();
+  oscillator.type = "triangle";
+  oscillator.frequency.value = accent ? 1500 : 1000;
+  level.gain.setValueAtTime(0.35, start);
+  level.gain.exponentialRampToValueAtTime(0.001, start + 0.06);
+  oscillator.connect(level);
+  level.connect(output);
+  oscillator.start(start);
+  oscillator.stop(start + 0.07);
+}
+
+/** A rising run of bells for success. */
+function win() {
+  [72, 76, 79, 84].forEach((midi, i) => setTimeout(() => note(midi, 0, 0.7, "Bells"), i * 95));
+}
+
+/* ---- microphone ---- */
+
+function canListen() {
+  if (!(navigator.mediaDevices?.getUserMedia && window.isSecureContext)) return false;
+  if (document.featurePolicy) return document.featurePolicy.allowsFeature("microphone");
+  return window.top === window;
+}
+
+const loudness = (samples) => {
+  let total = 0;
+  for (const sample of samples) total += sample * sample;
+  return Math.sqrt(total / samples.length);
+};
+
+/** A frequency as a MIDI note number with a fraction. */
+const exactMidi = (frequency) => 69 + 12 * Math.log2(frequency / 440);
+
+/**
+ * Turns a stream of audio frames into note events: each new or re-struck note is reported once,
+ * as onNote(nearest midi, exact midi).
+ */
+function noteTracker(sampleRate, onNote) {
+  let candidate = null;
+  let seen = 0; // frames in a row that agreed on the candidate
+  let held = null; // the note already reported and still sounding
+  let quietest = 1; // lowest level since the held note was struck
+  let quietFrames = 0;
+
+  return {
+    release() {
+      held = null;
+    },
+    hear(samples) {
+      const level = loudness(samples);
+      if (level < 0.008) {
+        if (++quietFrames > 2) {
           held = null;
-          low = 1;
+          quietest = 1;
         }
         return;
       }
-      quiet = 0;
+      quietFrames = 0;
+
       if (held !== null) {
-        low = Math.min(low, r);
-        if (r > low * 1.8 && r > 0.015) {
-          held = null;
-        }
-      } // struck again
-      const f = detectPitch(b, c.sampleRate);
-      if (!f) return;
-      const x = 69 + 12 * Math.log2(f / 440) - (S.tune || 0),
-        m = Math.round(x);
-      if (Math.abs(x - m) > 0.42) return;
-      if (m === cand) seen++;
-      else {
-        cand = m;
+        quietest = Math.min(quietest, level);
+        // A jump in volume means the same key was struck again.
+        if (level > quietest * 1.8 && level > 0.015) held = null;
+      }
+
+      const frequency = detectPitch(samples, sampleRate);
+      if (!frequency) return;
+      const tuned = exactMidi(frequency) - (state.tune || 0);
+      const midi = Math.round(tuned);
+      if (Math.abs(tuned - midi) > 0.42) return; // too close to halfway between two notes
+
+      if (midi === candidate) {
+        seen++;
+      } else {
+        candidate = midi;
         seen = 1;
       }
-      if (seen >= 2 && m !== held) {
-        held = m;
-        low = r;
-        cb(m, 69 + 12 * Math.log2(f / 440));
+      if (seen >= 2 && midi !== held) {
+        held = midi;
+        quietest = level;
+        onNote(midi, exactMidi(frequency));
       }
-    }, 28);
-    mic = {
-      stop() {
-        clearInterval(id);
-        s.getTracks().forEach((t) => t.stop());
-        mic = null;
-      },
-    };
-    return mic;
-  }
-  return {
-    note,
-    click,
-    win,
-    listen,
-    canListen,
-    voices: Object.keys(voices),
-    get voice() {
-      return voice;
     },
-    set voice(v) {
-      voice = v;
-    },
-    get mic() {
-      return mic;
-    },
-    wake: ctx,
   };
-})();
+}
+
+/** Starts listening. Resolves to an object with stop(). */
+async function listen(onNote) {
+  const stream = await navigator.mediaDevices.getUserMedia({
+    audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+  });
+  const ac = context();
+  const analyser = ac.createAnalyser();
+  analyser.fftSize = 2048;
+  const samples = new Float32Array(2048);
+  ac.createMediaStreamSource(stream).connect(analyser);
+
+  const tracker = noteTracker(ac.sampleRate, onNote);
+  const timer = setInterval(() => {
+    if (performance.now() < busyUntil) {
+      tracker.release(); // ignore the app's own sound
+      return;
+    }
+    analyser.getFloatTimeDomainData(samples);
+    tracker.hear(samples);
+  }, 28);
+
+  mic = {
+    stop() {
+      clearInterval(timer);
+      stream.getTracks().forEach((track) => track.stop());
+      mic = null;
+    },
+  };
+  return mic;
+}
+
+/**
+ * The app's one sound object.
+ * note(midi, seconds, volume, voice), click(accent), win(), wake() (call from a tap so audio may start),
+ * voice (get or set), voices, listen(onNote), canListen(), mic (null when not listening).
+ */
+export const Sound = {
+  note,
+  click,
+  win,
+  listen,
+  canListen,
+  voices: Object.keys(VOICES),
+  get voice() {
+    return voiceName;
+  },
+  set voice(name) {
+    voiceName = name;
+  },
+  get mic() {
+    return mic;
+  },
+  wake: context,
+};

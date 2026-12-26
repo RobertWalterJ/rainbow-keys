@@ -410,7 +410,7 @@
   opacity: 1;
 }
 /* the beat above, the taps below: on time, two marks make one line */
-.lane {
+.timeline {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
@@ -444,16 +444,16 @@
 .tracks .strong {
   height: 24px;
 }
-#taps i {
+.taps i {
   top: 0;
   bottom: auto;
   border-radius: 0 0 4px 4px;
 }
-#taps .with {
+.taps .with {
   background: var(--go);
 }
-#taps .early,
-#taps .late {
+.taps .early,
+.taps .late {
   background: none;
   border: 3px solid var(--go);
 }
@@ -464,7 +464,7 @@
   translate: -50%;
   background: var(--soft);
 }
-.game .lane {
+.game .timeline {
   width: min(100%, 460px);
 }
 .game .tracks {

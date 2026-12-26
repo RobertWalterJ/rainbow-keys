@@ -17,7 +17,7 @@ import { beatScreen, patternScreen } from "./beat.js";
 import { earGame } from "./ear.js";
 import { drum, playTogether } from "./pulse.js";
 import { compareRhythm } from "../music/timing.js";
-import { lane } from "../draw/lane.js";
+import { timeline } from "../draw/timeline.js";
 import { SCALES, PATTERNS } from "../music/theory.js";
 
 /**
@@ -393,7 +393,7 @@ export function rhythmGame(options) {
   let retried = false; // each rhythm gets one second chance
 
   show(
-    `${bar(options.title)}<div></div><div class="game"><div class="dots" id="d"></div><h1 id="who"></h1><div class="beats" id="b"></div><div id="lane"></div><button class="pad f" id="pad">Tap</button></div><div></div><div class="dock"><div class="rowf" style="justify-content:center"><button class="btn" id="rep">${I.ear}Hear it again</button></div></div>`,
+    `${bar(options.title)}<div></div><div class="game"><div class="dots" id="d"></div><h1 id="who"></h1><div class="beats" id="b"></div><div id="strip"></div><button class="pad f" id="pad">Tap</button></div><div></div><div class="dock"><div class="rowf" style="justify-content:center"><button class="btn" id="rep">${I.ear}Hear it again</button></div></div>`,
   );
   const timers = [];
   const later = (action, delay) => timers.push(setTimeout(action, delay));
@@ -402,7 +402,7 @@ export function rhythmGame(options) {
     timers.forEach(clearTimeout);
     stopTogether?.();
   });
-  let timeline;
+  let strip;
 
   const playRhythm = () => {
     busy = true;
@@ -414,7 +414,7 @@ export function rhythmGame(options) {
 
     let start = 0;
     const beats = lengths.map((d, i) => ({ at: (start += d) - d, strong: i === 0 }));
-    timeline = lane($("#lane"), { beats, from: 0, to: start });
+    strip = timeline($("#strip"), { beats, from: 0, to: start });
 
     let delay = 600;
     lengths.forEach((d, i) => {
@@ -462,7 +462,7 @@ export function rhythmGame(options) {
     const near = 0.2; // beats
     played.forEach((at, i) => {
       const off = at - starts[i];
-      timeline.tap(at, Math.abs(off) <= near ? "with" : off < 0 ? "early" : "late");
+      strip.tap(at, Math.abs(off) <= near ? "with" : off < 0 ? "early" : "late");
     });
     navigator.vibrate?.(matched ? 25 : 8);
     if (matched) {
@@ -479,9 +479,9 @@ export function rhythmGame(options) {
         clicks: starts.map((at) => ({ at: (at * BEAT_MS) / 1000, accent: 2 })),
         taps: played.map((at) => (at * BEAT_MS) / 1000),
         length: ((starts.at(-1) + 1) * BEAT_MS) / 1000,
-        onFrame: (at) => timeline.now(Math.max(0, (at * 1000) / BEAT_MS)),
+        onFrame: (at) => strip.now(Math.max(0, (at * 1000) / BEAT_MS)),
         onEnd() {
-          timeline.now(null);
+          strip.now(null);
           later(() => goOn(false), 700);
         },
       });

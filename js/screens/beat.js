@@ -3,7 +3,7 @@ import { $, $$, I, esc, show, bar, whenClosed } from "../ui.js";
 import { Sound } from "../audio/sound.js";
 import { METERS, tempoFor } from "../music/theory.js";
 import { finish } from "./games.js";
-import { lane } from "../draw/lane.js";
+import { timeline } from "../draw/timeline.js";
 import { lastStretch } from "../music/timing.js";
 import { createPulse, drum, playTogether } from "./pulse.js";
 
@@ -82,7 +82,7 @@ function studioHTML(track, { title, picker, bpm, id }) {
       ${picker}
       <div class="meterline">${track.heading}<p>${esc(track.line)}</p></div>
       <div class="pulse">${track.dots}</div>
-      <div id="lane"></div>
+      <div id="strip"></div>
       <p class="status f" id="status" role="status">Tap along with the beat</p>
       <button class="pad f" id="pad">Tap</button>
       ${counter}
@@ -113,7 +113,7 @@ function studio(track, options) {
   let tempoTaps = [];
   let done = false;
   let tapped = []; // { step, at, verdict } of every tap, with `at` in steps since the start
-  let marks = []; // the taps on the lane, as { step, remove }
+  let marks = []; // the taps on the strip, as { step, remove }
   let stopBack = null; // stops the playback of the taps, while there is one
 
   show(studioHTML(track, options));
@@ -123,7 +123,7 @@ function studio(track, options) {
     dots.forEach((dot) => dot.classList.toggle("on", Number(dot.dataset.i) === index));
 
   // Half a step of room on each side, for a tap just before the first beat.
-  const timeline = lane($("#lane"), {
+  const strip = timeline($("#strip"), {
     beats: Array.from({ length: track.length }, (_, i) => ({ at: i, strong: track.accent(i) === 2 })).filter(
       ({ at }) => track.isTarget(at),
     ),
@@ -134,7 +134,7 @@ function studio(track, options) {
 
   /** Shows a tap below the beat that it was meant for. */
   const markTap = ({ step, at, verdict }) => {
-    const remove = timeline.tap((step % track.length) + at - step, verdict);
+    const remove = strip.tap((step % track.length) + at - step, verdict);
     marks.push({ step, remove });
   };
   /** Takes away the marks that the line is about to reach again. */
@@ -152,7 +152,7 @@ function studio(track, options) {
       lightDot(index);
       wipe(step + 1);
     },
-    onFrame: (step) => timeline.now(inBar(step)),
+    onFrame: (step) => strip.now(inBar(step)),
   });
   const onHide = () => {
     if (document.hidden) stop();
@@ -169,9 +169,9 @@ function studio(track, options) {
     $("#back").innerHTML = stopBack ? `${I.stop}Stop` : `${I.ear}Hear my taps`;
     $("#back").disabled = !tapped.length;
   };
-  const clearLane = () => {
-    timeline.clear();
-    timeline.now(null);
+  const clearStrip = () => {
+    strip.clear();
+    strip.now(null);
     marks = [];
   };
   const resetPad = () => {
@@ -180,7 +180,7 @@ function studio(track, options) {
   };
   const start = () => {
     endBack();
-    clearLane();
+    clearStrip();
     resetPad();
     tapped = [];
     pulse.start();
@@ -189,7 +189,7 @@ function studio(track, options) {
   const stop = () => {
     pulse.stop();
     endBack();
-    timeline.now(null);
+    strip.now(null);
     drawPlay();
   };
   const endBack = () => {
@@ -201,7 +201,7 @@ function studio(track, options) {
   /** Plays the last bars again, with the beat and the taps at the moments they really came. */
   const hearBack = (then) => {
     pulse.stop();
-    clearLane();
+    clearStrip();
     resetPad();
     const seconds = track.seconds(bpm);
     const { from, to } = lastStretch(
@@ -222,10 +222,10 @@ function studio(track, options) {
         const barNow = Math.floor((step + 0.5) / track.length);
         if (barNow !== bar) {
           bar = barNow;
-          clearLane();
+          clearStrip();
           again.filter((tap) => Math.floor(tap.step / track.length) === bar).forEach(markTap);
         }
-        timeline.now(inBar(step));
+        strip.now(inBar(step));
         lightDot(at < 0 ? -1 : Math.floor(step) % track.length);
       },
       onEnd() {

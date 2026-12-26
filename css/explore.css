@@ -293,7 +293,7 @@
 .scaled .bk.in span {
   opacity: 1;
 }
-.scaled [data-m].home::before {
+.scaled [data-m].tonic::before {
   width: 18px;
   height: 18px;
   background: #ffd23a;

@@ -5,6 +5,7 @@
  * 1 is a semitone, 2 is a tone, 3 is a tone and a half. The steps of a full scale add up to 12.
  * Quarter-tone scales use halves: 1.5 is three quarters of a tone.
  */
+import { nameOf } from "./pitch.js";
 
 /** What one step is called. */
 export const STEP_NAMES = { 1: "Semitone", 1.5: "¾ tone", 2: "Tone", 3: "Tone and a half", 4: "Two tones" };
@@ -128,6 +129,7 @@ export const SCALES = [
     id: "major-pentatonic",
     group: "Five and six notes",
     name: "Major pentatonic",
+    also: "the Gong mode, in Chinese music",
     steps: [2, 2, 3, 2, 3],
     root: 60,
     feel: "Open and friendly",
@@ -246,7 +248,7 @@ export const SCALES = [
     id: "in-scale",
     group: "Around the world",
     place: "Japan",
-    name: "In, or Miyako-bushi",
+    name: "Miyako-bushi, or In",
     steps: [1, 4, 2, 1, 4],
     root: 64,
     feel: "Quiet and wistful",
@@ -351,6 +353,41 @@ export function prefersFlats(scale, root = scale.root) {
   const sharps = letters(["C", "C", "D", "D", "E", "F", "F", "G", "G", "A", "A", "B"]);
   const flats = letters(["C", "D", "D", "E", "E", "F", "G", "G", "A", "A", "B", "B"]);
   return flats.size > sharps.size;
+}
+
+const LETTERS = ["C", "D", "E", "F", "G", "A", "B"];
+const NATURALS = [0, 2, 4, 5, 7, 9, 11]; // semitones above C, letter by letter
+const ACCIDENTALS = { "-1": "♭", 0: "", 1: "♯" };
+
+/** The seven names of a scale that starts on `letter`, each letter used once, or null if that needs double accidentals. */
+function spellFrom(letter, notes) {
+  const names = new Map();
+  let accidentals = 0;
+  for (const [i, note] of notes.entries()) {
+    const at = (letter + i) % 7;
+    const off = ((note - NATURALS[at] + 18) % 12) - 6;
+    if (Math.abs(off) > 1) return null;
+    accidentals += Math.abs(off);
+    names.set(note % 12, LETTERS[at] + ACCIDENTALS[off]);
+  }
+  return { names, accidentals };
+}
+
+/**
+ * How to name notes in a scale: D E♭ F♯ G, not D E♭ G♭ G. Returns a function from a MIDI number to its name.
+ * Scales of seven notes use every letter once. The others, and notes from outside, use plain sharps or flats.
+ */
+export function speller(scale, root = scale.root) {
+  const flats = prefersFlats(scale, root);
+  let best = null;
+  if (scale.steps.length === 7 && !scale.quarter) {
+    const notes = scaleNotes(scale, root).slice(0, -1);
+    for (let letter = 0; letter < 7; letter++) {
+      const spelling = spellFrom(letter, notes);
+      if (spelling && (!best || spelling.accidentals < best.accidentals)) best = spelling;
+    }
+  }
+  return (midi) => best?.names.get(((midi % 12) + 12) % 12) ?? nameOf(midi, flats);
 }
 
 /** Distances between two notes. `like` names a well-known tune that starts with it, going up. */

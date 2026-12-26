@@ -122,6 +122,32 @@ function click(accent) {
   oscillator.stop(start + 0.07);
 }
 
+let hummed = null; // the hum that is sounding, as the volume control of its two notes
+
+/** Holds a soft low note and its fifth under the playing, so that home can be felt. 0 stops it. */
+function hum(midi) {
+  if (hummed) {
+    hummed.level.gain.setTargetAtTime(0, audio.currentTime, 0.15);
+    hummed.voices.forEach((voice) => voice.stop(audio.currentTime + 1));
+    hummed = null;
+  }
+  if (!midi) return;
+  const ac = context();
+  const level = ac.createGain();
+  level.gain.setValueAtTime(0, ac.currentTime);
+  level.gain.setTargetAtTime(0.1, ac.currentTime, 0.4);
+  level.connect(output);
+  const voices = [midi - 12, midi - 5].map((note) => {
+    const voice = ac.createOscillator();
+    voice.type = "triangle";
+    voice.frequency.value = 440 * 2 ** ((note - 69) / 12);
+    voice.connect(level);
+    voice.start();
+    return voice;
+  });
+  hummed = { level, voices };
+}
+
 /** A rising run of bells for success. */
 function win() {
   [72, 76, 79, 84].forEach((midi, i) => setTimeout(() => note(midi, 0, 0.7, "Bells"), i * 95));
@@ -185,12 +211,13 @@ async function listen(onNote, hearing) {
 
 /**
  * The app's one sound object.
- * note(midi, seconds, volume, voice), click(accent), win(), wake() (call from a tap so audio may start),
+ * note(midi, seconds, volume, voice), click(accent), hum(midi) (0 stops it), humming, win(), wake() (call from a tap so audio may start),
  * voice (get or set), voices, listen(onNote), canListen(), mic (null when not listening).
  */
 export const Sound = {
   note,
   click,
+  hum,
   win,
   listen,
   canListen,
@@ -201,6 +228,9 @@ export const Sound = {
   set voice(name) {
     voiceName = name;
     loadRecordings(VOICES[name]);
+  },
+  get humming() {
+    return Boolean(hummed);
   },
   get mic() {
     return mic;

@@ -5,11 +5,12 @@ import { songBy } from "../library.js";
 import { Sound } from "../audio/sound.js";
 import { keyboard } from "../draw/keyboard.js";
 import { STAR } from "../draw/stars.js";
-import { WHITES, LOW, HIGH, nameOf, colOf, onOf } from "../music/pitch.js";
+import { WHITES, LOW, HIGH, colOf, onOf } from "../music/pitch.js";
 import { INSTRUMENTS } from "../data/instruments.js";
-import { STEP_NAMES, STEP_SHORT, scaleNotes, scaleRun, prefersFlats } from "../music/theory.js";
+import { STEP_NAMES, STEP_SHORT, scaleNotes, scaleRun, speller } from "../music/theory.js";
 import { finish } from "./games.js";
 import { player } from "./player.js";
+import { playground } from "./playground.js";
 import { timers } from "./pulse.js";
 
 const NOTE_MS = 430;
@@ -24,16 +25,14 @@ export function noteFill(note) {
 }
 
 /** A note's short name, such as E♭, or E½♭ for a quarter tone below E. */
-const shortName = (note, flats) =>
-  isQuarter(note) ? `${nameOf(Math.ceil(note), flats)}½♭` : nameOf(note, flats);
+const shortName = (note, spell) => (isQuarter(note) ? `${spell(Math.ceil(note))}½♭` : spell(note));
 
-const spokenName = (note, flats) =>
-  isQuarter(note) ? `${nameOf(Math.ceil(note), flats)} half flat` : nameOf(note, flats);
+const spokenName = (note, spell) => (isQuarter(note) ? `${spell(Math.ceil(note))} half flat` : spell(note));
 
-function bubbleHTML(note, root, flats) {
+function bubbleHTML(note, root, spell) {
   const ink = isQuarter(note) ? "#fff" : onOf(note);
   const kind = isQuarter(note) ? "nb q" : "nb";
-  return `<span class="${kind}" style="--x:${(note - root) / 12};--fill:${noteFill(note)};--ink:${ink}" role="img" aria-label="${spokenName(note, flats)}">${shortName(note, flats)}<svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="${STAR}"/></svg></span>`;
+  return `<span class="${kind}" style="--x:${(note - root) / 12};--fill:${noteFill(note)};--ink:${ink}" role="img" aria-label="${spokenName(note, spell)}">${shortName(note, spell)}<svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="${STAR}"/></svg></span>`;
 }
 
 function arcHTML(from, to, root) {
@@ -42,13 +41,13 @@ function arcHTML(from, to, root) {
 }
 
 /** The step strip: notes spaced by pitch, so a tone is visibly twice a semitone. */
-function stripHTML(notes, root, flats) {
+function stripHTML(notes, root, spell) {
   const smallest = Math.min(...notes.slice(1).map((note, i) => note - notes[i]));
   const arcs = notes
     .slice(1)
     .map((note, i) => arcHTML(notes[i], note, root))
     .join("");
-  const bubbles = notes.map((note) => bubbleHTML(note, root, flats)).join("");
+  const bubbles = notes.map((note) => bubbleHTML(note, root, spell)).join("");
   return `<div class="line" style="--min:${smallest}">${arcs}${bubbles}</div>`;
 }
 
@@ -61,14 +60,14 @@ function keyRange(root) {
 
 function rootsHTML(scale, root) {
   return ROOTS.map((midi) => {
-    const name = nameOf(midi, prefersFlats(scale, midi));
+    const name = speller(scale, midi)(midi);
     return `<button class="pill" data-root="${midi}" aria-pressed="${midi === root}" aria-label="Start on ${name}">${name}</button>`;
   }).join("");
 }
 
 function pageHTML(scale, root, options) {
-  const flats = prefersFlats(scale, root);
-  const title = options.title || (scale.quarter ? scale.name : `${nameOf(root, flats)} ${scale.name}`);
+  const spell = speller(scale, root);
+  const title = options.title || (scale.quarter ? scale.name : `${spell(root)} ${scale.name}`);
   const picker =
     scale.quarter || options.id
       ? "<div></div>"
@@ -91,6 +90,7 @@ function pageHTML(scale, root, options) {
         ${scale.place ? `<p class="soft">${esc(scale.place)}</p>` : ""}
         <p>${esc(scale.about)}</p>
         ${scale.also ? `<p class="soft">Also called ${esc(scale.also)}.</p>` : ""}
+        ${options.id || scale.quarter ? "" : '<div class="rowf"><button class="pill" id="free">Play freely with it</button></div>'}
         ${songButtons ? `<div class="rowf"><span class="soft">Hear it in a song</span>${songButtons}</div>` : ""}
       </div>
     </div>
@@ -100,15 +100,15 @@ function pageHTML(scale, root, options) {
 }
 
 /** Marks the keys that belong to the scale and spells them the scale's way. */
-function markKeys(element, notes, flats) {
+function markKeys(element, notes, spell) {
   element.classList.add("scaled");
   for (const note of notes) {
     const key = !isQuarter(note) && element.querySelector(`[data-m="${note}"]`);
     if (!key) continue;
     key.classList.add("in");
-    if (note === notes[0] || note === notes[notes.length - 1]) key.classList.add("home");
-    key.querySelector("span").textContent = nameOf(note, flats);
-    key.setAttribute("aria-label", nameOf(note, flats));
+    if (note === notes[0] || note === notes[notes.length - 1]) key.classList.add("tonic");
+    key.querySelector("span").textContent = spell(note);
+    key.setAttribute("aria-label", spell(note));
   }
 }
 
@@ -121,7 +121,7 @@ function markKeys(element, notes, flats) {
 export function scaleScreen(options) {
   const { scale } = options;
   const root = scale.quarter ? scale.root : (options.root ?? scale.root);
-  const flats = prefersFlats(scale, root);
+  const spell = speller(scale, root);
   const up = scaleNotes(scale, root);
   const run = scaleRun(scale, root);
   const down = run.slice(up.length - 1).reverse(); // the way back, listed from low to high
@@ -137,11 +137,11 @@ export function scaleScreen(options) {
 
   const [low, high] = keyRange(root);
   const keys = keyboard($("#kb"), low, high, (midi) => handleNote(midi), INSTRUMENTS.piano);
-  markKeys($("#kb"), [...up, ...down], flats);
+  markKeys($("#kb"), [...up, ...down], spell);
 
   const drawStrip = (goingDown) => {
     descending = goingDown;
-    $("#strip").innerHTML = stripHTML(goingDown ? down : up, root, flats);
+    $("#strip").innerHTML = stripHTML(goingDown ? down : up, root, spell);
   };
 
   /** The bubble that shows note `i` of the run, switching the strip when the way down differs. */
@@ -200,7 +200,7 @@ export function scaleScreen(options) {
 
   const complete = () => {
     const stars = slips <= 2 ? 3 : slips <= 6 ? 2 : 1;
-    const name = scale.quarter ? scale.name : `${nameOf(root, flats)} ${scale.name}`;
+    const name = scale.quarter ? scale.name : `${spell(root)} ${scale.name}`;
     finish(
       options.id,
       stars,
@@ -245,6 +245,7 @@ export function scaleScreen(options) {
 
   input.onNote = handleNote;
   $("#listen").onclick = () => (mode === "listen" ? rest() : listen());
+  $("#free")?.addEventListener("click", () => playground({ scale, root }));
   $("#along")?.addEventListener("click", playAlong);
   $(".roots")?.addEventListener("click", (event) => {
     const button = event.target.closest("[data-root]");

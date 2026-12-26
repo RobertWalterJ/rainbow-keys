@@ -8,6 +8,7 @@ import { scaleScreen, noteFill } from "./scale.js";
 import { beatScreen, patternScreen } from "./beat.js";
 import { earGame, playChord } from "./ear.js";
 import { timers } from "./pulse.js";
+import { playground } from "./playground.js";
 
 const EAR_GAMES = [
   ["steps", "Small step or big step?"],
@@ -87,6 +88,11 @@ function hearChord(index) {
 function onTap(event) {
   const button = event.target.closest("button");
   if (!button) return;
+  if (button.id === "playground") {
+    clock.clear();
+    playground();
+    return;
+  }
   const { scale, pattern, time, ear, chord } = button.dataset;
   if (chord) {
     hearChord(Number(chord));
@@ -106,6 +112,7 @@ export function exploreScreen() {
   clock.clear();
   view.innerHTML = `<div class="head"><div class="wrap"><h1>Explore</h1><p>Scales, beats and listening games. Poke anything and hear what happens.</p></div></div>
     <div class="wrap explore" id="explore">
+      <button class="ldoor" id="playground"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/><polygon points="50,6 88,28 88,72 28,88 6,50"/></svg><span><b>Playground</b>Choose any key and make things up. It shows the notes and chords that belong, and tells you what you played.</span></button>
       <section><h2>Scales and modes</h2><p class="soft">Each colour bar is one scale. Wider blocks are bigger steps.</p>${scalesHTML()}</section>
       <section><h2>Beat and tempo</h2>${beatHTML()}</section>
       <section><h2>Train your ear</h2>${earHTML()}</section>

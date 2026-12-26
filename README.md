@@ -65,6 +65,7 @@ The app includes these libraries, each with its licence beside it in [vendor/](v
 - [midi-file](https://github.com/carter-thaxton/midi-file) (MIT), to read MIDI files
 - [fflate](https://101arrowz.github.io/fflate) (MIT), to open compressed MusicXML
 - [Fuse.js](https://www.fusejs.io/) (Apache-2.0), to search the songs
+- [Tonal](https://github.com/tonaljs/tonal) (MIT), to name the chords that are played
 - [canvas-confetti](https://github.com/catdad/canvas-confetti) (ISC), for the stars
 - [PDF.js](https://mozilla.github.io/pdf.js/) by Mozilla (Apache 2.0), loaded only when you open a PDF
 

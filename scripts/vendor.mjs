@@ -56,6 +56,16 @@ const LIBRARIES = [
     licences: ["LICENSE"],
   },
   {
+    name: "tonal",
+    package: "@tonaljs/chord-detect",
+    licence: "MIT",
+    home: "https://github.com/tonaljs/tonal",
+    use: "Names the chord that was played",
+    importer: "js/music/harmony.js",
+    entry: ["chord-detect.js", 'export { detect } from "@tonaljs/chord-detect";'],
+    licences: ["LICENSE"],
+  },
+  {
     name: "canvas-confetti",
     licence: "ISC",
     home: "https://github.com/catdad/canvas-confetti",
@@ -144,11 +154,11 @@ Running \`npm run vendor\` with unchanged versions must leave this folder unchan
 | ------- | ------- | ------- | -------- | -------- | ----------- | ---- | ------ |
 ${rows.join("\n")}
 
-The built files (pitchy, midi-file, fflate) hold only what the app imports, as one readable module each.
+The built files (pitchy, midi-file, fflate, tonal) hold only what the app imports, as one readable module each.
 canvas-confetti, Fuse.js and PDF.js are copied byte for byte as published (the last two are published minified).
 
-[Tonal](https://github.com/tonaljs/tonal) is a development dependency only: \`tests/theory-tonal.test.js\` uses it
-to cross-check our scales and chords. The app does not load it, so it is not vendored.
+The app loads only the chord finder of [Tonal](https://github.com/tonaljs/tonal). The whole of it is a development
+dependency: \`tests/theory-tonal.test.js\` uses it to cross-check our scales and chords.
 
 ## What we wrote ourselves, and why
 

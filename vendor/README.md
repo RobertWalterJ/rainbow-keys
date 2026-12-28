@@ -9,6 +9,7 @@ Running `npm run vendor` with unchanged versions must leave this folder unchange
 | Library | Version | Licence | Homepage | Used for | Imported by | File | sha256 |
 | ------- | ------- | ------- | -------- | -------- | ----------- | ---- | ------ |
 | pitchy | 4.1.0, with fft.js 4.0.4 | MIT | https://github.com/ianprime0509/pitchy | Finds the pitch heard by the microphone | `js/audio/pitch-detect.js` | `pitchy/pitchy.js` | `6a013e00f36e15473f9f4fd6a90d55b6dd2eebc73423a7f350393abf7af4af87` |
+| fft.js | 4.0.4 | MIT | https://github.com/indutny/fft.js | Splits the sound of a struck toy into its pitches | `js/audio/strike-tracker.js` | `fft/fft.js` | `a1b9d76b54bc490002bd4d01c6f699560ebc6a7638c4345ede660682fb86c365` |
 | midi-file | 1.2.4 | MIT | https://github.com/carter-thaxton/midi-file | Reads the bytes of MIDI files | `js/music/midi.js` | `midi-file/midi-file.js` | `3e0a09fc7ced5ddd4bc0473efefbaaa906ea3f32d41ae877f745645a11752801` |
 | fflate | 0.8.4 | MIT | https://101arrowz.github.io/fflate | Unzips compressed MusicXML (.mxl) | `js/music/musicxml.js` | `fflate/fflate.js` | `a590b578d47463287bf381aa889a0083bbee62433f3904c62ae193c861c2a356` |
 | fuse.js | 7.5.0 | Apache-2.0 | https://www.fusejs.io/ | Finds songs in the library, typing mistakes included | `js/finder.js` | `fuse/fuse.js` | `8d0ff71fbe94cadc319be0c559c64fe7ce2754afe47c9f0a67579d4112c6b62b` |

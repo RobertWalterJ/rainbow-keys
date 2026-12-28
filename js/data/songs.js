@@ -304,6 +304,245 @@ c d/c/B/A/|B c/B/A/G/|A B/A/G/^F/|G3`,
 e//^d//e//B//=d//c//|A/ z//C//E//A//|B/ z//E//c//B//|A`,
   ],
   [
+    "entchen",
+    "Alle meine Entchen",
+    "German traditional",
+    1,
+    "4/4",
+    100,
+    `C D E F|G2 G2|A A A A|G4
+A A A A|G4|F F F F|E2 E2
+D D D D|C4`,
+  ],
+  [
+    "lightly",
+    "Lightly Row",
+    "German traditional, Hänschen klein",
+    2,
+    "4/4",
+    108,
+    `G E E2|F D D2|C D E F|G G G2
+G E E2|F D D2|C E G G|C4
+D D D D|D E F2|E E E E|E F G2
+G E E2|F D D2|C E G G|C4`,
+  ],
+  [
+    "rhody",
+    "Go Tell Aunt Rhody",
+    "Tune by Jean-Jacques Rousseau, 1752",
+    2,
+    "2/4",
+    84,
+    `E E/D/|C C|D D|F/E/ D/C/
+G G/F/|E E|D/C/ D/E//E//|C2`,
+  ],
+  [
+    "mice",
+    "Three Blind Mice",
+    "English round, 1609",
+    2,
+    "6/8",
+    92,
+    `E3/2 D3/2|C3|E3/2 D3/2|C3
+G3/2 F F/|E3|G3/2 F F/|E5/2 G/
+c c/ B/A/B/|c G/ G G/|c/c/c/ B/A/B/|c G/ G/G/G/
+c c/ B/A/B/|c G/ G/G/F/|E3/2 D3/2|C3`,
+  ],
+  [
+    "abc",
+    "The Alphabet Song",
+    "French melody, 1761",
+    2,
+    "4/4",
+    92,
+    `C C G G|A A G2|F F E E|D/D/D/D/ C2
+G G F2|E E D2|G/G/ G F2|E E D2
+C C G G|A A G2|F F E E|D D C2`,
+  ],
+  [
+    "canon",
+    "Canon, slow tune",
+    "Johann Pachelbel, about 1690",
+    2,
+    "4/4",
+    84,
+    `e2 d2|c2 B2|A2 G2|A2 B2
+c2 B2|A2 G2|F2 E2|F2 D2
+c4`,
+  ],
+  [
+    "canada",
+    "O Canada, opening",
+    "Calixa Lavallée, 1880",
+    3,
+    "4/4",
+    84,
+    `E2 G3/2 G/|C3 D|E F G A|D4
+E2 ^F3/2 F/|G3 A|B B A A|G4`,
+  ],
+  [
+    "alouette",
+    "Alouette, refrain",
+    "French-Canadian traditional",
+    2,
+    "4/4",
+    112,
+    `F3/2 G/ A A|G/F/G/A/ F C|F3/2 G/ A A|G/F/G/A/ F2`,
+  ],
+  [
+    "avignon",
+    "Sur le pont d'Avignon",
+    "French traditional",
+    3,
+    "4/4",
+    116,
+    `c c c2|d d d2|e f g c|B c d G
+c c c2|d d d2|e f g c|d B c2`,
+  ],
+  [
+    "spider",
+    "Itsy Bitsy Spider",
+    "Traditional",
+    3,
+    "6/8",
+    104,
+    `G/|c c/ c d/|e3/2 e e/|d c/ d e/|c3
+e3/2 e f/|g3/2 g3/2|f e/ f g/|e3
+c3/2 c d/|e3/2 e3/2|d c/ d e/|c3/2 G G/
+c c/ c d/|e3/2 e e/|d c/ d e/|c5/2`,
+  ],
+  [
+    "weasel",
+    "Pop Goes the Weasel",
+    "English traditional",
+    3,
+    "6/8",
+    112,
+    `c c/ d d/|e/g/e/ c G/|c c/ d d/|e3/2 c G/
+c c/ d d/|e/g/e/ c3/2|a3/2 d f/|e3/2 c3/2`,
+  ],
+  [
+    "yankee",
+    "Yankee Doodle",
+    "Traditional",
+    3,
+    "4/4",
+    120,
+    `c c d e|c e d G|c c d e|c2 B G
+c c d e|f e d c|B G A B|c2 c2
+A3/2 B/ A G|A B c2|G3/2 A/ G F|E2 G2
+A3/2 B/ A G|A B c A|G c B d|c2 c2`,
+  ],
+  [
+    "skip",
+    "Skip to My Lou",
+    "Traditional",
+    3,
+    "4/4",
+    132,
+    `e2 c2|e e/e/ g2|d2 B2|d d/d/ f2
+e2 c2|e e/e/ g2|d e/f/ e d|c2 c2`,
+  ],
+  [
+    "jolly",
+    "For He's a Jolly Good Fellow",
+    "Traditional",
+    3,
+    "6/8",
+    116,
+    `C/|E E/ E/D/E/|F3/2 E E/|D D/ D/C/D/|E3/2 C C/
+E E/ E/D/E/|F3/2 A A/|G/G/G/ F D/|C5/2`,
+  ],
+  [
+    "clementine",
+    "Oh My Darling, Clementine",
+    "American traditional, 1884",
+    3,
+    "3/4",
+    104,
+    `c/c/|c G e/e/|e c c/e/|g g f/e/|d2
+d/e/|f f e/d/|e c c/e/|d G B/d/|c2`,
+  ],
+  [
+    "bonnie",
+    "My Bonnie Lies Over the Ocean",
+    "Scottish traditional, verse",
+    3,
+    "3/4",
+    116,
+    `G|e d c|d c A|G E2|z2
+G|e d c|c B c|d3|z2
+G|e d c|d c A|G E2|z2
+G|A d c|B A B|c3`,
+  ],
+  [
+    "surprise",
+    "The Surprise Symphony, tune",
+    "Joseph Haydn, 1791",
+    3,
+    "4/4",
+    104,
+    `c c e e|g g e2|f f d d|B B G2
+c c e e|g g e2|c c ^f f|g4`,
+  ],
+  [
+    "morning",
+    "Morning Mood, from Peer Gynt",
+    "Edvard Grieg, 1875",
+    3,
+    "6/8",
+    80,
+    `g/e/d/ c/d/e/|g/e/d/ c/d//e//d//e//|g/e/g/ a/e/a/|g/e/d/ c3/2`,
+  ],
+  [
+    "cancan",
+    "The Can-Can",
+    "Jacques Offenbach, 1858",
+    4,
+    "4/4",
+    168,
+    `C4|D F E D|G2 G2|G A E F
+D2 D2|D F E D|C c B A|G F E D
+C4|D F E D|G2 G2|G A E F
+D2 D2|D F E D|C G D E|C4`,
+  ],
+  [
+    "swan",
+    "Swan Lake, opening",
+    "Pyotr Ilyich Tchaikovsky, 1876",
+    4,
+    "4/4",
+    88,
+    `e2 A/B/c/d/|e3/2 c/ e3/2 c/|e3/2 A/ c/A/F/c/|A4
+e2 A/B/c/d/|e3/2 c/ e3/2 c/|e3/2 A/ c/A/F/c/|A4`,
+  ],
+  [
+    "king",
+    "In the Hall of the Mountain King",
+    "Edvard Grieg, 1875",
+    5,
+    "4/4",
+    126,
+    `A/B/c/d/ e/c/e|^d/B/d =d/^A/d|A/B/c/d/ e/c/e/a/|g/e/c/e/ g2
+A/B/c/d/ e/c/e|^d/B/d =d/^A/d|A/B/c/d/ e/c/e/a/|g/e/c/e/ g2`,
+  ],
+  [
+    "greensleeves",
+    "Greensleeves",
+    "English traditional, 1580",
+    5,
+    "3/4",
+    104,
+    `A|c2 d|e3/2 f/ e|d2 B|G3/2 A/ B
+c2 A|A3/2 ^G/ A|B2 ^G|E2 A
+c2 d|e3/2 f/ e|d2 B|G3/2 A/ B
+c3/2 B/ A|^G3/2 ^F/ ^G|A3|A3
+g3|g3/2 f/ e|d2 B|G3/2 A/ B
+c2 A|A3/2 ^G/ A|B2 ^G|E3
+g3|g3/2 f/ e|d2 B|G3/2 A/ B
+c3/2 B/ A|^G3/2 ^F/ ^G|A3`,
+  ],
+  [
     "wish",
     "We Wish You a Merry Christmas",
     "English traditional",
@@ -480,6 +719,33 @@ export const CAROLS = [
   "syne",
   "deck",
 ];
+
+/** Nursery rhymes and singing games. */
+export const NURSERY = [
+  ..."rain buns shark clair mary twinkle abc london baa row farm bingo dell oldman jacques".split(" "),
+  ..."birthday entchen lightly rhody mice alouette avignon spider weasel yankee skip jolly clementine".split(
+    " ",
+  ),
+];
+
+/** Pieces from concerts and ballets. */
+export const CLASSICS = [
+  ..."ode ode2 largo lullaby minuet elise canon surprise morning cancan swan king".split(" "),
+];
+
+/** Other names that people may search for. */
+export const ALSO_CALLED = {
+  jacques: "Are You Sleeping, Brother John",
+  abc: "ABC Song",
+  spider: "Incy Wincy Spider",
+  lightly: "Hanschen klein",
+  jolly: "The Bear Went Over the Mountain",
+  clair: "By the Light of the Moon",
+  farm: "E I E I O",
+  buns: "One a penny, two a penny",
+  twinkle: "Ah vous dirai-je, maman",
+  king: "Peer Gynt",
+};
 
 // The same tunes on the toy itself, from its manual: which coloured key starts each one, counting from the left.
 export const ON_TOY = { mary: 1, twinkle: 2, london: 3, bingo: 4, ode: 5, jacques: 7, row: 9, dell: 11 };

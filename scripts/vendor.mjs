@@ -28,6 +28,16 @@ const LIBRARIES = [
     licences: ["LICENSE"],
   },
   {
+    name: "fft",
+    package: "fft.js",
+    licence: "MIT",
+    home: "https://github.com/indutny/fft.js",
+    use: "Splits the sound of a struck toy into its pitches",
+    importer: "js/audio/strike-tracker.js",
+    entry: ["fft.js", 'export { default as FFT } from "fft.js";'],
+    licences: ["README.md"],
+  },
+  {
     name: "midi-file",
     licence: "MIT",
     home: "https://github.com/carter-thaxton/midi-file",

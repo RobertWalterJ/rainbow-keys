@@ -51,6 +51,47 @@ hap-py birth-day to you!`,
 that saved a _ wretch like me. _
 I once was _ lost, but now am found,
 was blind, but _ now I see. _`,
+  entchen: `Al-le mei-ne Ent-chen schwim-men auf dem See,
+schwim-men auf dem See. Köpf-chen in das Was-ser,
+Schwänz-chen in die Höh'.`,
+  lightly: `Light-ly row, light-ly row, o'er the glas-sy waves we go,
+smooth-ly glide, smooth-ly glide, on the si-lent tide.
+Let the winds and wa-ters be min-gled with our mel-o-dy,
+sing and float, sing and float, in our lit-tle boat.`,
+  rhody: `Go tell Aunt Rho-dy, go tell Aunt-_ Rho-dy,
+go tell Aunt Rho-dy the old gray goose is dead.`,
+  mice: `Three blind mice, three blind mice,
+see how they run, see how they run! They
+all ran af-ter the farm-er's wife, who cut off their tails with a carv-ing knife. Did you
+ev-er see such a sight in your life as three blind mice?`,
+  abc: `A B C D E F G H I J K L M N O P
+Q R S, T U V, dou-ble-u X, Y and Z.
+Now I know my A B Cs. Next time won't you sing with me?`,
+  canada: `O Can-a-da! Our home and na-tive land!
+True pa-triot love in all of us com-mand.`,
+  alouette: `A-lou-et-te, gen-tille a-lou-et-te, a-lou-et-te, je te plu-me-rai.`,
+  avignon: `Sur le pont d'A-vi-gnon, l'on y dan-se, l'on y dan-se,
+sur le pont d'A-vi-gnon, l'on y dan-se tous en rond.`,
+  spider: `The it-sy bit-sy spi-der went up the wa-ter spout.
+Down came the rain and washed the spi-der out.
+Out came the sun and dried up all the rain, and the
+it-sy bit-sy spi-der went up the spout a-gain.`,
+  weasel: `All a-round the mul-ber-ry bush, the mon-key chased the wea-sel. The
+mon-key thought 'twas all in good fun. Pop! goes the wea-sel.`,
+  yankee: `Yan-kee Doo-dle went to town a-rid-ing on a po-ny. He
+stuck a feath-er in his cap and called it mac-a-ro-ni.
+Yan-kee Doo-dle, keep it up, Yan-kee Doo-dle dan-dy,
+mind the mu-sic and the step, and with the girls be han-dy.`,
+  skip: `Lou, Lou, skip to my Lou, Lou, Lou, skip to my Lou,
+Lou, Lou, skip to my Lou, skip to my Lou, my dar-ling.`,
+  jolly: `For he's a jol-ly good fel-low, for he's a jol-ly good fel-low, for
+he's a jol-ly good fel-low, which no-bod-y can de-ny.`,
+  clementine: `Oh my dar-ling, oh my dar-ling, oh my dar-ling Clem-en-tine,
+thou art lost and gone for-ev-er, dread-ful sor-ry, Clem-en-tine.`,
+  bonnie: `My Bon-nie lies o-ver the o-cean,
+my Bon-nie lies o-ver the sea,
+my Bon-nie lies o-ver the o-cean,
+oh, bring back my Bon-nie to me.`,
   gentlemen: `God rest ye mer-ry, gen-tle-men, let noth-ing you dis-may.
 Re-mem-ber Christ our Sav-iour _ was born on Christ-mas Day,
 to save us all from Sa-tan's pow'r when we were gone a-stray.

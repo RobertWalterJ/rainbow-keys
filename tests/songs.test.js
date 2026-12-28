@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { parseABC } from "../js/music/abc.js";
-import { SONGS, CAROLS, ON_TOY } from "../js/data/songs.js";
+import { SONGS, ALSO_CALLED, CAROLS, CLASSICS, NURSERY, ON_TOY } from "../js/data/songs.js";
 import { LYRICS } from "../js/data/lyrics.js";
 import { syllables, lineAt } from "../js/music/lyrics.js";
 import { STAGES } from "../js/data/stages.js";
@@ -52,7 +52,8 @@ test("song ids are unique, and every id used elsewhere exists", () => {
   const ids = new Set(SONGS.map((song) => song.id));
   assert.equal(ids.size, SONGS.length);
   for (const id of Object.keys(ON_TOY)) assert.ok(ids.has(id), `ON_TOY: ${id}`);
-  for (const id of CAROLS) assert.ok(ids.has(id), `CAROLS: ${id}`);
+  for (const id of [...CAROLS, ...NURSERY, ...CLASSICS]) assert.ok(ids.has(id), `lists: ${id}`);
+  for (const id of Object.keys(ALSO_CALLED)) assert.ok(ids.has(id), `ALSO_CALLED: ${id}`);
   for (const id of Object.keys(LYRICS)) assert.ok(ids.has(id), `LYRICS: ${id}`);
   for (const stage of STAGES) {
     for (const [kind, id] of stage.acts) {

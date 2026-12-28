@@ -10,6 +10,8 @@ const keep = (id, state = { mine: [] }) =>
 test("a song is found by part of its name, with or without accents", () => {
   assert.equal(first("shark"), "shark");
   assert.equal(first("frere"), "jacques");
+  assert.equal(first("Frere Jaque"), "jacques");
+  assert.equal(first("brother john"), "jacques");
 });
 
 test("typing mistakes are forgiven", () => {

@@ -20,7 +20,7 @@ const exactMidi = (frequency) => 69 + 12 * Math.log2(frequency / 440);
  * Call pause() on every frame while the app itself is making sound. Afterwards, a note that is already ringing
  * (the app's own tail, or a key still held on the piano) is not news: only a fresh, louder strike is reported.
  */
-export function noteTracker(sampleRate, onNote, { nearest = nearestNote, highestHz = () => 2300 } = {}) {
+export function noteTracker(sampleRate, onNote, { nearest = nearestNote } = {}) {
   let before = 0; // the exact pitch one frame ago
   let held = null; // the note already reported and still sounding
   let quietest = 1; // lowest level since the held note was struck
@@ -57,7 +57,7 @@ export function noteTracker(sampleRate, onNote, { nearest = nearestNote, highest
         }
       }
 
-      const frequency = detectPitch(samples, sampleRate, highestHz());
+      const frequency = detectPitch(samples, sampleRate);
       if (!frequency) return;
       const pitch = exactMidi(frequency);
       // A fresh strike slides for a moment, until the note before it has died away. Wait for it to settle.

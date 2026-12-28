@@ -13,9 +13,9 @@ import { tuner } from "./tuner.js";
 
 const TOY_HELP = {
   xylophone:
-    "<li>Put the longest bar, the purple one, on the left. Then the bars match the screen from left to right.</li><li>Small metal bars are often out of tune. Teach the app how yours sound: play each one twice, from the longest to the shortest. It takes about a minute.</li><li>The colours follow the toy: purple C, blue D, teal E, green F, yellow G, orange A, red B, and a darker red for the high C.</li>",
+    "<li>Put the longest bar, the purple one, on the left. Then the bars match the screen from left to right.</li><li>The app already knows how these bars should sound. If it still mishears yours, teach it: play each bar twice, from the longest to the shortest. It takes about a minute.</li><li>The colours follow the toy: purple C, blue D, teal E, green F, yellow G, orange A, red B, and a darker red for the high C.</li>",
   kalimba:
-    "<li>This is the common 17-key kalimba in C. The longest key, in the middle, is C, and the notes climb by taking turns: left, right, left, right. The numbers match the ones printed on many kalimbas: 1 is C.</li><li>If yours has the same letters but sounds a little off, teach the app how it sounds: pluck each key twice, from the longest to the shortest.</li><li>Kalimba keys are plain metal, so the app uses the colours of the piano. Small stickers near the top of each key make them match.</li>",
+    "<li>This is the common 17-key kalimba in C. The longest key, in the middle, is C, and the notes climb by taking turns: left, right, left, right. The numbers match the ones printed on many kalimbas: 1 is C.</li><li>The app allows for keys that are a little out of tune. If it still mishears yours, teach it: pluck each key twice, from the longest to the shortest.</li><li>Kalimba keys are plain metal, so the app uses the colours of the piano. Small stickers near the top of each key make them match.</li>",
 };
 
 export function guideScreen() {

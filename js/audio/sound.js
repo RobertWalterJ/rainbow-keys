@@ -1,5 +1,6 @@
 /** Everything heard: a small synthesiser, clicks, and the microphone listener. */
 import { noteTracker } from "./note-tracker.js";
+import { strikeTracker } from "./strike-tracker.js";
 
 /**
  * harmonics: loudness of each harmonic, starting with the fundamental.
@@ -174,25 +175,34 @@ function canListen() {
   return window.top === window;
 }
 
-/** Starts listening. `hearing` is passed to the note tracker. Resolves to an object with stop(). */
-async function listen(onNote, hearing) {
+/**
+ * Starts listening. Resolves to an object with stop().
+ *
+ * @param {Function} onNote called as onNote(midi, exact pitch)
+ * @param {object} hearing nearest(pitch): the note for a pitch. range() and softest(): see
+ *   strikeTracker. range() is undefined for a toy that plays steady sounds
+ */
+async function listen(onNote, hearing = {}) {
   const stream = await navigator.mediaDevices.getUserMedia({
     audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
   });
   const ac = context();
   const analyser = ac.createAnalyser();
-  analyser.fftSize = 2048;
-  const samples = new Float32Array(2048);
+  analyser.fftSize = 4096;
+  const samples = new Float32Array(4096);
   ac.createMediaStreamSource(stream).connect(analyser);
 
-  const tracker = noteTracker(ac.sampleRate, onNote, hearing);
+  const steady = noteTracker(ac.sampleRate, onNote, hearing);
+  const strikes = strikeTracker(ac.sampleRate, onNote, hearing);
   const timer = setInterval(() => {
     if (performance.now() < busyUntil) {
-      tracker.pause(); // ignore the app's own sound
+      steady.pause(); // ignore the app's own sound
+      strikes.pause();
       return;
     }
     analyser.getFloatTimeDomainData(samples);
-    tracker.hear(samples);
+    if (hearing.range?.()) strikes.hear(samples);
+    else steady.hear(samples.subarray(2048)); // the newest half
   }, 28);
 
   document.documentElement.classList.add("listening");

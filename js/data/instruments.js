@@ -14,7 +14,9 @@ const PIANO_COLOURS = {
  * `colours` go by note name. A name with ' is that note from 72 up, for a toy that paints its high C differently.
  * `order` is how the keys lie from left to right, if that is not simply low to high.
  * `part` is what one key is called, and `numbers` says that number notation (1 is C) is printed on them.
- * `highestHz` is the highest pitch worth listening for.
+ * `sounds` is how many semitones above the written notes the toy really is.
+ * `range` holds the lowest and highest pitch that it can sound, for toys that are struck or plucked.
+ * `softest` is how loud a gentle strike is, between that of the room and that of a real one, as recorded by a phone.
  */
 export const INSTRUMENTS = {
   piano: {
@@ -26,7 +28,7 @@ export const INSTRUMENTS = {
     hasBlackKeys: true,
     colours: PIANO_COLOURS,
     voice: "Piano",
-    highestHz: 2300,
+    sounds: 0,
     listening: "Listening. Use the piano sound on the toy, with the phone close by.",
   },
   // Fisher-Price Classic Xylophone. Colours from the toy, notes from its colour-coded song booklet.
@@ -48,7 +50,9 @@ export const INSTRUMENTS = {
       "C'": ["#a81522", "#fff", "red"],
     },
     voice: "Bells",
-    highestHz: 5200, // short metal bars can sound very high
+    sounds: 24, // measured on the toy: C6 to C7, less than a quarter of a semitone out
+    range: [82, 98.5], // the first overtone of the lowest bar is at 100.4, and often louder than its note
+    softest: 0.011,
     listening: "Listening. Tap one bar at a time, with the phone close by.",
   },
   // The common 17-key kalimba in C: the longest key is in the middle, and the notes climb left, right, left, right.
@@ -64,7 +68,9 @@ export const INSTRUMENTS = {
     hasBlackKeys: false,
     colours: PIANO_COLOURS,
     voice: "Kalimba",
-    highestHz: 2300,
+    sounds: 0,
+    range: [58.5, 89.5],
+    softest: 0.03,
     listening: "Listening. Pluck one key at a time, with the phone close by.",
   },
 };

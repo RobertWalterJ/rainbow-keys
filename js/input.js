@@ -3,23 +3,30 @@ import { Sound } from "./audio/sound.js";
 import { toast } from "./ui.js";
 import { state, save } from "./state.js";
 import { instrument } from "./music/pitch.js";
-import { nearestNote, nearestBar } from "./audio/hearing.js";
+import { expected, nearestNote, nearestBar } from "./audio/hearing.js";
 
 export const input = { onNote: null, hear: null };
 
-/** The real pitch of each bar, once the app has been taught this toy (see screens/tuner.js). */
-const taught = () => (instrument.id === "piano" ? null : state.taught?.[instrument.id]);
+/** What the app was taught about this toy (see screens/tuner.js), unless it cannot be right for it. */
+function taught() {
+  const pitches = state.taught?.[instrument.id];
+  const [low, high] = instrument.range || [];
+  return pitches?.every((pitch) => pitch > low && pitch < high) ? pitches : null;
+}
 
-/**
- * Whether two notes match. The microphone is only sure of the note's name, not its octave, unless the app was
- * taught the sound of every bar.
- */
-export const same = (a, b, mic) => (mic && !taught() ? (a - b) % 12 === 0 : a === b);
+/** How each bar or key sounds: as it was taught, or as it should. Null for the piano. */
+const barPitches = () => (instrument.range ? taught() || expected(instrument) : null);
+
+/** Whether two notes match. On the piano, the microphone is only sure of the note's name, not its octave. */
+export const same = (a, b, mic) => (mic && !barPitches() ? (a - b) % 12 === 0 : a === b);
 
 const hearing = {
-  nearest: (pitch) =>
-    taught() ? nearestBar(pitch, taught(), instrument.keys) : nearestNote(pitch, state.tune),
-  highestHz: () => instrument.highestHz,
+  nearest(pitch) {
+    const bars = barPitches();
+    return bars ? nearestBar(pitch, bars, instrument.keys) : nearestNote(pitch, state.tune);
+  },
+  range: () => instrument.range,
+  softest: () => instrument.softest,
 };
 
 /** Keeps the choice, so that the little ones' games can listen again without another button. */
@@ -47,7 +54,7 @@ export async function toggleMic(btn) {
     await startListening();
     remember(true);
     btn.setAttribute("aria-pressed", true);
-    const untaught = !instrument.hasBlackKeys && !taught();
+    const untaught = instrument.range && !taught();
     toast(
       untaught
         ? `Listening. If it mishears, teach it how your ${instrument.name} sounds, in Grown-ups.`

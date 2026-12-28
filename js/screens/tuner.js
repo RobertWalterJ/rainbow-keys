@@ -83,7 +83,8 @@ function teachKeys() {
   // Any pitch at all will do here: the point is to find out what the keys sound like.
   Sound.listen((_, pitch) => hear(pitch), {
     nearest: Math.round,
-    highestHz: () => instrument.highestHz,
+    range: () => instrument.range,
+    softest: () => instrument.softest,
   }).then(
     (mic) => isOpen || mic.stop(),
     () => isOpen && ($("#msg").textContent = BLOCKED),

@@ -1,5 +1,5 @@
-/** Scan sheet music: choose the page, answer two quick questions, then check the result in the editor. */
-import { $, bar, show } from "../ui.js";
+/** Scan sheet music: choose the page, then check the result in the editor. */
+import { $, bar, fold, show } from "../ui.js";
 import { openPicture, greyPicture, scan } from "../music/pictures.js";
 import { barsToSong, guessTime } from "../music/scan.js";
 import { fitToPiano } from "../music/fit.js";
@@ -37,14 +37,15 @@ export async function scanner(file, firstPage = 1) {
     source.pages > 1
       ? `<label>Page<select id="page">${options(Array.from({ length: source.pages }, (_, i) => [i + 1, `${i + 1} of ${source.pages}`]))}</select></label>`
       : "";
+  const settings = `<label>Signs beside the clef<select id="key">${options(KEYS)}</select></label>
+        <label>Time signature<select id="time">${options(TIMES.map((time) => [time, time]))}</select></label>
+        <label>Which line<select id="lines"><option value="auto">The melody</option><option value="all">Every line</option><option value="top">Top line of each pair</option></select></label>
+        <label>Clef<select id="clef"><option value="treble">Treble (curly)</option><option value="bass">Bass (two dots)</option></select></label>`;
   $(".scanpage").innerHTML = `<div class="scanpic" id="pic"></div>
     <div class="scanask">${pages}
-      <label>Signs beside the clef<select id="key">${options(KEYS)}</select></label>
-      <label>Time signature<select id="time">${options(TIMES.map((time) => [time, time]))}</select></label>
-      <label>Which line<select id="lines"><option value="auto">The melody</option><option value="all">Every line</option><option value="top">Top line of each pair</option></select></label>
-      <label>Clef<select id="clef"><option value="treble">Treble (curly)</option><option value="bass">Bass (two dots)</option></select></label>
       <button class="btn go" id="read">Read the music</button>
-      <p id="say" role="status">Works best on clean printed music with one melody line. Take the photo straight on, in good light, close enough that a few lines fill the picture. You can fix any note afterwards.</p>
+      <p id="say" role="status">Works best on clear printed music with one line of melody. You can fix any note afterwards.</p>
+      ${fold("If the notes come out wrong", settings, "more")}
     </div>`;
   if ($("#page")) $("#page").value = firstPage;
   $("#pic").append(canvas);

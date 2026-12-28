@@ -1144,16 +1144,6 @@ select {
   gap: 6px;
   font-weight: 700;
 }
-.drop {
-  border: 3px dashed var(--tq2);
-  border-radius: 26px;
-  padding: 26px 18px;
-  text-align: center;
-  display: grid !important;
-  justify-items: center;
-  background: var(--card);
-  cursor: pointer;
-}
 .err {
   background: light-dark(#ffe3da, #5a2110);
   padding: 13px 16px;

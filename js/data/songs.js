@@ -422,6 +422,127 @@ c c/ c d/|e3/2 e e/|d c/ d e/|c5/2`,
 c c/ d d/|e/g/e/ c3/2|a3/2 d f/|e3/2 c3/2`,
   ],
   [
+    "jack",
+    "Jack and Jill",
+    "Traditional, tune printed 1911",
+    2,
+    "6/8",
+    92,
+    `e e/ e e/|e e/ e e/|f f/ f f/|g3/2 e3/2
+e e/ e e/|f f/ f f/|e d/ c B/|c3/2 c3/2`,
+  ],
+  [
+    "pussycat",
+    "Pussy Cat, Pussy Cat",
+    "Traditional, tune printed 1911",
+    2,
+    "6/8",
+    92,
+    `G/c/c/ c/B/c/|d/e/c/ d3/2
+A/B/c/ d/e/f/|g/g/e/ c3/2
+G/c/c/ c/B/c/|d/e/c/ d3/2
+A/B/c/ d/e/f/|g/g/e/ c3/2`,
+  ],
+  [
+    "polly",
+    "Polly Put the Kettle On",
+    "Traditional, tune printed 1911",
+    2,
+    "2/4",
+    96,
+    `g/a/g/f/|e/c/ c|d/e/d/c/|B/G/ G
+g/a/g/f/|e/c/ c/e/|A B|c2
+e/c/f/d/|e/c/ c|f/A/d/c/|B/G/ G
+e/c/f/d/|e/c/ c/e/|A B3/4 B//|c2`,
+  ],
+  [
+    "oranges",
+    "Oranges and Lemons",
+    "English traditional",
+    3,
+    "3/4",
+    126,
+    `g e g|e c d/e/|f d g|e c g
+g e g|e c d/e/|f d g|e c2`,
+  ],
+  [
+    "dog",
+    "Oh Where Has My Little Dog Gone?",
+    "German melody, words by Septimus Winner, 1864",
+    3,
+    "3/4",
+    132,
+    `g|g2 e|c B c|d d B|G2 g
+a2 g|f e d|g3|e e e
+g2 e|c B c|d2 B|G2 g
+a2 g|f e d|c3`,
+  ],
+  [
+    "mulberry",
+    "Here We Go Round the Mulberry Bush",
+    "English traditional",
+    3,
+    "6/8",
+    100,
+    `c/c/c/ c e/|g e//e// c c/|d d//d// d c/|B A//A// G3/2
+c/c/c/ c e/|g e//e// c c//c//|d d/ G/A/B/|c3/2 c3/2`,
+  ],
+  [
+    "hickory",
+    "Hickory Dickory Dock",
+    "J. W. Elliott, 1870",
+    3,
+    "6/8",
+    92,
+    `E/F/G/ F/G/D/|E3/2 z E/|E G/ F D/|E3/2 z E/
+E E/ G G/|F F/ A3/2|G/A/G/ F/E/D/|C3/2`,
+  ],
+  [
+    "rockabye",
+    "Rock-a-bye Baby",
+    "Traditional",
+    3,
+    "6/8",
+    72,
+    `E3/4 G// e/ d c/|E3/4 G// c/ B3/2|F3/4 G// f/ e d/|d/c/A/ G3/2
+E3/4 G// e/ d c/|E3/4 G// c/ B A/|G/c/f/ e c/|d/A/B/ c3/2`,
+  ],
+  [
+    "lassie",
+    "Did You Ever See a Lassie?",
+    "Traditional",
+    3,
+    "3/4",
+    116,
+    `G/B/|d3/2 e/d/c/|B G G|A D D|B G G/B/
+d3/2 e/d/c/|B G G|A D D|G2 G
+A D D|B G G|A D D|B G G/B/
+d3/2 e/d/c/|B G G|A D D|G2`,
+  ],
+  [
+    "diddle",
+    "Hey Diddle Diddle",
+    "J. W. Elliott, 1870",
+    4,
+    "6/8",
+    92,
+    `B/B/B/ B/c/d/|A/A/A/ A/G/A/
+B B/ B/c/d/|A5/2 B/
+c/c/c/ c/d/e/|d B/ G/A/B/
+D D/ D/E/^F/|G3`,
+  ],
+  [
+    "humpty",
+    "Humpty Dumpty",
+    "J. W. Elliott, 1870",
+    4,
+    "6/8",
+    92,
+    `c f/ A c/|F/G/A/ G3/2|_B d/ G _B/|E/A/G/ F3/2
+A/_B/c/ d/c/_B/|A/_B/c/ d3/2|F/F/F/ G G/|A3/2 _B _B/
+c2 G/A/|F3`,
+  ],
+  [
     "yankee",
     "Yankee Doodle",
     "Traditional",
@@ -541,6 +662,18 @@ g3|g3/2 f/ e|d2 B|G3/2 A/ B
 c2 A|A3/2 ^G/ A|B2 ^G|E3
 g3|g3/2 f/ e|d2 B|G3/2 A/ B
 c3/2 B/ A|^G3/2 ^F/ ^G|A3`,
+  ],
+  [
+    "nicholas",
+    "Jolly Old Saint Nicholas",
+    "American traditional",
+    1,
+    "4/4",
+    116,
+    `e e e e|d d d2|c c c c|e4
+A A A A|G G c2|d c d e|d4
+e e e e|d d d2|c c c c|e4
+A A A A|G G c2|d c d e|c4`,
   ],
   [
     "wish",
@@ -705,6 +838,7 @@ a|g3/2 e/ e c|d3/2 c/ d e|c3/2 A/ A G|c3`,
 /** Songs for Christmas and New Year, easiest first. They have their own part of the song list. */
 export const CAROLS = [
   "jingle",
+  "nicholas",
   "wish",
   "tree",
   "wenceslas",
@@ -723,7 +857,7 @@ export const CAROLS = [
 /** Nursery rhymes and singing games. */
 export const NURSERY = [
   ..."rain buns shark clair mary twinkle abc london baa row farm bingo dell oldman jacques".split(" "),
-  ..."birthday entchen lightly rhody mice alouette avignon spider weasel yankee skip jolly clementine".split(
+  ..."birthday jack pussycat polly oranges dog mulberry hickory rockabye lassie diddle humpty entchen lightly rhody mice alouette avignon spider weasel yankee skip jolly clementine".split(
     " ",
   ),
 ];

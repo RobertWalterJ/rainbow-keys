@@ -92,6 +92,43 @@ thou art lost and gone for-ev-er, dread-ful sor-ry, Clem-en-tine.`,
 my Bon-nie lies o-ver the sea,
 my Bon-nie lies o-ver the o-cean,
 oh, bring back my Bon-nie to me.`,
+  jack: `Jack and Jill went up the hill to fetch a pail of wa-ter.
+Jack fell down and broke his crown, and Jill came tum-bling af-ter.`,
+  pussycat: `Pus-sy cat, pus-sy cat, where have you been?
+I've been to Lon-don to vis-it the queen.
+Pus-sy cat, pus-sy cat, what did you there?
+I caught a lit-tle mouse un-der her chair.`,
+  polly: `Pol-ly put the ket-tle on, Pol-ly put the ket-tle on,
+Pol-ly put the ket-tle on, we'll all have tea.
+Su-key take it off a-gain, Su-key take it off a-gain,
+Su-key take it off a-gain, they've all gone a-way.`,
+  oranges: `Oran-ges and lem-ons, say the bells of Saint Clem-ent's. You
+owe me five far-things, say the bells of Saint Mar-tin's.`,
+  dog: `Oh where, oh where has my lit-tle dog gone? Oh
+where, oh where can he be? With his ears
+cut short and his tail cut long, oh where,
+oh where can he-_ be?`,
+  mulberry: `Here we go round the mul-ber-ry bush, the mul-ber-ry bush, the mul-ber-ry bush.
+Here we go round the mul-ber-ry bush on a cold and frost-_-y morn-ing.`,
+  hickory: `Hick-o-ry, dick-o-ry, dock, the mouse ran up the clock. The
+clock struck one, the mouse ran down, hick-o-ry, dick-o-ry, dock.`,
+  rockabye: `Rock-a-bye ba-by on the tree top, when the wind blows the cra-dle will rock.
+When the bough breaks the cra-dle will fall, and down will come ba-by, cra-dle and all.`,
+  lassie: `Did you ev-er see a las-sie, a las-sie, a las-sie? Did you
+ev-er see a las-sie do this way and that? Do
+this way and that way, and this way and that way. Did you
+ev-er see a las-sie do this way and that?`,
+  diddle: `Hey, did-dle, did-dle, the cat and the fid-dle,
+the cow jumped o-ver the moon. The
+lit-tle dog laughed-_ to see such sport,
+and the dish ran af-ter the spoon.`,
+  humpty: `Hump-ty Dump-ty sat on a wall, Hump-ty Dump-ty had a great fall.
+All the king's hors-es and all the king's men could-n't put Hump-ty Dump-ty
+to-geth-er a-gain.`,
+  nicholas: `Jol-ly old Saint Nich-o-las, lean your ear this way.
+Don't you tell a sin-gle soul what I'm going to say.
+Christ-mas Eve is com-ing soon, now, you dear old man,
+whis-per what you'll bring to me, tell me if you can.`,
   gentlemen: `God rest ye mer-ry, gen-tle-men, let noth-ing you dis-may.
 Re-mem-ber Christ our Sav-iour _ was born on Christ-mas Day,
 to save us all from Sa-tan's pow'r when we were gone a-stray.

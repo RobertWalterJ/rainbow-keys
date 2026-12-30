@@ -28,6 +28,8 @@ let output = null;
 let voiceName = "Piano";
 let busyUntil = 0; // the app is making noise until this time, so the microphone should ignore it
 let mic = null;
+let request = 0; // counts the times listening was asked for or called off, so that a late answer is dropped
+let starting = false;
 
 /** The shared AudioContext, created on first use and resumed if the browser paused it. */
 function context() {
@@ -183,14 +185,27 @@ function canListen() {
  *   strikeTracker. range() is undefined for a toy that plays steady sounds
  */
 async function listen(onNote, hearing = {}) {
-  const stream = await navigator.mediaDevices.getUserMedia({
-    audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
-  });
+  stopListening();
+  const mine = request;
+  starting = true;
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+    });
+  } finally {
+    if (mine === request) starting = false;
+  }
+  if (mine !== request) {
+    stream.getTracks().forEach((track) => track.stop());
+    throw new DOMException("Listening was called off.", "AbortError");
+  }
   const ac = context();
   const analyser = ac.createAnalyser();
   analyser.fftSize = 4096;
   const samples = new Float32Array(4096);
-  ac.createMediaStreamSource(stream).connect(analyser);
+  const source = ac.createMediaStreamSource(stream);
+  source.connect(analyser);
 
   const steady = noteTracker(ac.sampleRate, onNote, hearing);
   const strikes = strikeTracker(ac.sampleRate, onNote, hearing);
@@ -205,11 +220,17 @@ async function listen(onNote, hearing = {}) {
     else steady.hear(samples.subarray(2048)); // the newest half
   }, 28);
 
+  // The microphone was unplugged, or another app took it.
+  stream.getTracks()[0].onended = () => {
+    stopListening();
+    dispatchEvent(new Event("rainbowkeys:lost"));
+  };
   document.documentElement.classList.add("listening");
   queueMicrotask(() => dispatchEvent(new Event("rainbowkeys:listening")));
   mic = {
     stop() {
       clearInterval(timer);
+      source.disconnect();
       stream.getTracks().forEach((track) => track.stop());
       mic = null;
       document.documentElement.classList.remove("listening");
@@ -219,10 +240,17 @@ async function listen(onNote, hearing = {}) {
   return mic;
 }
 
+/** Turns the microphone off, even if the browser is still asking whether it may be used. */
+function stopListening() {
+  request++;
+  starting = false;
+  mic?.stop();
+}
+
 /**
  * The app's one sound object.
  * note(midi, seconds, volume, voice), click(accent), hum(midi) (0 stops it), humming, win(), wake() (call from a tap so audio may start),
- * voice (get or set), voices, listen(onNote), canListen(), mic (null when not listening).
+ * voice (get or set), voices, listen(onNote), stopListening(), canListen(), mic (null when not listening).
  */
 export const Sound = {
   note,
@@ -230,6 +258,7 @@ export const Sound = {
   hum,
   win,
   listen,
+  stopListening,
   canListen,
   voices: Object.keys(VOICES),
   get voice() {
@@ -244,6 +273,10 @@ export const Sound = {
   },
   get mic() {
     return mic;
+  },
+  /** True while the browser is asking whether the microphone may be used. */
+  get starting() {
+    return starting;
   },
   wake: context,
   /** Makes the microphone ignore the next `ms`, because the app is about to speak. */

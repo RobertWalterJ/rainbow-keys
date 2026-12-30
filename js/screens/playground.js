@@ -74,7 +74,7 @@ export function playground(options = {}) {
   let lately = []; // { midi, at } of the last notes played
   let playing = false;
 
-  show(PAGE());
+  show(PAGE(), "toy");
   const clock = timers();
   whenClosed(() => {
     clock.clear();

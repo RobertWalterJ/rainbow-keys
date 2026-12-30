@@ -6,7 +6,8 @@ import { Sound } from "../audio/sound.js";
 import { keyboard } from "../draw/keyboard.js";
 import { cv, nameOf, colourWord, instrument } from "../music/pitch.js";
 
-const BLOCKED = "The microphone is blocked. Allow it in the browser settings for this site.";
+const BLOCKED =
+  "The app may not use the microphone yet. Allow it for this site in your browser settings, then come back here.";
 const SAME = 0.4; // two strikes this close, in semitones, are the same bar
 
 /** Asks for each key twice, from the longest to the shortest, and remembers its pitch. */
@@ -17,6 +18,7 @@ function teachKeys() {
   let isOpen = true;
   show(
     `${bar(`Teach the app your ${instrument.name}`)}<div></div><div class="game"><div class="dots" id="d"></div><div class="card" id="which"></div><h2 id="msg" aria-live="polite"></h2></div><div class="kwrap"><div id="kb" style="--kh:min(26vh,190px)"></div></div><div class="dock"><div class="rowf" style="justify-content:center"><button class="btn" id="back">One back</button><button class="btn" id="zero">Forget and stop</button></div></div>`,
+    "toy",
   );
   const picture = keyboard($("#kb"), keys[0], keys.at(-1), () => {});
   // The kalimba is not painted, so its keys go by letter only.
@@ -66,7 +68,7 @@ function teachKeys() {
 
   whenClosed(() => {
     isOpen = false;
-    Sound.mic?.stop();
+    Sound.stopListening();
   });
   $("#back").onclick = () => {
     learned.pop();
@@ -79,16 +81,12 @@ function teachKeys() {
     close();
   };
   ask();
-  Sound.mic?.stop();
   // Any pitch at all will do here: the point is to find out what the keys sound like.
   Sound.listen((_, pitch) => hear(pitch), {
     nearest: Math.round,
     range: () => instrument.range,
     softest: () => instrument.softest,
-  }).then(
-    (mic) => isOpen || mic.stop(),
-    () => isOpen && ($("#msg").textContent = BLOCKED),
-  );
+  }).catch(() => isOpen && ($("#msg").textContent = BLOCKED));
 }
 
 /** Opens the right lesson for the toy being played. */
@@ -96,7 +94,8 @@ export const tuner = () => (instrument.id === "piano" ? matchPiano() : teachKeys
 
 function matchPiano() {
   show(
-    `${bar("Match your piano")}<div></div><div class="game"><div class="card" style="${cv(60)}">C</div><h2 id="msg">Set the toy to its piano sound, then press any red C three times</h2></div><div></div><div class="dock"><button class="btn" id="zero">Use standard tuning</button></div>`,
+    `${bar("Match your piano")}<div></div><div class="game"><div class="card" style="${cv(60)}">C</div><h2 id="msg">Set the toy to its piano sound. Then press any red C three times, and let each one ring.</h2></div><div></div><div class="dock"><button class="btn" id="zero">Use standard tuning</button></div>`,
+    "toy",
   );
   const heard = [];
   input.hear = (raw) => {
@@ -114,13 +113,13 @@ function matchPiano() {
       }
     }
   };
-  S.tune = 0;
-  Sound.mic?.stop();
+  // Listens without the tuning that was matched before, and keeps that one until a new one is found.
   Sound.listen((_, raw) => input.hear?.(raw)).catch(() => {
-    $("#msg").textContent = BLOCKED;
+    if (input.hear) $("#msg").textContent = BLOCKED;
   });
   whenClosed(() => {
     input.hear = null;
+    Sound.stopListening();
   });
   $("#zero").onclick = () => {
     S.tune = 0;

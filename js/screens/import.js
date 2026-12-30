@@ -2,14 +2,16 @@
 import { state, save } from "../state.js";
 import { $, $$, bar, esc, fold, show, whenClosed, I } from "../ui.js";
 import { Sound } from "../audio/sound.js";
-import { cv, isBlack, nameOf } from "../music/pitch.js";
+import { opening, tilesHTML } from "../draw/tiles.js";
 import { parseABC } from "../music/abc.js";
 import { fitToPiano } from "../music/fit.js";
+import { playableParts } from "../music/valid.js";
 import { readMusicFile, isPicture } from "../music/files.js";
 import { tidyTitle } from "../music/title.js";
 import { player } from "./player.js";
 import { reader } from "./reader.js";
 import { addSheet } from "../sheets.js";
+import { openPicture } from "../music/pictures.js";
 import { editor, emptySong } from "./editor.js";
 
 const icon = (path) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
@@ -23,7 +25,8 @@ const EXAMPLE = "T:My tune&#10;M:4/4&#10;L:1/4&#10;K:C&#10;C C G G | A A G2 |";
 
 /** Where does the music come from? */
 export function importer() {
-  show(`<div class="sheet">${bar("Add music")}<div class="wrap">
+  show(
+    `<div class="sheet">${bar("Add music")}<div class="wrap">
     <div class="sources">
       <label class="source">${CAMERA}<b>Take a photo</b><span class="soft sm">of sheet music</span><input type="file" id="shot" accept="image/*" capture="environment"></label>
       <label class="source">${PAGE}<b>Open a file</b><span class="soft sm">photo, PDF or music file</span><input type="file" id="file"></label>
@@ -34,7 +37,9 @@ export function importer() {
       "Paste music as text",
       `<textarea id="abc" rows="6" spellcheck="false" aria-label="Music in ABC notation" placeholder="${EXAMPLE}">${esc(state.paste)}</textarea><button class="btn" id="read">Open</button>`,
       "more",
-    )}</div></div>`);
+    )}</div></div>`,
+    "screen",
+  );
 
   if (state.paste) $(".fold").open = true;
 
@@ -44,9 +49,14 @@ export function importer() {
     box.textContent = error.message || "That file could not be read.";
     box.hidden = false;
   };
+  /** Kept only once it has opened, so that a broken file does not stay in the library. */
+  const openSheet = async (file) => {
+    await openPicture(file);
+    reader(await addSheet(file));
+  };
   const take = (file) => {
     if (!file) return;
-    if (isPicture(file)) addSheet(file).then(reader);
+    if (isPicture(file)) openSheet(file).catch(fail);
     else readMusicFile(file).then(newSong).catch(fail);
   };
   $("#shot").onchange = $("#file").onchange = (event) => take(event.target.files[0]);
@@ -57,7 +67,7 @@ export function importer() {
   };
   $("#read").onclick = () => {
     try {
-      newSong([parseABC($("#abc").value)]);
+      newSong(playableParts([parseABC($("#abc").value)]));
     } catch (error) {
       fail(error);
     }
@@ -70,39 +80,21 @@ export function importer() {
   };
 }
 
-const MOST_SHOWN = 12;
-
-/** The first notes of the tune, up to the end of a phrase if one ends in time. */
-function opening(notes) {
-  const ends = notes.findLastIndex((note, i) => note.p && i >= 5 && i <= MOST_SHOWN);
-  return notes.slice(0, ends > 0 ? ends : MOST_SHOWN);
-}
-
-/** Notes as coloured tiles: higher notes sit higher and longer notes are wider. */
-function tilesHTML(notes, flats) {
-  const pitches = notes.filter((note) => note.m !== null).map((note) => note.m);
-  const lowest = Math.min(...pitches);
-  const range = Math.max(...pitches) - lowest || 1;
-  const tiles = notes.map(({ m, d }) =>
-    m === null
-      ? `<i style="flex-grow:${d}"></i>`
-      : `<i class="on ${isBlack(m) ? "black" : ""}" style="flex-grow:${d};${cv(m)};--up:${(m - lowest) / range}">${nameOf(m, flats)}</i>`,
-  );
-  return tiles.join("");
-}
-
 /** Is this the right tune? One look, one listen, then keep it. `parts` holds the lines found in the file. */
 function newSong(parts) {
   let part = 0;
   let song;
   let timers = [];
 
-  show(`<div class="sheet">${bar("Your new song")}<div class="wrap newsong">
+  show(
+    `<div class="sheet">${bar("Your new song")}<div class="wrap newsong">
     <input id="name" value="${esc(tidyTitle(parts[0].title))}" aria-label="Name of the song" autocomplete="off">
     <div class="tiles" id="tiles" role="img" aria-label="The first notes of the song"></div>
     <div class="rowf"><button class="btn" id="hear"></button><button class="btn go" id="keep">Save and play</button></div>
     ${parts.length > 1 ? `<button class="quiet" id="other">Not the tune? Try another part</button>` : ""}
-  </div></div>`);
+  </div></div>`,
+    "screen",
+  );
   $("#x").onclick = importer;
 
   function stop() {

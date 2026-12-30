@@ -25,6 +25,8 @@
     "./data/*": "./js/data/*"
   },
   "devDependencies": {
+    "@fontsource-variable/fredoka": "6.0.1",
+    "@fontsource-variable/nunito": "6.0.2",
     "@tonaljs/chord-detect": "4.12.2",
     "canvas-confetti": "1.9.4",
     "esbuild": "0.28.2",

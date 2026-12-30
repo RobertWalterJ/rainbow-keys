@@ -61,10 +61,6 @@
   gap: 8px;
   flex-basis: 100%;
 }
-.homeact {
-  flex-wrap: nowrap;
-  gap: 8px;
-}
 #parts {
   flex-basis: 100%;
 }
@@ -75,15 +71,15 @@
 #mic[aria-pressed="true"] .on {
   display: inline;
 }
-.homeact .pill {
-  background: #ffffffc9;
-  color: #0d3a40;
-  padding-inline: 13px;
-}
-.homeact .pill[aria-pressed="true"] {
-  background: #ffd23a;
-}
 
+.lletter {
+  position: absolute;
+  left: 100%;
+  bottom: 0;
+  font:
+    700 clamp(40px, 12vh, 90px)/1 Fredoka,
+    sans-serif;
+}
 .little {
   display: grid;
   gap: 18px;
@@ -110,6 +106,9 @@
 }
 .lstage.night {
   background: #17345a;
+}
+.lhero {
+  position: relative;
 }
 .lhero .friend {
   width: min(62vw, 46vh);

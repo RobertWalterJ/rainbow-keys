@@ -6,6 +6,7 @@ import { Sound } from "./audio/sound.js";
 import { input, toggleMic, startListening } from "./input.js";
 import { state } from "./state.js";
 import { refresh } from "./tabs.js";
+import { focusOn } from "./focus.js";
 
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -21,12 +22,26 @@ export const I = {
   mic: '<svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3Zm-6 8a6 6 0 0 0 12 0m-6 6v4"/></svg>',
 };
 let toastT;
-export const toast = (t) => {
+/** A short message. `action` is an optional [label, function] button, such as Undo. */
+export const toast = (t, action) => {
   const e = $("#toast");
+  const hide = () => {
+    e.classList.remove("on");
+    e.querySelector("button")?.remove(); // gone, so that it cannot be pressed unseen
+  };
   e.textContent = t;
+  if (action) {
+    const button = document.createElement("button");
+    button.textContent = action[0];
+    button.onclick = () => {
+      hide();
+      action[1]();
+    };
+    e.append(" ", button);
+  }
   e.classList.add("on");
   clearTimeout(toastT);
-  toastT = setTimeout(() => e.classList.remove("on"), 1800 + t.length * 45);
+  toastT = setTimeout(hide, action ? 8000 : 1800 + t.length * 45);
 };
 export const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
 export const shuffle = (a) => {
@@ -57,14 +72,14 @@ export function confetti() {
 }
 
 /* ---- full-screen layer ---- */
-let wake = null;
 let onClose = null;
 export const whenClosed = (fn) => {
   onClose = fn;
 };
-export function show(html) {
+/** Opens a full-screen page. `place` is where the eyes belong on it: see focus.js. */
+export function show(html, place) {
   confettiLibrary.reset();
-  over.classList.remove("full", "tucked");
+  over.classList.remove("full", "tucked", "resting", "down");
   $("#toast").classList.remove("on");
   onClose?.();
   onClose = null;
@@ -72,27 +87,17 @@ export function show(html) {
   over.innerHTML = html;
   over.hidden = false;
   $("#app").inert = true;
-  navigator.wakeLock
-    ?.request("screen")
-    .then((w) => (wake = w))
-    .catch(() => {});
+  focusOn(place, over);
+  if (place !== "toy") Sound.stopListening();
   const b = $("#x");
   if (b) {
     b.onclick = close;
     b.focus({ preventScroll: true });
   }
   const micButton = $("#mic");
-  micButton?.addEventListener("click", (e) => toggleMic(e.currentTarget));
+  micButton?.addEventListener("click", toggleMic);
   // Listening was on last time, so carry on without another tap.
-  if (micButton && state.listening && !Sound.mic) {
-    startListening().then(
-      () =>
-        micButton.isConnected
-          ? micButton.setAttribute("aria-pressed", true)
-          : over.hidden && Sound.mic?.stop(),
-      () => {},
-    );
-  }
+  if (micButton && state.listening && !Sound.mic) startListening().catch(() => {});
 }
 export function close() {
   confettiLibrary.reset();
@@ -102,8 +107,8 @@ export function close() {
   over.hidden = true;
   over.innerHTML = "";
   $("#app").inert = false;
-  wake?.release?.().catch?.(() => {});
-  if (Sound.mic) Sound.mic.stop();
+  focusOn("screen", over);
+  Sound.stopListening();
   const y = view.scrollTop;
   refresh();
   view.scrollTop = y;

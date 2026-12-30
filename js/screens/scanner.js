@@ -21,6 +21,7 @@ const options = (list) => list.map(([value, name]) => `<option value="${value}">
 export async function scanner(file, firstPage = 1) {
   show(
     `<div class="sheet">${bar("Scan sheet music")}<div class="wrap scanpage"><p id="say">Opening the page…</p></div></div>`,
+    "screen",
   );
   let source;
   let canvas;

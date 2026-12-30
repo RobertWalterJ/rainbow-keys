@@ -10,7 +10,7 @@ import { say, showHow, stopTalking, toyPicture, pressToy, pointToy } from "../cu
 import { input, micBtn, startListening } from "../input.js";
 import { Sound } from "../audio/sound.js";
 import { songBy, forToy } from "../library.js";
-import { colOf, colourWord, cv, isBlack, nameOf, instrument } from "../music/pitch.js";
+import { colOf, colourWord, cv, isBlack, nameOf, instrument, onOf } from "../music/pitch.js";
 import { STAR, starFriend } from "../draw/stars.js";
 import { keyboard } from "../draw/keyboard.js";
 import { ontoToy } from "../audio/hearing.js";
@@ -24,21 +24,21 @@ const GAMES = [
     id: "wake",
     name: "Wake the star",
     picture: () => starFriend("asleep", "#cfdcf2"),
-    say: "Any note wakes the star. When it is quiet, the star falls asleep.",
+    say: "Play any note and the star wakes. Stop, and it falls asleep. This is sound and silence, the first idea in music.",
     start: wakeGame,
   },
   {
     id: "paint",
     name: "Star shower",
     picture: () => [60, 67, 64].map((midi) => starFriend("awake", colOf(midi))).join(""),
-    say: "Every note throws a star of its own colour. Low on the left, high on the right.",
+    say: "Each note throws a star in its own colour, low notes on the left and high notes on the right. Your child sees that every key does something different.",
     start: paintGame,
   },
   {
     id: "find",
     name: "Find my colour",
     picture: () => `${starFriend("awake", colOf(60))}<i style="${cv(60)}"></i>`,
-    say: "One big colour at a time. Say it, point to it, and let your child press it.",
+    say: "One big colour at a time. Name it, point to the key, and wait. Any key they press gets an answer.",
     start: findGame,
   },
   {
@@ -46,7 +46,7 @@ const GAMES = [
     name: "Star song",
     picture: () =>
       `${starFriend("awake", "#fff36b")}<svg class="lnote" viewBox="0 0 24 24"><path d="M9 18V6l11-2v12M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3Zm11-2a3 3 0 1 1-3-3 3 3 0 0 1 3 3Z"/></svg>`,
-    say: "Any key plays the next note of a real song.",
+    say: "Whatever key your child presses, the song moves on by one note. They set the rhythm, and it always comes out right.",
     start: songGame,
   },
 ];
@@ -55,7 +55,7 @@ const LISTENING_HELP = {
   piano:
     "Turn on <b>Hear me</b>, set the toy to its piano sound, and stand the phone or tablet sideways on the ledge above the keys. Your child plays the real piano and the stars answer. The screen shows a picture of the keys, and a hand points down to the real ones.",
   xylophone:
-    "Turn on <b>Hear me</b>, and stand the phone or tablet sideways just behind the bars, out of reach of the mallet. Put the longest bar, the purple one, on the left. Your child plays the real xylophone and the stars answer. First, teach the app how your bars sound, on the Grown-ups page.",
+    "Turn on <b>Hear me</b>, and stand the phone or tablet sideways just behind the bars, out of reach of the mallet. Put the longest bar, the purple one, on the left. Your child plays the real xylophone and the stars answer. First, teach the app how your bars sound, on the Help page.",
   kalimba:
     "Turn on <b>Hear me</b>, and stand the phone or tablet sideways just behind it. Hold the kalimba for your child and let them pluck. The keys are plain metal, so for the colour game put a small coloured sticker near the top of each key. Keep the stickers out of little mouths.",
 };
@@ -68,12 +68,15 @@ export function littleOnes() {
   leaveLittle();
   const about = GAMES.map((game) => `<li><b>${game.name}.</b> ${game.say}</li>`).join("");
   const setUp = `<p>${Sound.canListen() ? LISTENING_HELP[instrument.id] : "This version cannot hear the toy, so touch the screen as your child plays."}</p>`;
-  show(`<div class="sheet">${bar("Little ones")}<div class="wrap little">
+  show(
+    `<div class="sheet">${bar("Star games")}<div class="wrap little">
     <button class="lstart" id="go">${starFriend("awake", "#fff36b")}<b>Start</b></button>
-    <p>For about one to three years old, together with you. There are only pictures from here: a hand shows what to do, and a voice says it.</p>
+    <p>For a child of about one to three, with you beside them. From here on there is nothing to read: pictures, a pointing hand and a voice show what to do.</p>
     <div class="rowf">${micBtn()}<button class="pill" id="voice" aria-pressed="${!state.quiet}">Spoken help</button></div>
-    <div class="folds">${fold("Setting up", setUp, "little")}${fold("The four games", `<ul class="labout">${about}</ul><p>At fifteen months, the first two games are enough. A few minutes together is plenty: before about two, singing, bouncing and banging on real keys teach more than any screen.</p>`, "little")}${fold("Leaving, and keeping small hands in", LEAVING, "little")}</div>
-  </div></div>`);
+    <div class="folds">${fold("Setting up", setUp, "little")}${fold("The four games", `<ul class="labout">${about}</ul><p>Begin with the first two. A few minutes now and then is plenty, because before about two, singing, bouncing and banging on real keys teach more than a screen can. When nobody plays for a while, the screen goes dark and still.</p>`, "little")}${fold("Leaving, and keeping small hands in", LEAVING, "little")}</div>
+  </div></div>`,
+    "screen",
+  );
   $("#go").onclick = pictures;
   $("#voice").onclick = (event) => {
     state.quiet = !state.quiet;
@@ -114,7 +117,7 @@ export function pictures() {
     (game) =>
       `<button class="lpic lpic-${game.id}" data-game="${game.id}" aria-label="${game.name}">${game.picture()}</button>`,
   ).join("");
-  show(`<div class="lstage lmenu">${tiles}${HOLD_ARROW}</div>`);
+  show(`<div class="lstage lmenu">${tiles}${HOLD_ARROW}</div>`, "toy");
   holdToLeave(() => {
     leaveLittle();
     close();
@@ -156,6 +159,7 @@ function openGame(name, content, withKeys = false) {
   Sound.wake();
   show(
     `<div class="lstage" aria-label="${name}">${content}${HOLD_ARROW}</div>${withKeys ? '<div class="kwrap lkeys"><div id="kb"></div></div>' : ""}`,
+    "toy",
   );
   holdToLeave(pictures);
   return $(".lstage");
@@ -358,7 +362,8 @@ function findGame() {
     resting = false;
     target = COLOUR_ORDER[turn % COLOUR_ORDER.length];
     stage.style.background = colOf(target);
-    hero.innerHTML = starFriend("awake", "#fff");
+    // The letter is for anyone who cannot tell the colours apart, and for the grown-up.
+    hero.innerHTML = `${starFriend("awake", "#fff")}<b class="lletter" style="color:${onOf(target)}">${nameOf(target)}</b>`;
     hop(hero, 20);
     keys.hint(target);
     say(colourWord(target));

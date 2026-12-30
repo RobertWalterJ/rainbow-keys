@@ -1,13 +1,21 @@
 /* The Explore tab and its full-screen pages. */
-:root {
-  --line: light-dark(#2fa3a6, #63d3d3);
-  --rim: light-dark(#0000, #ffffff80);
-}
-
 /* ---- tab ---- */
+.places {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 10px;
+}
+.places .ldoor {
+  font-weight: 500;
+}
+.places .mini {
+  flex: none;
+  width: 58px;
+  height: 44px;
+}
 .explore {
   display: grid;
-  gap: 40px;
+  gap: 18px;
 }
 .explore section {
   display: grid;
@@ -22,13 +30,14 @@
   column-gap: 28px;
 }
 .entry {
+  border-radius: 4px;
   display: grid;
   align-content: start;
   gap: 4px;
   width: 100%;
   text-align: left;
   padding: 13px 0 15px;
-  border-bottom: 2px solid var(--card);
+  border-bottom: 2px solid var(--line);
   transition: transform 0.16s var(--spring);
 }
 .entry:active {
@@ -314,7 +323,7 @@
   gap: 12px;
   padding: 12px max(14px, var(--sr)) 14px max(14px, var(--sl));
   background: var(--tq);
-  color: light-dark(#06343a, #effcfb);
+  color: var(--on-tq);
   text-align: center;
 }
 .sfield > * {
@@ -400,7 +409,7 @@
 }
 .pulse .rest {
   background: none;
-  border: 3px dashed light-dark(#06343a, #effcfb);
+  border: 3px dashed var(--on-tq);
   opacity: 0.55;
 }
 .pulse .on {
@@ -601,7 +610,7 @@
 }
 
 .xp .dots i:not(.y) {
-  background: light-dark(#0003, #ffffff38);
+  background: var(--track);
 }
 
 /* ---- short screens: keep the metronome and pad in view ---- */
@@ -710,4 +719,9 @@
   .sfield {
     gap: 22px;
   }
+}
+
+.ear .tip {
+  max-width: 46ch;
+  text-align: center;
 }

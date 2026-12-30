@@ -1,0 +1,13 @@
+/* Fonts are kept with the app, so that opening it asks nothing of any other site. */
+@font-face {
+  font-family: Fredoka;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("../vendor/font-fredoka/fredoka.woff2") format("woff2");
+}
+@font-face {
+  font-family: Nunito;
+  font-weight: 200 1000;
+  font-display: swap;
+  src: url("../vendor/font-nunito/nunito.woff2") format("woff2");
+}

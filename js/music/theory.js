@@ -27,7 +27,7 @@ export const SCALES = [
     root: 60,
     feel: "Bright and settled",
     about:
-      "The most common scale in Western songs. Tone, tone, semitone, tone, tone, tone, semitone. Keep that pattern and you can start on any key.",
+      "The scale behind most of the songs in this app. Its steps are tone, tone, semitone, tone, tone, tone, semitone. Keep that pattern and you can start on any key.",
     songs: ["twinkle", "ode"],
   },
   {
@@ -39,7 +39,7 @@ export const SCALES = [
     root: 69,
     feel: "Darker and more serious",
     about:
-      "Play only white keys from A to A. It has the same notes as C major, but home is now A, so it feels different.",
+      "The white keys from A to A. These are the notes of C major, but the tune now comes to rest on A, and that changes how all of them feel.",
     songs: ["gentlemen"],
   },
   {
@@ -50,7 +50,7 @@ export const SCALES = [
     root: 69,
     feel: "Minor, with a strong pull back home",
     about:
-      "Natural minor with the seventh note raised a semitone. The wide step near the top is what gives it its sound.",
+      "Natural minor with its seventh note raised by a semitone. That note now leans strongly towards home, and the wide step just below it gives the scale its colour.",
     songs: ["elise"],
   },
   {
@@ -62,7 +62,7 @@ export const SCALES = [
     root: 69,
     feel: "Smooth going up, sad coming down",
     about:
-      "In the classical version, the sixth and seventh notes are raised on the way up and go back to natural minor on the way down.",
+      "Two scales in one. On the way up, the sixth and seventh notes are raised to climb smoothly home. On the way down, they return to natural minor.",
   },
   {
     id: "chromatic",
@@ -71,7 +71,8 @@ export const SCALES = [
     steps: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
     root: 60,
     feel: "Creeping, like a cartoon tiptoe",
-    about: "Every key in order, black and white. All twelve steps are semitones.",
+    about:
+      "Every key in order, black and white. All twelve steps are semitones, so no note stands out as home.",
   },
 
   {
@@ -82,7 +83,7 @@ export const SCALES = [
     root: 62,
     feel: "Minor, but hopeful",
     about:
-      "White keys from D to D. It is natural minor with a raised sixth note. Heard in much English, Scottish and Irish folk music.",
+      "The white keys from D to D: natural minor with a raised sixth note, which lets in a little light. You can hear it in much English, Scottish and Irish folk music.",
     songs: ["scarborough"],
   },
   {
@@ -92,7 +93,8 @@ export const SCALES = [
     steps: [1, 2, 2, 2, 1, 2, 2],
     root: 64,
     feel: "Tense and shadowy",
-    about: "White keys from E to E. The semitone right at the start sets it apart from natural minor.",
+    about:
+      "The white keys from E to E. It is natural minor with a lowered second note, so the very first step is a tight semitone.",
   },
   {
     id: "lydian",
@@ -102,7 +104,7 @@ export const SCALES = [
     root: 65,
     feel: "Floating and full of wonder",
     about:
-      "White keys from F to F. It is major with a raised fourth note. Film composers often use it for flying and magic.",
+      "The white keys from F to F: major with a raised fourth note. That one note takes away the pull downwards, and film composers often use it for flying and magic.",
   },
   {
     id: "mixolydian",
@@ -112,7 +114,7 @@ export const SCALES = [
     root: 67,
     feel: "Major, but relaxed",
     about:
-      "White keys from G to G. It is major with a lowered seventh note. Common in Celtic tunes, blues and rock.",
+      "The white keys from G to G: major with a lowered seventh note, so the pull back home is weaker. Common in Celtic tunes, blues and rock.",
   },
   {
     id: "locrian",
@@ -122,7 +124,7 @@ export const SCALES = [
     root: 71,
     feel: "Unsettled, never quite home",
     about:
-      "White keys from B to B. The fifth note is lowered, so it never sounds at rest. Rarely used for whole pieces.",
+      "The white keys from B to B. Its fifth note is lowered, so even the home chord sounds restless. Composers rarely build a whole piece on it.",
   },
 
   {
@@ -134,7 +136,7 @@ export const SCALES = [
     root: 60,
     feel: "Open and friendly",
     about:
-      "Five notes with no semitones, so nothing clashes. Found in folk music on nearly every continent. Good for making up tunes.",
+      "Five notes with no semitones between them, so no two of them clash. It turns up in folk music in many parts of the world, and it is the best place to start making up tunes with a child.",
     songs: ["grace"],
   },
   {
@@ -155,7 +157,7 @@ export const SCALES = [
     root: 69,
     feel: "Bent and soulful",
     about:
-      "Minor pentatonic plus one extra note, the blue note. It grew out of African American music. Singers often slide between its notes.",
+      "Minor pentatonic with one extra note, the blue note. It grew out of African American music, where singers and players slide between the notes. A piano can only suggest that.",
   },
   {
     id: "whole-tone",

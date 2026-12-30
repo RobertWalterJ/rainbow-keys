@@ -131,7 +131,7 @@ export function scaleScreen(options) {
   let slips = 0;
   let descending = false;
 
-  show(pageHTML(scale, root, options));
+  show(pageHTML(scale, root, options), "toy");
   const clock = timers();
   whenClosed(clock.clear);
 

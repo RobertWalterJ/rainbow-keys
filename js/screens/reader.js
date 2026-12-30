@@ -62,9 +62,10 @@ export async function reader(sheet) {
   let source;
   let canvas;
   let number = sheet.lastPage || 1;
+  let shown = 0; // the page that `canvas` holds, which lags behind `number` while a page is being drawn
   let closed = false;
 
-  show(pageHTML(sheet));
+  show(pageHTML(sheet), "toy");
   whenClosed(() => (closed = true));
   const paper = $("#paper");
   const help = (state.sheetHelp ||= { colours: false, letters: false });
@@ -88,6 +89,7 @@ export async function reader(sheet) {
     const drawn = await source.page(number);
     if (closed || wanted !== number) return; // turned again while this page was being drawn
     canvas = drawn;
+    shown = wanted;
     paper.replaceChildren(canvas);
     $("#stage").scrollTop = 0;
     sheet.lastPage = number;
@@ -96,9 +98,8 @@ export async function reader(sheet) {
   }
 
   /** Reads the page the first time that colours or letters are wanted. */
-  async function readPage() {
-    if (marksByPage.has(number)) return marksByPage.get(number);
-    const page = number;
+  async function readPage(page) {
+    if (marksByPage.has(page)) return marksByPage.get(page);
     paper.classList.add("reading");
     let result = { marks: [], key: 0 };
     try {
@@ -118,9 +119,9 @@ export async function reader(sheet) {
     $("#colours").setAttribute("aria-pressed", help.colours);
     $("#letters").setAttribute("aria-pressed", help.letters);
     paper.querySelectorAll("svg").forEach((layer) => layer.remove());
-    if (!help.colours && !help.letters) return;
-    const page = number;
-    const { marks, key } = await readPage();
+    if (shown !== number || (!help.colours && !help.letters)) return;
+    const page = shown;
+    const { marks, key } = await readPage(page);
     if (closed || page !== number) return;
     paper.querySelectorAll("svg").forEach((layer) => layer.remove());
     const layer = (name, content) =>

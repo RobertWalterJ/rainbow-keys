@@ -1,6 +1,6 @@
 /** Starts the app. */
 import "./install.js";
-import { onSaveFail, state } from "./state.js";
+import { onSaveFail, followOtherWindows, state } from "./state.js";
 import { over, close, toast } from "./ui.js";
 import { Sound } from "./audio/sound.js";
 import { instrument, useInstrument } from "./music/pitch.js";
@@ -8,7 +8,8 @@ import { computerKey } from "./input.js";
 import { isLittle, pictures } from "./screens/little.js";
 import { go, startTabs, currentTab, refresh } from "./tabs.js";
 
-onSaveFail(() => toast("This browser is not keeping progress."));
+onSaveFail(() => toast("The storage of this browser is full or switched off, so nothing new is being kept."));
+followOtherWindows(() => over.hidden && refresh());
 useInstrument(state.instrument);
 Sound.voice = instrument.voice;
 startTabs();
@@ -39,21 +40,22 @@ if (window.top === window) {
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({ tab: currentTab() }));
 if (hot?.ready) hot.ready((data) => go(data?.tab));
-else go("play");
+else go("today");
 if (isLittle()) pictures(); // a child was playing last time, so open on the pictures
 
-if ("serviceWorker" in navigator && /github\.io$|localhost/.test(location.hostname)) {
+if ("serviceWorker" in navigator && /github\.io$/.test(location.hostname)) {
   keepUpToDate();
 }
 
 /**
- * Every start loads the newest files. A phone can keep the app open for days, though, so it also looks for an
- * update on coming back to the screen, and loads it on the home page only, never in the middle of a song.
+ * The app opens from its saved copy and looks for an update each time it starts or comes back to the screen.
+ * An update is loaded on the home page only, never in the middle of a song.
+ * Not on localhost, where a saved copy would hide the change that somebody is working on.
  */
 function keepUpToDate() {
   const worker = navigator.serviceWorker;
   let hasUpdate = false;
-  const load = () => hasUpdate && over.hidden && currentTab() === "play" && !Sound.mic && location.reload();
+  const load = () => hasUpdate && over.hidden && currentTab() === "today" && location.reload();
   const isFirstVisit = !worker.controller;
   worker.addEventListener("controllerchange", () => {
     hasUpdate = !isFirstVisit;

@@ -3,6 +3,7 @@ import { Sound } from "./audio/sound.js";
 import { toast } from "./ui.js";
 import { state, save } from "./state.js";
 import { instrument } from "./music/pitch.js";
+import { focus } from "./focus.js";
 import { expected, nearestNote, nearestBar } from "./audio/hearing.js";
 
 export const input = { onNote: null, hear: null };
@@ -43,27 +44,50 @@ export function startListening() {
   }, hearing);
 }
 
-export async function toggleMic(btn) {
+/** The Hear me button. */
+export async function toggleMic() {
+  if (Sound.starting) return; // a double tap must not ask twice
   if (Sound.mic) {
-    Sound.mic.stop();
+    Sound.stopListening();
     remember(false);
-    btn.setAttribute("aria-pressed", false);
     return;
   }
   try {
     await startListening();
     remember(true);
-    btn.setAttribute("aria-pressed", true);
     const untaught = instrument.range && !taught();
     toast(
       untaught
-        ? `Listening. If it mishears, teach it how your ${instrument.name} sounds, in Grown-ups.`
+        ? `Listening. If it mishears, teach it how your ${instrument.name} sounds: Today, then Help.`
         : instrument.listening,
     );
-  } catch {
-    toast("The microphone is blocked. Allow it in the browser settings for this site.");
+  } catch (error) {
+    if (error.name === "AbortError") return; // the page was closed first
+    toast(
+      "The app may not use the microphone yet. Allow it for this site in your browser settings, then try again.",
+    );
   }
 }
+
+// The button always tells the truth, whatever turned the microphone on or off.
+addEventListener("rainbowkeys:listening", () =>
+  document.querySelector("#mic")?.setAttribute("aria-pressed", Boolean(Sound.mic)),
+);
+addEventListener("rainbowkeys:lost", () => toast("The microphone was disconnected. Tap Hear me to go on."));
+
+// Nothing is heard or hummed while the app is out of sight.
+let pausedListening = false;
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    pausedListening = Boolean(Sound.mic);
+    Sound.stopListening();
+    if (Sound.humming) Sound.hum(0);
+  } else if (pausedListening) {
+    pausedListening = false;
+    if (focus() === "toy" && state.listening) startListening().catch(() => {});
+  }
+});
+
 const MIC =
   '<svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3Zm-6 8a6 6 0 0 0 12 0m-6 6v4"/></svg>';
 

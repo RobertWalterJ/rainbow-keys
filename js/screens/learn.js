@@ -19,7 +19,7 @@ export function learnScreen() {
   if (open === null || offered !== carryOn) open = nx?.st.id ?? "";
   carryOn = offered;
   const total = STAGES.reduce((a, s) => a + s.acts.reduce((b, _, i) => b + got(actId(s, i)), 0), 0);
-  view.innerHTML = `<div class="head"><div class="wrap"><h1>Learn</h1><p>Five minutes is plenty. Stop while it is still fun.</p><div class="rowf">${nx ? `<button class="btn go" id="cont">${I.play}${esc(actName(nx.st.acts[nx.i]))}</button>` : ""}${d.length >= 3 ? `<button class="btn" id="warm">Warm-up: ${Math.min(8, d.length)} notes</button>` : ""}${total ? `<b class="f">${total} ${total === 1 ? "star" : "stars"} so far</b>` : ""}</div></div></div>
+  view.innerHTML = `<div class="head"><div class="wrap"><h1>Learn</h1><p>A few minutes a day does more than an hour on Sunday.</p><div class="rowf">${nx ? `<button class="btn go" id="cont">${I.play}${esc(actName(nx.st.acts[nx.i]))}</button>` : ""}${d.length >= 3 ? `<button class="btn" id="warm">Warm-up: ${Math.min(8, d.length)} notes</button>` : ""}${total ? `<b class="f">${total} ${total === 1 ? "star" : "stars"} so far</b>` : ""}</div></div></div>
     <div class="wrap path">${stages
       .map((st) => {
         const doable = st.acts.map((act, i) => [act, i]).filter(([act]) => canDo(st, act)),

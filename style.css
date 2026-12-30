@@ -1,21 +1,49 @@
 :root {
-  color-scheme: light dark;
-  --tq: light-dark(#4fc4c4, #0f4b50);
-  --tq2: light-dark(#2fa3a6, #0a3438);
-  --tq3: light-dark(#8adfdc, #1b6a6f);
-  --bg: light-dark(#fff, #0a2a2e);
-  --card: light-dark(#e9f8f7, #123c41);
-  --ink: light-dark(#0d3a40, #effcfb);
-  --soft: light-dark(#3f656a, #a9cfcf);
-  --go: light-dark(#e0471f, #ff8a5c);
-  --goink: light-dark(#fff, #2a0d02);
-  --paper: light-dark(#fff, #f4fbfa);
+  color-scheme: light;
+  --tq: #4fc4c4;
+  --tq2: #2fa3a6;
+  --tq3: #8adfdc;
+  --bg: #fff;
+  --card: #e9f8f7;
+  --ink: #0d3a40;
+  --soft: #3f656a;
+  --go: #cf3b14;
+  --goink: #fff;
+  --paper: #fff;
+  --on-tq: #06343a;
+  --on-pick: #06343a;
+  --line: #2fa3a6;
+  --rim: #0000;
+  --track: #0003;
+  --warn: #ffe3da;
   --pink: #11373c;
   --spring: cubic-bezier(0.3, 1.6, 0.5, 1);
   --sl: env(safe-area-inset-left, 0px);
   --sr: env(safe-area-inset-right, 0px);
   --st: env(safe-area-inset-top, 0px);
   --sb: env(safe-area-inset-bottom, 0px);
+}
+/* Browsers from before 2024 do not know light-dark(). They keep the light colours above. */
+@supports (color: light-dark(#000, #fff)) {
+  :root {
+    color-scheme: light dark;
+    --tq: light-dark(#4fc4c4, #0f4b50);
+    --tq2: light-dark(#2fa3a6, #0a3438);
+    --tq3: light-dark(#8adfdc, #1b6a6f);
+    --bg: light-dark(#fff, #0a2a2e);
+    --card: light-dark(#e9f8f7, #123c41);
+    --ink: light-dark(#0d3a40, #effcfb);
+    --soft: light-dark(#3f656a, #a9cfcf);
+    --go: light-dark(#cf3b14, #ff8a5c);
+    --goink: light-dark(#fff, #2a0d02);
+    --paper: light-dark(#fff, #f4fbfa);
+    --on-tq: light-dark(#06343a, #effcfb);
+    --on-pick: light-dark(#06343a, #fff);
+    --line: light-dark(#2fa3a6, #63d3d3);
+    --rim: light-dark(#0000, #ffffff80);
+    --track: light-dark(#0003, #ffffff38);
+    --warn: light-dark(#ffe3da, #5a2110);
+  }
 }
 :root[data-theme="light"] {
   color-scheme: light;
@@ -125,7 +153,7 @@ select {
 }
 .head {
   background: var(--tq);
-  color: light-dark(#06343a, #effcfb);
+  color: var(--on-tq);
 }
 .head .wrap {
   padding-block: 26px 24px;
@@ -134,7 +162,7 @@ select {
 }
 #tabs {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   background: var(--bg);
   border-top: 1px solid var(--card);
   padding: 6px max(8px, var(--sr)) calc(6px + var(--sb)) max(8px, var(--sl));
@@ -168,7 +196,7 @@ select {
 }
 #tabs [aria-current] svg {
   background: var(--tq);
-  color: light-dark(#06343a, #fff);
+  color: var(--on-pick);
 }
 
 .btn {
@@ -254,22 +282,12 @@ select {
 
 /* the piano */
 .home {
-  height: 100%;
+  grid-row: 1/-1;
   background: var(--tq);
+  color: var(--on-tq);
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-rows: auto minmax(min-content, 1fr);
   overflow: hidden auto;
-}
-.home header {
-  padding: 16px max(18px, var(--sr)) 0 max(18px, var(--sl));
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  color: light-dark(#06343a, #effcfb);
-}
-.home h1 {
-  font-size: clamp(28px, 7vw, 40px);
 }
 .toy {
   align-self: center;
@@ -293,7 +311,7 @@ select {
   border-top: 3px solid #fff7;
 }
 .toy {
-  /* what is left after the header, lid, doors and tabs */
+  /* what is left after the bar and the lid */
   --kh: clamp(104px, calc(100dvh - 360px - 32vw), 340px);
 }
 .keys {
@@ -984,7 +1002,7 @@ select {
   font:
     600 clamp(19px, 5.2vmin, 38px) / 1.35 Fredoka,
     sans-serif;
-  color: light-dark(#06343a, #effcfb);
+  color: var(--on-tq);
 }
 #words span {
   border-radius: 0.2em;
@@ -1022,7 +1040,7 @@ select {
   padding: 18px;
   height: 100%;
   background: var(--tq);
-  color: light-dark(#06343a, #effcfb);
+  color: var(--on-tq);
 }
 .card {
   width: min(56vw, 30vh, 230px);
@@ -1113,7 +1131,7 @@ select {
   background: var(--tq);
   padding: 24px;
   grid-row: 1/-1;
-  color: light-dark(#06343a, #effcfb);
+  color: var(--on-tq);
 }
 .win .stars svg {
   width: 84px;
@@ -1145,7 +1163,7 @@ select {
   font-weight: 700;
 }
 .err {
-  background: light-dark(#ffe3da, #5a2110);
+  background: var(--warn);
   padding: 13px 16px;
   border-radius: 16px;
 }
@@ -1276,6 +1294,15 @@ select {
   z-index: 9;
   max-width: 88vw;
   text-align: center;
+}
+#toast button {
+  min-height: 44px;
+  margin: -10px -8px -10px 6px;
+  padding: 0 12px;
+  text-decoration: underline;
+}
+#toast.on button {
+  pointer-events: auto;
 }
 #toast.on {
   opacity: 1;

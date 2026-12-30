@@ -1,7 +1,10 @@
-// Network first, saved copy when offline. Only ever touches this app's own caches,
-// because every app on the same github.io address shares one store.
+// Every version of the app is saved whole and served from that copy, so it opens at once, works offline, and is
+// never half old and half new. The browser looks for a changed sw.js at each start: the new version is saved
+// beside the old one, then takes over. Only ever touches this app's own caches, because every app on the same
+// github.io address shares one store.
 const PREFIX = "rainbowkeys-";
-const OWN = PREFIX + "v18"; // change this number whenever a file is added, moved or removed
+const OWN = PREFIX + "v19"; // change this number with every update, or nobody will receive it
+const READER = PREFIX + "pdfjs-3.11.174"; // large, so kept through updates; change it with the library
 
 // The manifest is left out on purpose: a stale copy can stop the app from installing.
 const SHELL = [
@@ -12,10 +15,12 @@ const SHELL = [
   "icons/logo.svg",
   "css/editor.css",
   "css/explore.css",
+  "css/fonts.css",
   "css/little.css",
   "css/playground.css",
   "css/reader.css",
   "css/sideways.css",
+  "css/today.css",
   "css/toys.css",
   "js/audio/hearing.js",
   "js/audio/note-tracker.js",
@@ -28,12 +33,16 @@ const SHELL = [
   "js/data/lyrics.js",
   "js/data/songs.js",
   "js/data/stages.js",
+  "js/data/weeks.js",
   "js/draw/keyboard.js",
   "js/draw/lid.js",
   "js/draw/notation.js",
   "js/draw/stars.js",
+  "js/draw/tiles.js",
   "js/draw/timeline.js",
+  "js/draw/wave.js",
   "js/finder.js",
+  "js/focus.js",
   "js/input.js",
   "js/install.js",
   "js/library.js",
@@ -54,6 +63,7 @@ const SHELL = [
   "js/music/theory.js",
   "js/music/timing.js",
   "js/music/title.js",
+  "js/music/valid.js",
   "js/progress.js",
   "js/screens/beat.js",
   "js/screens/chart.js",
@@ -65,7 +75,7 @@ const SHELL = [
   "js/screens/import.js",
   "js/screens/learn.js",
   "js/screens/little.js",
-  "js/screens/piano.js",
+  "js/screens/moment.js",
   "js/screens/player.js",
   "js/screens/playground.js",
   "js/screens/pulse.js",
@@ -73,6 +83,8 @@ const SHELL = [
   "js/screens/scale.js",
   "js/screens/scanner.js",
   "js/screens/songs.js",
+  "js/screens/today.js",
+  "js/screens/toy.js",
   "js/screens/tuner.js",
   "js/sheets.js",
   "js/state.js",
@@ -91,6 +103,8 @@ const SHELL = [
   "sounds/kalimba/76.mp3",
   "sounds/kalimba/81.mp3",
   "sounds/kalimba/86.mp3",
+  "vendor/font-fredoka/fredoka.woff2",
+  "vendor/font-nunito/nunito.woff2",
 ];
 
 self.addEventListener("install", (event) => {
@@ -105,7 +119,7 @@ self.addEventListener("install", (event) => {
 });
 
 self.addEventListener("activate", (event) => {
-  const isOld = (name) => name.startsWith(PREFIX) && name !== OWN;
+  const isOld = (name) => name.startsWith(PREFIX) && name !== OWN && name !== READER;
   event.waitUntil(
     caches
       .keys()
@@ -114,30 +128,24 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-const isFont = (url) => /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
+/** Saved copy first. Anything else comes from the internet, and PDF.js is saved on its first use. */
+async function answer(request) {
+  const own = await caches.open(OWN);
+  const page = request.mode === "navigate" ? "./" : request;
+  const saved = await own.match(page, { ignoreSearch: true });
+  if (saved) return saved;
+  if (!request.url.includes("/vendor/pdfjs/")) return fetch(request);
+  const reader = await caches.open(READER);
+  const kept = await reader.match(request, { ignoreSearch: true });
+  if (kept) return kept;
+  const response = await fetch(request);
+  if (response.ok) await reader.put(request, response.clone());
+  return response;
+}
 
 self.addEventListener("fetch", (event) => {
   const { request } = event;
-  const url = new URL(request.url);
-  const outside = isFont(url);
-  const inside = url.href.startsWith(self.registration.scope) && !url.pathname.endsWith(".webmanifest");
-  if (request.method !== "GET" || !(inside || outside)) return;
-  // The browser keeps its own copies for ten minutes. Without "no-cache" (ask whether the file has changed),
-  // an update could show new pages with old styles.
-  const newest =
-    inside && request.mode !== "navigate" ? new Request(request, { cache: "no-cache" }) : request;
-  event.respondWith(
-    fetch(newest)
-      .then((response) => {
-        if (response.ok || response.type === "opaque") {
-          const copy = response.clone();
-          event.waitUntil(caches.open(OWN).then((cache) => cache.put(request, copy)));
-        }
-        return response;
-      })
-      .catch(async () => {
-        const cache = await caches.open(OWN);
-        return (await cache.match(request, { ignoreSearch: inside })) || Response.error();
-      }),
-  );
+  const inside = request.url.startsWith(self.registration.scope);
+  if (request.method !== "GET" || !inside || request.url.endsWith(".webmanifest")) return;
+  event.respondWith(answer(request));
 });

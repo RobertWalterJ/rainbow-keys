@@ -70,6 +70,7 @@ const GAMES = {
       { key: 1, word: "Small step", hint: "semitone", picture: PICTURES.semitone },
       { key: 2, word: "Big step", hint: "tone", picture: PICTURES.tone },
     ],
+    tip: "You will hear two notes. A small step is a semitone, the very next key. A big step is a tone, with one key in between.",
     play: (clock, key, root) => playNotes(clock, root, key),
   },
   mood: {
@@ -79,6 +80,7 @@ const GAMES = {
       { key: "Major", word: "Major", hint: "bright", picture: PICTURES.sun },
       { key: "Minor", word: "Minor", hint: "dark", picture: PICTURES.moon },
     ],
+    tip: "You will hear three notes, then all of them together. Only the middle one differs: in a minor chord it is a semitone lower.",
     play: (clock, key, root) => playChord(clock, root, chordSteps(key)),
   },
   meter: {
@@ -88,6 +90,7 @@ const GAMES = {
       { key: 2, word: "Twos", hint: "march", picture: PICTURES.twos },
       { key: 3, word: "Threes", hint: "waltz", picture: PICTURES.threes },
     ],
+    tip: "Find the strong beat and count until it comes again. Swaying helps.",
     play: (clock, key) => playMeter(key),
   },
   intervals: {
@@ -104,6 +107,7 @@ const GAMES = {
           picture: intervalPicture(interval.size),
           like: interval.like,
         })),
+    tip: "The distance between two notes is called an interval. Sing both notes and think of a song that starts that way.",
     play: (clock, key, root) => playNotes(clock, root, key),
   },
 };
@@ -128,15 +132,19 @@ export function earGame(options) {
   let locked = false;
   let previous = null;
 
-  show(`<div class="xp ear">${bar(options.title || game.title)}
+  show(
+    `<div class="xp ear">${bar(options.title || game.title)}
     <div class="sfield">
       <div class="dots" id="d"></div>
       <h1>${game.ask}</h1>
+      <p class="tip soft">${game.tip}</p>
       <button class="btn" id="rep">Hear it again</button>
       <p class="status f" id="status" role="status"></p>
     </div>
     <div class="answers" id="answers"></div>
-  </div>`);
+  </div>`,
+    "screen",
+  );
   const clock = timers();
   whenClosed(clock.clear);
 

@@ -13,9 +13,7 @@ function loadScript(name) {
     script.onerror = () => {
       script.remove();
       // PDF.js is not saved with the rest of the app: it is large, and most people never need it.
-      reject(
-        Error("Reading a PDF needs the internet the first time, and after an update. A photo works offline."),
-      );
+      reject(Error("Reading a PDF needs the internet the first time. A photo works offline."));
     };
     document.head.append(script);
   });
@@ -23,8 +21,8 @@ function loadScript(name) {
 
 async function pdfLibrary() {
   if (!window.pdfjsLib) await loadScript("pdf.min.js");
-  // Loading the worker as an ordinary script too means both files are saved on the first use.
-  if (!window.pdfjsWorker) await loadScript("pdf.worker.min.js");
+  // The heavy work happens beside the page, so that the app keeps answering.
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc = new URL("pdf.worker.min.js", PDF_JS).href;
   return window.pdfjsLib;
 }
 
@@ -48,8 +46,14 @@ export async function openPicture(file) {
   const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
   if (isPdf) {
     const library = await pdfLibrary();
-    const document = await library.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false })
-      .promise;
+    const data = await file.arrayBuffer();
+    const document = await library.getDocument({ data, isEvalSupported: false }).promise.catch((error) => {
+      throw Error(
+        error.name === "PasswordException"
+          ? "This PDF is locked with a password. Save a copy without one, then add that."
+          : "This PDF could not be opened. The file may be damaged. A photo of the page works too.",
+      );
+    });
     return { pages: document.numPages, page: (number) => drawPdfPage(document, number) };
   }
   let bitmap;

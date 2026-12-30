@@ -96,7 +96,7 @@ function showList() {
     ? (typed
         ? groupHTML(songs.length === 1 ? "1 song" : `${songs.length} songs`, songs)
         : groupsHTML(songs)) + note
-    : `<p>${typed ? "No song like that yet. Try fewer letters, or tap Add music." : NOTHING[filter.id] || "No songs here for this toy."}</p>`;
+    : `<p>${typed ? "No song by that name yet. Try fewer letters, or tap Add music to bring in your own." : NOTHING[filter.id] || "No songs here for this toy."}</p>`;
 }
 
 async function showSheets() {

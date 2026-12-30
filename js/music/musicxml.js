@@ -143,6 +143,8 @@ export function parseMusicXML(text) {
   return songs.map(markPhrases);
 }
 
+const LARGEST_SCORE = 20e6; // bytes, unpacked
+
 /**
  * Takes the score out of a compressed .mxl file.
  *
@@ -152,7 +154,8 @@ export function parseMusicXML(text) {
 export async function unzipMXL(buffer) {
   let files;
   try {
-    files = unzipSync(new Uint8Array(buffer));
+    // A small file can hide a huge one, so anything too large to be a score is left packed.
+    files = unzipSync(new Uint8Array(buffer), { filter: (file) => file.originalSize < LARGEST_SCORE });
   } catch {
     throw Error("This .mxl file could not be opened.");
   }

@@ -6,7 +6,7 @@
  */
 import { state } from "./state.js";
 import { Sound } from "./audio/sound.js";
-import { calm } from "./ui.js";
+import { calm, over } from "./ui.js";
 import { cv, nameOf, instrument } from "./music/pitch.js";
 import { leftToRight } from "./data/instruments.js";
 
@@ -64,7 +64,8 @@ export function pointToy(midi) {
 }
 
 /**
- * Shows what to do whenever nothing has happened for a while.
+ * Shows what to do whenever nothing has happened for a while. After a few goes the hand stops and the screen
+ * grows dark and still: whoever is there has something better to look at. Any note or touch wakes it.
  *
  * @param {Element} stage where the hand is drawn
  * @param {() => Element} target what the hand should press; looked up each time, because it can change
@@ -74,10 +75,17 @@ export function pointToy(midi) {
 export function showHow(stage, target, pressed) {
   const FIRST_WAIT = 2200;
   const NEXT_WAIT = 6500;
+  const MOST_GOES = 3;
+  let goes = 0;
   let timer;
   let hand;
 
   const demonstrate = () => {
+    if (goes++ >= MOST_GOES) {
+      over.classList.add("resting");
+      stopTalking();
+      return;
+    }
     const element = target();
     if (!stage.isConnected || !element) return;
     const box = element.getBoundingClientRect();
@@ -123,7 +131,11 @@ export function showHow(stage, target, pressed) {
   };
   wait(FIRST_WAIT);
   return {
-    seen: () => wait(NEXT_WAIT),
+    seen: () => {
+      goes = 0;
+      over.classList.remove("resting");
+      wait(NEXT_WAIT);
+    },
     stop: () => {
       clearTimeout(timer);
       hand?.remove();

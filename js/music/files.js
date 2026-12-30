@@ -2,6 +2,7 @@
 import { parseABC } from "./abc.js";
 import { parseMusicXML, unzipMXL } from "./musicxml.js";
 import { parseMIDI } from "./midi.js";
+import { playableParts } from "./valid.js";
 
 /** True for photos and PDFs, which go to the scanner. */
 export const isPicture = (file) =>
@@ -23,5 +24,5 @@ export async function readMusicFile(file) {
   parts.forEach((p) => {
     if (p.title === "Untitled") p.title = name;
   });
-  return parts;
+  return playableParts(parts);
 }

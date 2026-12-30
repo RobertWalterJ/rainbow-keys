@@ -37,21 +37,28 @@ They are plain data in `js/music/theory.js`, with a comment on each field. For m
 
 Stages are in `js/data/stages.js`. Add one new idea at a time and keep using the old ones.
 
+## Add a week
+
+`js/data/weeks.js` pairs a song with a way to play together and a small sound experiment. Keep what to do and what to say short enough to read at a glance, and give the idea its proper name in bold. Tests check both, and that the song fits every toy.
+
 ## Rules the design follows
+
+The rules for attention and for writing are in [CLAUDE.md](CLAUDE.md). In short: every page says where the eyes belong (the screen, the toy or each other), and the screen steps back when it is not the place to look.
 
 1. A child's screen needs no reading: colour, shape, sound, one job at a time.
 2. The piano is the interface. Colours and order on screen match the real keys.
 3. Every touch answers at once. Wrong keys still make music, and nothing buzzes, locks or times out.
 4. Notation is drawn the standard way. Letters go under a note, never inside its head.
-5. No accounts, adverts, tracking or streaks.
-6. Touch targets are at least 44 pixels. Check phone and landscape sizes, light and dark, and reduced motion.
+5. Colour is never the only sign. Every colour has its letter, shape or place too.
+6. No accounts, adverts, tracking or streaks.
+7. Touch targets are at least 44 pixels. Check phone and landscape sizes, light and dark, and reduced motion.
 
 ## Code
 
 - Plain JavaScript modules, HTML and CSS. No framework and no build step. Please keep it that way.
 - Use clear names and small functions, with a comment where the reason is not obvious.
 - Run `npm install` once, then `npm run format` and `npm test` before you send a change.
-- When you add, move or remove a file, update the list in `sw.js` and raise its version number. A test checks the list.
+- Raise the version number in `sw.js` with every change, because the app is served from its saved copy. When you add, move or remove a file, update the list there too. A test checks the list.
 
 ## Libraries
 

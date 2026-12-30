@@ -8,19 +8,22 @@
       content="Rainbow Keys is a piano learning app for a 25-key toy piano with rainbow-coloured keys. Play an on-screen copy of the piano, follow falling stars, colour blocks or coloured sheet music, work through a ten-stage learning path, and import MusicXML, MIDI or ABC tunes. Turquoise, rounded and toy-like; also known as a colour-coded piano tutor or sheet music companion."
     />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <!-- Only files that come with the app may run or load. blob: is for the confetti's helper and for pictures. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
     <meta name="theme-color" content="#4fc4c4" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" href="icons/logo.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="icons/icon-192.png" />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="stylesheet" href="css/fonts.css" />
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="css/explore.css" />
     <link rel="stylesheet" href="css/little.css" />
     <link rel="stylesheet" href="css/editor.css" />
     <link rel="stylesheet" href="css/reader.css" />
+    <link rel="stylesheet" href="css/today.css" />
     <link rel="stylesheet" href="css/toys.css" />
     <link rel="stylesheet" href="css/playground.css" />
     <link rel="stylesheet" href="css/sideways.css" />
@@ -29,19 +32,12 @@
     <div id="app">
       <main id="view" tabindex="-1"></main>
       <nav id="tabs" aria-label="Main">
-        <button id="tab-play" data-tab="play">
+        <button id="tab-today" data-tab="today">
           <svg viewBox="0 0 24 24">
             <path
-              d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm5 0v8m6-8v8M9 13v6m6-6v6"
+              d="M12 7.500a4.500 4.500 0 1 1 0 9 4.500 4.500 0 0 1 0-9ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.400 1.400m11.200 11.200L19 19M19 5l-1.400 1.400M6.400 17.600 5 19"
             /></svg
-          >Piano
-        </button>
-        <button id="tab-learn" data-tab="learn">
-          <svg viewBox="0 0 24 24">
-            <path
-              d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1L3.200 9.400l6.100-.8Z"
-            /></svg
-          >Learn
+          >Today
         </button>
         <button id="tab-songs" data-tab="songs">
           <svg viewBox="0 0 24 24">
@@ -50,17 +46,17 @@
             /></svg
           >Songs
         </button>
+        <button id="tab-learn" data-tab="learn">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1L3.200 9.400l6.100-.8Z"
+            /></svg
+          >Learn
+        </button>
         <button id="tab-explore" data-tab="explore">
           <svg viewBox="0 0 24 24">
             <path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18Zm4 5-2.500 5.500L8 16l2.500-5.500Z" /></svg
           >Explore
-        </button>
-        <button id="tab-guide" data-tab="guide">
-          <svg viewBox="0 0 24 24">
-            <path
-              d="M12 6.500C10 5 7 4.500 3 5v13c4-.5 7 0 9 1.500 2-1.500 5-2 9-1.500V5c-4-.5-7 0-9 1.500Zm0 0v13"
-            /></svg
-          >Grown-ups
         </button>
       </nav>
     </div>

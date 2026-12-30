@@ -38,7 +38,8 @@ export function chart() {
   const up = WHITES.slice(0, 8),
     hi = WHITES.slice(7),
     bl = Array.from({ length: 25 }, (_, i) => LOW + i).filter(isBlack);
-  show(`<div class="sheet">${bar("All the notation")}<div class="wrap guide" style="max-width:980px;gap:30px">
+  show(
+    `<div class="sheet">${bar("All the notation")}<div class="wrap guide" style="max-width:980px;gap:30px">
   ${sec(
     "How long a note lasts",
     "A solid oval is short. An open oval is long. The stem and tail do the rest.",
@@ -129,5 +130,7 @@ export function chart() {
     ],
     "w",
   )}
-  </div></div>`);
+  </div></div>`,
+    "screen",
+  );
 }

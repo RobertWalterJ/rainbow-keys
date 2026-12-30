@@ -10,14 +10,19 @@ On a phone, open the link in Chrome and choose **Add to Home screen**. After the
 
 ## What it does
 
-- **Little ones:** screens for about one to three years old, with nothing to read and no wrong answers. A voice and a waving hand show what to do. The phone listens to the real piano and answers with stars.
+- **Today:** one song for the week, one way to play it with your child, and one small experiment in why things sound different. Read it, then put the phone down.
 - **Learn:** a path of small steps, from two notes to reading both clefs on a grand staff. Colour and letter help fades as reading grows.
 - **Three toys:** the piano, a Fisher-Price xylophone and a 17-key kalimba in C. Songs, colours and lessons follow the toy you choose, and the app can be taught how yours is tuned.
 - **Songs:** 73 public-domain and traditional tunes: nursery rhymes, folk songs, famous pieces and Christmas carols, with words to sing along to. The app waits for each note, plays it for you, or plays along with you.
 - **Explore:** scales and modes from major to Dorian to Hijaz, time signatures, tempo, rhythm patterns and ear training.
+- **Star games:** for a child of about one to three with a grown-up, for now and then. Nothing to read and no wrong answers. The phone listens to the real toy and answers with stars, and goes dark when nobody is playing.
 - **Sheet music reader:** keep PDFs and photos in the app, turn pages, and colour the printed notes or add letters without changing the page.
 - **Add music:** scan a photo or PDF of printed sheet music, open MusicXML, MIDI or ABC, or play a tune in and edit it.
 - **Hears you play:** through the phone's microphone, or a USB or Bluetooth MIDI keyboard.
+
+## Where to look
+
+The app is built around one question: where should your eyes be right now? When you learn a song, on the music and the toy, so the controls tuck away once the app is listening. When you play with your child, on each other, so the page turns dark and the phone may sleep. The rules are in [CLAUDE.md](CLAUDE.md) and `js/focus.js`.
 
 There are no accounts, adverts, tracking or purchases. Your music, pictures and sound stay on your device.
 
@@ -43,6 +48,7 @@ npm test         # Node 20 or newer
 | Folder                       | What is there                                                                    |
 | ---------------------------- | -------------------------------------------------------------------------------- |
 | `js/main.js`, `tabs.js`      | Start-up and the bottom tabs                                                     |
+| `js/focus.js`                | Where the eyes belong on each page, and how the app steps back                   |
 | `js/screens/`                | One file for each screen or game                                                 |
 | `js/music/`                  | Pitch names, scales, file readers, the scanner. No page code, so easy to test    |
 | `js/draw/`                   | The keyboard, notation, piano lid and stars, drawn as SVG and HTML               |
@@ -67,6 +73,7 @@ The app includes these libraries, each with its licence beside it in [vendor/](v
 - [Fuse.js](https://www.fusejs.io/) (Apache-2.0), to search the songs
 - [Tonal](https://github.com/tonaljs/tonal) (MIT), to name the chords that are played
 - [canvas-confetti](https://github.com/catdad/canvas-confetti) (ISC), for the stars
+- [Fredoka](https://github.com/hafontia/Fredoka-One) and [Nunito](https://github.com/googlefonts/nunito) (OFL-1.1), the typefaces
 - [PDF.js](https://mozilla.github.io/pdf.js/) by Mozilla (Apache 2.0), loaded only when you open a PDF
 
 This is a home-made project. It is not connected with, or endorsed by, LeapFrog.

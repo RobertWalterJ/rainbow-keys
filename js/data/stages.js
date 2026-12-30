@@ -9,7 +9,7 @@ export const STAGES = [
     t: "Two friendly notes",
     sub: "G and E",
     set: n("EG"),
-    why: 'This is the sing-song of "Rain, rain, go away" and "Ring around the rosie". Children can usually sing these two notes before any others, so the ear leads and the fingers follow.',
+    why: "Two notes make the falling call of Rain, rain, go away, and many playground chants are built on the same pair. Your ear may know them before your fingers do. Sing each note's name as you press it: that ties the sound to the key.",
     acts: [
       ["find", "Find the colour", "colour"],
       ["echo", "Copy me", 2],
@@ -21,9 +21,9 @@ export const STAGES = [
     t: "Three steps down",
     sub: "E, D, C",
     set: n("CDE"),
-    why: 'Notes next door to each other feel like stairs. Say "down, down, down" as the hand moves left, and "up" as it moves right.',
+    why: "Notes that sit side by side move by step, like stairs. Sing down, down, down as your hand moves left, and up as it moves right. Hearing which way a tune is going is the first skill of reading music.",
     kalimba: {
-      why: 'Notes next door to each other feel like stairs. On the kalimba the bottom step is the long key in the middle, and the thumbs take turns: right, left, middle for E, D, C. Say "down, down, down".',
+      why: "Notes that follow each other in the scale move by step, like stairs. On the kalimba the bottom stair is the long key in the middle, and your thumbs take turns: right, left, middle for E, D, C. Sing down, down, down as you go.",
     },
     acts: [
       ["find", "Find the colour", "colour"],
@@ -36,7 +36,7 @@ export const STAGES = [
     t: "Long and short",
     sub: "Rhythm words",
     set: n("CDE"),
-    why: "Rhythm lives in the body first. Say the words, clap them, then tap them: ta is one beat, ti-ti is two quick ones, ta-a is held for two.",
+    why: "Rhythm is the pattern of long and short sounds over a steady beat. Say it, then clap it, then tap it. Ta lasts one beat, ti-ti is two quick sounds in one beat, and ta-a is held for two.",
     acts: [
       ["rhythm", "Tap the rhythm", 1],
       ["rhythm", "Trickier rhythms", 2],
@@ -48,14 +48,14 @@ export const STAGES = [
     t: "A home for five fingers",
     sub: "C to G",
     set: n("CDEFG"),
-    why: "Thumb on C, one finger for each key. The hand can stay still, so attention is free for the tune. Prompts now show the letter without its colour.",
+    why: "Put your thumb on C and rest one finger on each key up to G. Your hand no longer has to travel, so your attention can go to the tune. The cards now show letters without colours, because letters are what written music is named by.",
     xylophone: {
       t: "Five bars in a row",
-      why: "The five longest bars, from purple to yellow. Hold the mallet loosely, near the end, and let it bounce. Prompts now show the letter without its colour.",
+      why: "These are the five longest bars, from purple to yellow. Hold the mallet loosely near its end and let it bounce off, so that the bar is free to ring. The cards now show letters without colours.",
     },
     kalimba: {
       t: "Five keys in the middle",
-      why: "C is the long key in the middle. D and F are to its left, E and G to its right, so the thumbs take turns all the way up. Prompts now show the letter without its colour.",
+      why: "C is the long key in the middle. D and F lie to its left, and E and G to its right, so your thumbs take turns all the way up. The cards now show letters without colours.",
     },
     acts: [
       ["find", "Find the letter", "letter"],
@@ -69,12 +69,12 @@ export const STAGES = [
     t: "Reach for A",
     sub: "C to A",
     set: n("CDEFGA"),
-    why: "The first stretch out of home position, and the first jump: Twinkle leaps from C to G.",
+    why: "A lies one key beyond your five fingers, so your hand must open to reach it. You also meet your first leap: Twinkle jumps from C up to G. When a tune skips over keys like this, musicians say it leaps.",
     xylophone: {
-      why: "One more bar, and the first jump: Twinkle leaps from C to G, over three bars in between.",
+      why: "You add one more bar and meet your first leap: Twinkle jumps from C up to G, over the three bars in between. When a tune skips over notes like this, musicians say it leaps.",
     },
     kalimba: {
-      why: "One more key on the left, and the first jump: Twinkle leaps from C to G, both on the right thumb.",
+      why: "You add one more key on the left and meet your first leap: Twinkle jumps from C up to G, both with the right thumb. When a tune skips over notes like this, musicians say it leaps.",
     },
     acts: [
       ["find", "Find the letter", "letter"],
@@ -88,7 +88,7 @@ export const STAGES = [
     t: "Notes climb the ladder",
     sub: "Real notation, in colour",
     set: n("CDEFG"),
-    why: "The same colours and letters now sit on the five lines of real music. Your child already knows the tune, so the only new thing is where the notes live.",
+    why: "This is a staff: five lines, and the spaces between them. The higher a note sits, the higher it sounds. You already know these tunes, keys and colours, so there is only one new thing to learn: where each note lives.",
     acts: [
       ["find", "Read the note", "cstaff"],
       ["song", "mary", "staff", 1, 1],
@@ -100,9 +100,9 @@ export const STAGES = [
     t: "Letters step back",
     sub: "C to high C",
     set: n("CDEFGABc"),
-    why: "The letters come off and the colours stay. Less help each time is what turns copying into reading.",
+    why: "The letters go and the colours stay. If you hesitate, find a note you are sure of and count the steps from there. That is what practised readers do, only faster.",
     xylophone: {
-      why: "The two shortest bars complete the row. The longest and the shortest are both called C. The letters come off and the colours stay: less help each time is what turns copying into reading.",
+      why: "The two shortest bars complete the row, and both its ends are called C. On the page the letters go and the colours stay. If you hesitate, find a note you are sure of and count the steps from there.",
     },
     acts: [
       ["find", "Read the note", "cstaff"],
@@ -115,9 +115,9 @@ export const STAGES = [
     t: "The second octave",
     sub: "High C to high C",
     set: n("GABcdefgabq"),
-    why: "The colours repeat because the notes do. Play both red Cs together and listen: the same note, one higher.",
+    why: "Play the red C in the middle, then the red C at the end. The second one shakes exactly twice as fast, and our ears hear the two as the same note, higher up. That distance is an octave, and it is why the colours start again.",
     kalimba: {
-      why: "The letters come round again further out. Play two Cs together and listen: the same note, one higher.",
+      why: "Play a C, then the next C further out. The second one shakes exactly twice as fast, and our ears hear the two as the same note, higher up. That distance is an octave, and it is why the letters start again.",
     },
     acts: [
       ["find", "Read the note", "cstaff"],
@@ -130,7 +130,7 @@ export const STAGES = [
     t: "Colours step back",
     sub: "Black notes on the page",
     set: n("CDEFGAB"),
-    why: "Plain notation, with letters still under the notes, then without. If it gets shaky, turn a helper back on for a day. That is normal.",
+    why: "This is music as it is usually printed. The letters help for one more song, and then they go too. If it feels shaky, turn a helper back on for a day or two. That is part of learning to read, not a step back.",
     acts: [
       ["find", "Read the note", "staff"],
       ["song", "ode", "staff", 0, 1],
@@ -143,7 +143,7 @@ export const STAGES = [
     t: "The black keys",
     sub: "Sharps and flats",
     set: [66, 68, 70, 61, 63],
-    why: "A sharp is the black key just to the right. Two famous pieces need only two or three of them.",
+    why: "The black keys fill the gaps between the coloured ones. A sharp (♯) means the very next key to the right, and a flat (♭) means the very next key to the left. Two famous pieces here need only two or three of them.",
     acts: [
       ["find", "Find the black key", "letter"],
       ["song", "minuet", "staff", 1, 1],
@@ -155,7 +155,7 @@ export const STAGES = [
     t: "The left hand's clef",
     sub: "Bass clef, C to G",
     set: n("CDEFG"),
-    why: "Real piano music has a second staff for the left hand. Its clef has two dots, and they sit on either side of the F line. The keys, names and colours are old friends: only their place on the lines is new. Use the left hand on the left half of the piano.",
+    why: "Low notes would need many extra lines under the staff, so they have a staff of their own. Its sign is the bass clef, and the two dots sit on either side of the line for F. Play these on the left half of the piano, with your left hand.",
     acts: [
       ["find", "Read the left hand", "cbstaff"],
       ["song", "buns", "staff", 1, 1, "bass"],
@@ -167,7 +167,7 @@ export const STAGES = [
     t: "Left hand, less help",
     sub: "Bass clef up to middle C",
     set: n("CDEFGABc"),
-    why: "The letters come off, then the colours, just as they did for the right hand. The middle red key is middle C. In this clef it floats on its own short line above the staff.",
+    why: "The same steps as before: first the letters go, then the colours. The middle red key is middle C. In this clef it sits just above the staff, on a short line of its own called a ledger line.",
     acts: [
       ["find", "Read the left hand", "cbstaff"],
       ["song", "ode", "staff", 1, 0, "bass"],
@@ -180,7 +180,7 @@ export const STAGES = [
     t: "Two staves, two hands",
     sub: "The grand staff",
     set: n("FGABcdefg"),
-    why: "This is how piano music looks everywhere. The left hand reads the lower staff and the right hand reads the upper one, with middle C in between. Here the hands take turns to share one tune, a single key at a time.",
+    why: "Piano music joins two staves with a brace. The right hand reads the upper one and the left hand reads the lower one, with middle C between them. Here your hands take turns to share one tune, one key at a time.",
     acts: [
       ["find", "Which hand?", "cgstaff"],
       ["song", "farm", "staff", 1, 1, "grand"],
@@ -192,12 +192,12 @@ export const STAGES = [
     t: "The major recipe",
     sub: "Tone, tone, semitone",
     set: n("CDEFGABc"),
-    why: "A scale is a pattern of steps, not a list of notes. Tone, tone, semitone, tone, tone, tone, semitone. Start on C and it is all coloured keys. Start on G and the same recipe needs one black key.",
+    why: "A scale is a pattern of steps, not a list of notes. A semitone is the distance to the very next key, and a tone is two semitones. The major scale goes tone, tone, semitone, tone, tone, tone, semitone. From C that is every coloured key. From G it needs one black key.",
     xylophone: {
-      why: "A scale is a pattern of steps, not a list of notes. Tone, tone, semitone, tone, tone, tone, semitone. That is exactly the xylophone, from the longest bar to the shortest.",
+      why: "A scale is a pattern of steps, not a list of notes. A tone is a big step and a semitone is half of one. The major scale goes tone, tone, semitone, tone, tone, tone, semitone, and that is your xylophone, from the longest bar to the shortest.",
     },
     kalimba: {
-      why: "A scale is a pattern of steps, not a list of notes. Tone, tone, semitone, tone, tone, tone, semitone. Start on the long key in the middle and take turns, and the kalimba plays it for you.",
+      why: "A scale is a pattern of steps, not a list of notes. A tone is a big step and a semitone is half of one. The major scale goes tone, tone, semitone, tone, tone, tone, semitone. Start on the long key in the middle, take turns, and the kalimba plays it for you.",
     },
     acts: [
       ["scale", "Walk up from C", "major", 60],
@@ -211,7 +211,7 @@ export const STAGES = [
     t: "Minor and Dorian",
     sub: "Changing the mood",
     set: n("ABcdefga"),
-    why: "The same coloured keys sound different when home moves. A to A is minor. D to D is Dorian, which is minor with a raised sixth note.",
+    why: "Keep the same coloured keys and change which one is home. From A to A you hear minor. From D to D you hear Dorian, which is minor with its sixth note raised. The notes have not changed, only the place where the tune comes to rest.",
     acts: [
       ["scale", "Walk up from A", "minor", 69],
       ["ear", "Major or minor?", "mood"],
@@ -225,7 +225,7 @@ export const STAGES = [
     t: "Feel the beat",
     sub: "Twos, threes and sixes",
     set: n("CDEFG"),
-    why: "The top number of a time signature says how many counts are in a bar. The first count is the strongest. March, waltz or swing along before tapping.",
+    why: "A time signature is the pair of numbers at the start of a piece. The top one says how many counts are in each bar. The first count of the bar is the strongest: step on it, sway to it, and only then tap.",
     acts: [
       ["beat", "March in 4", 4, 4],
       ["beat", "Waltz in 3", 3, 4],
@@ -238,7 +238,7 @@ export const STAGES = [
     t: "Music around the world",
     sub: "New scales, new rhythms",
     set: n("EFABce"),
-    why: "Every culture chooses its own steps and rhythms. Listen to recordings from each place as well: the notes are only the beginning.",
+    why: "People everywhere have built their own scales and rhythms. What you play here is a first sketch, because the way a tune is bent, decorated and timed matters as much as its notes. Look for recordings by players from each place.",
     acts: [
       ["scale", "The In scale, Japan", "in-scale", 64],
       ["song", "sakura", "staff", 1, 1],

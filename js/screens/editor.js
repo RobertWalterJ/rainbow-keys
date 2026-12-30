@@ -9,6 +9,7 @@ import { barProblems, tidySong } from "../music/check.js";
 import { staffSVG, noteSymbol } from "../draw/notation.js";
 import { keyboard } from "../draw/keyboard.js";
 import { player } from "./player.js";
+import { refresh } from "../tabs.js";
 
 const LENGTHS = [
   [4, "Whole note"],
@@ -75,7 +76,7 @@ export function editor(original, { picture } = {}) {
   const past = [];
   let playing = 0;
 
-  show(pageHTML(song, picture));
+  show(pageHTML(song, picture), "toy");
   const keys = keyboard(
     $("#kb"),
     LOW,
@@ -228,20 +229,53 @@ export function editor(original, { picture } = {}) {
     step();
   }
 
+  const hasNotes = () => song.notes.some((note) => note.m !== null);
+  const written = () => JSON.stringify([song, $("#title").value, $("#bpm").value]);
+  const before = written();
+  let finished = false;
+
+  /** Puts the song in My music, new or in place of the copy that was opened. */
+  function keep() {
+    const kept = tidySong({
+      ...structuredClone(song),
+      title: $("#title").value.trim() || "My tune",
+    });
+    kept.notes.forEach((note) => delete note.bar);
+    delete kept.fit;
+    delete kept.part;
+    const place = state.mine.findIndex((mine) => mine.id === kept.id);
+    if (place >= 0) state.mine[place] = kept;
+    else state.mine.unshift((kept.id = "my" + Date.now().toString(36)) && kept);
+    save();
+    return kept;
+  }
+
   function finishEditing() {
-    if (!song.notes.some((note) => note.m !== null)) {
+    if (!hasNotes()) {
       toast("Add a note first.");
       return;
     }
-    const finished = tidySong({ ...song, title: $("#title").value.trim() || "My tune" });
-    finished.notes.forEach((note) => delete note.bar);
-    delete finished.fit;
-    delete finished.part;
-    const place = state.mine.findIndex((mine) => mine.id === finished.id);
-    if (place >= 0) state.mine[place] = finished;
-    else state.mine.unshift((finished.id = "my" + Date.now().toString(36)) && finished);
-    save();
-    player(finished);
+    finished = true;
+    player(keep());
+  }
+
+  /** Leaving any other way keeps the work too. Undo puts back what was there. */
+  function keepOnLeaving() {
+    clearTimeout(playing);
+    if (finished || !hasNotes() || written() === before) return;
+    const old = state.mine.find((mine) => mine.id === song.id);
+    const { id } = keep();
+    setTimeout(() =>
+      toast("Kept in My music.", [
+        "Undo",
+        () => {
+          const place = state.mine.findIndex((mine) => mine.id === id);
+          state.mine.splice(place, 1, ...(old ? [old] : []));
+          save();
+          refresh();
+        },
+      ]),
+    );
   }
 
   $(".eddock").onclick = (event) => {
@@ -292,6 +326,6 @@ export function editor(original, { picture } = {}) {
     keys.flash(midi);
     enter(midi);
   };
-  whenClosed(() => clearTimeout(playing));
+  whenClosed(keepOnLeaving);
   draw();
 }

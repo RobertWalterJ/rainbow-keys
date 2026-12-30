@@ -27,10 +27,10 @@ test("vendored files match the hashes in vendor/README.md", () => {
   }
 });
 
-test("every vendored script is in the table, at the version pinned in package.json", () => {
-  const scripts = readdirSync(new URL("vendor", root), { recursive: true })
+test("every vendored script and font is in the table, at the version pinned in package.json", () => {
+  const files = readdirSync(new URL("vendor", root), { recursive: true })
     .map((path) => path.replaceAll("\\", "/"))
-    .filter((path) => path.endsWith(".js"));
-  assert.deepEqual(rows.map((row) => row.file).sort(), scripts.sort());
+    .filter((path) => /\.(js|woff2)$/.test(path));
+  assert.deepEqual(rows.map((row) => row.file).sort(), files.sort());
   for (const { library, version } of rows) assert.equal(version.split(",")[0], versions[library], library);
 });

@@ -28,29 +28,35 @@ import { SCALES, PATTERNS } from "../music/theory.js";
  * @param {string} line what was achieved (HTML)
  * @param {Function} again replays the activity
  * @param {boolean} [more] offer the next activity
+ * @param {{label: string, go: Function}} [then] what to do next, away from the screen
  */
-export function finish(id, stars, line, again, more) {
+export function finish(id, stars, line, again, more, then) {
   award(id, stars);
   Sound.win();
   navigator.vibrate?.([20, 40, 60]);
   const next = more && (actAfter(id) || nextAct());
 
-  const praise = ["", "You did it!", "Lovely playing!", "Beautiful!"][stars];
-  const forward = next
-    ? `<button class="btn go" id="nx">${I.play}Next</button>`
-    : '<button class="btn go" id="x">Done</button>';
+  const praise = ["", "A good start", "Nearly there", "You have it!"][stars];
+  const forward = then
+    ? `<button class="btn go" id="then">${esc(then.label)}</button>`
+    : next
+      ? `<button class="btn go" id="nx">${I.play}Next</button>`
+      : '<button class="btn go" id="x">Done</button>';
   // Lessons in different stages can share a name, so a new stage is named too.
   const stage =
     next && !id.startsWith(next.st.id + "-") ? `${{ ...next.st, ...next.st[instrument.id] }.t}: ` : "";
   const coming = next ? `<p class="soft">Next: ${stage}${esc(actName(next.st.acts[next.i]))}</p>` : "";
-  const stop = next ? '<button class="pill" id="x">Finish for today</button>' : "";
+  const stop =
+    next || then ? `<button class="pill" id="x">${then ? "Done" : "Finish for today"}</button>` : "";
   show(
     `<div class="win">${starRow(stars)}<h1>${praise}</h1><p>${line}</p>${coming}<div class="rowf" style="justify-content:center"><button class="btn" id="again">Again</button>${forward}</div>${stop}</div>`,
+    "screen",
   );
   confetti();
   $("#again").onclick = again;
   $("#nx")?.addEventListener("click", () => runAct(next.st, next.i));
-  ($("#nx") || $("#x")).focus({ preventScroll: true });
+  $("#then")?.addEventListener("click", then.go);
+  ($("#then") || $("#nx") || $("#x")).focus({ preventScroll: true });
 }
 
 /** Eight flash cards: the stage's new notes, with two notes from earlier stages mixed in. */
@@ -118,6 +124,10 @@ export function runAct(stage, index) {
 
 /* ---- pieces shared by the games ---- */
 
+/** Got it moves on without the app hearing anything, so it earns the first star and no more. */
+export const takenOnTrust = (heard) =>
+  `${heard ? "The app heard some of it. " : ""}To earn every star, turn on <b>Hear me</b> and let the app listen.`;
+
 /** Progress dots, with the first `done` of them filled. */
 const dotsHTML = (total, done) =>
   Array.from({ length: total }, (_, i) => `<i class="${i < done ? "y" : ""}"></i>`).join("");
@@ -146,7 +156,8 @@ function cardHTML(midi, style) {
     return `<div class="card wide ${/gstaff/.test(style) ? "tall" : ""}">${note}</div>`;
   }
   const look = style === "letter" ? "--c:#fff;--on:#0d3a40" : cv(midi);
-  return `<div class="card" style="${look}">${style === "letter" ? nameOf(midi) : ""}</div>`;
+  // A colour has a small letter too, because red and green look alike to about one boy in twelve.
+  return `<div class="card ${style}" style="${look}">${nameOf(midi)}</div>`;
 }
 
 function popCard() {
@@ -166,12 +177,14 @@ export function findGame(options) {
   let index = 0;
   let misses = 0;
   let clean = 0; // cards found on the first try
+  let unheard = 0; // cards passed with Got it, which the app has to take on trust
   let locked = false;
 
   const pitches = cards.map((card) => card[0]);
   const [low, high] = keyRange(pitches);
   show(
     `${bar(title, micBtn())}<div></div><div class="game" id="g"></div><div class="kwrap" style="padding-inline:8px"><div id="kb" style="--kh:min(26vh,190px)"></div></div><div class="dock"><div class="rowf" style="justify-content:center"><button class="btn" id="hearit">${I.ear}Hear it</button><button class="btn" id="gotit">${I.hand}Got it</button></div></div>`,
+    "toy",
   );
   const keys = keyboard($("#kb"), low, high, (midi) => handleNote(midi));
 
@@ -195,16 +208,20 @@ export function findGame(options) {
     finish(
       options.id,
       share >= 0.85 ? 3 : share >= 0.6 ? 2 : 1,
-      `${clean} of ${cards.length} found on the first try.`,
+      unheard ? takenOnTrust(clean) : `${clean} of ${cards.length} found on the first try.`,
       () => findGame({ ...options, cards: shuffle(cards) }),
       options.more,
     );
   };
 
-  const found = (midi, style, fromMic) => {
+  const found = (midi, style, fromMic, onTrust) => {
     locked = true;
-    mark(midi, style, !misses);
-    if (!misses) clean++;
+    if (onTrust) {
+      unheard++;
+    } else {
+      mark(midi, style, !misses);
+      if (!misses) clean++;
+    }
     keys.hint(0);
     if (fromMic) keys.flash(midi);
     navigator.vibrate?.(18);
@@ -234,7 +251,9 @@ export function findGame(options) {
     Sound.note(midi);
     if (style === "colour") keys.flash(midi);
   };
-  $("#gotit").onclick = () => handleNote(cards[index][0]);
+  $("#gotit").onclick = () => {
+    if (!locked) found(...cards[index], false, true);
+  };
   draw();
 }
 
@@ -253,11 +272,13 @@ export function echoGame(options) {
   let position = 0; // how many notes of the pattern have been copied
   let slips = 0;
   let clean = 0; // rounds with fewer than two wrong keys
+  let unheard = 0; // rounds passed with Got it
   let busy = true;
 
   const [, high] = keyRange(options.set);
   show(
     `${bar(options.title, micBtn())}<div></div><div class="game"><div class="dots" id="d"></div><h1 id="who"></h1><div class="beats" id="b"></div></div><div class="kwrap" style="padding-inline:8px"><div id="kb" style="--kh:min(26vh,190px)"></div></div><div class="dock"><div class="rowf" style="justify-content:center"><button class="btn" id="rep">${I.ear}Hear it again</button><button class="btn" id="gotit">${I.hand}Got it</button></div></div>`,
+    "toy",
   );
   const keys = keyboard($("#kb"), 60, high, (midi) => handleNote(midi));
   const later = screenTimers();
@@ -313,15 +334,16 @@ export function echoGame(options) {
     finish(
       options.id,
       clean >= 4 ? 3 : clean >= 3 ? 2 : 1,
-      `${clean} of ${ECHO_ROUNDS} patterns copied by ear.`,
+      unheard ? takenOnTrust(clean) : `${clean} of ${ECHO_ROUNDS} patterns copied by ear.`,
       () => echoGame(options),
       options.more,
     );
   };
 
-  const completeRound = () => {
+  const completeRound = (onTrust = false) => {
     busy = true;
-    if (slips < 2) clean++;
+    if (onTrust) unheard++;
+    else if (slips < 2) clean++;
     round++;
     drawDots();
     navigator.vibrate?.(20);
@@ -351,7 +373,7 @@ export function echoGame(options) {
   $("#gotit").onclick = () => {
     if (busy) return;
     position = pattern.length;
-    completeRound();
+    completeRound(true);
   };
   newPattern();
 }
@@ -394,6 +416,7 @@ export function rhythmGame(options) {
 
   show(
     `${bar(options.title)}<div></div><div class="game"><div class="dots" id="d"></div><h1 id="who"></h1><div class="beats" id="b"></div><div id="strip"></div><button class="pad f" id="pad">Tap</button></div><div></div><div class="dock"><div class="rowf" style="justify-content:center"><button class="btn" id="rep">${I.ear}Hear it again</button></div></div>`,
+    "toy",
   );
   const timers = [];
   const later = (action, delay) => timers.push(setTimeout(action, delay));

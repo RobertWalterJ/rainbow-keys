@@ -17,9 +17,11 @@ Running `npm run vendor` with unchanged versions must leave this folder unchange
 | canvas-confetti | 1.9.4 | ISC | https://github.com/catdad/canvas-confetti | Star confetti | `js/ui.js` | `canvas-confetti/confetti.js` | `d29dc7b2dae5d04baf55666e4f677bbf7f8b0bf587e1ace6098823c4363e7589` |
 | pdfjs-dist | 3.11.174 | Apache-2.0 | https://mozilla.github.io/pdf.js/ | Opens PDF sheet music | `js/music/pictures.js` | `pdfjs/pdf.min.js` | `5b5799e6f8c680663207ac5b42ee14eed2a406fa7af48f50c154f0c0b1566946` |
 | pdfjs-dist | 3.11.174 | Apache-2.0 | https://mozilla.github.io/pdf.js/ | Opens PDF sheet music | `js/music/pictures.js` | `pdfjs/pdf.worker.min.js` | `feabdf309770ed24bba31a5467836cdc8cf639c705af27d52b585b041bb8527b` |
+| @fontsource-variable/fredoka | 6.0.1 | OFL-1.1 | https://fontsource.org/fonts/fredoka | The rounded letters of titles and buttons | `css/fonts.css` | `font-fredoka/fredoka.woff2` | `86313f9d6424c30fbae897fa1d0a25214d8639da873ae3ecb9791ab3d8604e69` |
+| @fontsource-variable/nunito | 6.0.2 | OFL-1.1 | https://fontsource.org/fonts/nunito | The letters of longer text | `css/fonts.css` | `font-nunito/nunito.woff2` | `392ceb65b76c2fb3b67c410d5944b2c95d2feec1bebc18ca5d6c8600b66b1789` |
 
 The built files (pitchy, midi-file, fflate, tonal) hold only what the app imports, as one readable module each.
-canvas-confetti, Fuse.js and PDF.js are copied byte for byte as published (the last two are published minified).
+canvas-confetti, Fuse.js, PDF.js and the fonts are copied byte for byte as published (Fuse.js and PDF.js are published minified).
 
 The app loads only the chord finder of [Tonal](https://github.com/tonaljs/tonal). The whole of it is a development
 dependency: `tests/theory-tonal.test.js` uses it to cross-check our scales and chords.

@@ -14,7 +14,7 @@
   stroke-linejoin: round;
 }
 
-/* While the app listens on a screen lying sideways, everything but the music tucks away. A tap brings it back. */
+/* While the app listens to the real toy, everything but the music tucks away. A tap brings it back. */
 #over.tucked {
   display: flex !important;
   flex-direction: column;
@@ -44,7 +44,7 @@
   }
   #tabs {
     grid-area: 1/1;
-    grid-template: repeat(5, minmax(0, 1fr)) / 76px;
+    grid-template: repeat(4, minmax(0, 1fr)) / 76px;
     border: 0;
     border-right: 1px solid var(--card);
     padding: calc(4px + var(--st)) 4px calc(4px + var(--sb)) max(4px, var(--sl));
@@ -73,42 +73,12 @@
     padding-block: 8px;
   }
 
-  /* home: the toy on the left, the buttons on the right */
-  .home {
-    height: 100%;
-    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 168px;
-    gap: 8px;
-    padding: 10px max(10px, var(--sr)) 10px 8px;
-  }
-  .home .toy {
-    --kh: calc(100dvh - 150px);
-    grid-area: 1/1/-1/2;
-    align-self: center;
-    margin: 0;
-  }
-  .home header {
-    display: block;
-    grid-area: 1/2;
-    padding: 0;
-  }
-  .home header h1 {
-    display: none;
-  }
-  .homeact {
-    display: grid;
-    gap: 8px;
-  }
-  #toys .wide {
-    display: inline;
-  }
-  .doors {
-    grid-area: 2/2;
-    grid-template-columns: 1fr;
-    align-self: end;
-    padding: 0;
-  }
   .ldoor {
     padding: 8px 14px;
+  }
+
+  .home .toy {
+    --kh: calc(100dvh - 190px);
   }
 
   /* songs and games: controls on the right */

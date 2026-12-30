@@ -116,7 +116,7 @@ function studio(track, options) {
   let marks = []; // the taps on the strip, as { step, remove }
   let stopBack = null; // stops the playback of the taps, while there is one
 
-  show(studioHTML(track, options));
+  show(studioHTML(track, options), "toy");
   const dots = $$(".pulse .d");
 
   const lightDot = (index) =>

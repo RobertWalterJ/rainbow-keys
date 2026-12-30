@@ -97,6 +97,16 @@ const LIBRARIES = [
     ],
     licences: ["LICENSE"],
   },
+  ...["fredoka", "nunito"].map((name) => ({
+    name: `font-${name}`,
+    package: `@fontsource-variable/${name}`,
+    licence: "OFL-1.1",
+    home: `https://fontsource.org/fonts/${name}`,
+    use: name === "fredoka" ? "The rounded letters of titles and buttons" : "The letters of longer text",
+    importer: "css/fonts.css",
+    copy: [[`${name}.woff2`, `files/${name}-latin-wght-normal.woff2`]],
+    licences: ["LICENSE"],
+  })),
 ];
 
 /** fft.js ships its licence only at the end of its README. */
@@ -165,7 +175,7 @@ Running \`npm run vendor\` with unchanged versions must leave this folder unchan
 ${rows.join("\n")}
 
 The built files (pitchy, midi-file, fflate, tonal) hold only what the app imports, as one readable module each.
-canvas-confetti, Fuse.js and PDF.js are copied byte for byte as published (the last two are published minified).
+canvas-confetti, Fuse.js, PDF.js and the fonts are copied byte for byte as published (Fuse.js and PDF.js are published minified).
 
 The app loads only the chord finder of [Tonal](https://github.com/tonaljs/tonal). The whole of it is a development
 dependency: \`tests/theory-tonal.test.js\` uses it to cross-check our scales and chords.

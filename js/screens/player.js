@@ -19,7 +19,7 @@ import { keyboard } from "../draw/keyboard.js";
 import { staffSVG, layoutBars } from "../draw/notation.js";
 import { lineAt } from "../music/lyrics.js";
 import { catchNote, isMissed, judgeLength, starsFor } from "../music/timing.js";
-import { finish } from "./games.js";
+import { finish, takenOnTrust } from "./games.js";
 
 // What the clef button says, and what it changes to.
 const CLEFS = {
@@ -58,12 +58,13 @@ function smallRange(notes) {
 const OPTIONS_BUTTON =
   '<button class="ico" id="more" aria-label="Options" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 8h9m6 0h1M4 16h1m6 0h9"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></svg></button>';
 
+/** Everything that is chosen once and then left alone. It opens from the button in the corner. */
 function optionsHTML(song, canZoom, ownSongButtons) {
   const views = VIEWS.map(([view, label]) => `<button data-view="${view}">${label}</button>`).join("");
   const toy =
     ON_TOY[song.id] && instrument.id === "piano" ? '<button class="pill" id="toy">On the toy</button>' : "";
   const zoom = canZoom ? '<button class="pill" id="zoom" aria-pressed="false">Big keys</button>' : "";
-  return `<span class="seg" role="group" aria-label="View">${views}</span>${micBtn()}<span class="extra" hidden><button class="pill" id="col">Colours</button><button class="pill" id="let">Letters</button><button class="pill" id="steps">Steps</button><button class="pill" id="clef"></button><button class="pill" id="full" aria-pressed="false">Full page</button>${song.notes.some((note) => note.w) ? '<button class="pill" id="sing">Words</button>' : ""}${toy}${zoom}${ownSongButtons}<small class="soft">${esc(song.credit || "Added by you")}</small></span>`;
+  return `<span class="extra" hidden><span class="seg" role="group" aria-label="View">${views}</span><button class="pill" id="col">Colours</button><button class="pill" id="let">Letters</button><button class="pill" id="steps">Steps</button><button class="pill" id="clef"></button><button class="pill" id="full" aria-pressed="false">Full page</button>${song.notes.some((note) => note.w) ? '<button class="pill" id="sing">Words</button>' : ""}${toy}${zoom}${ownSongButtons}<small class="soft">${esc(song.credit || "Added by you")}</small></span>`;
 }
 
 function phraseButtonsHTML(count) {
@@ -90,9 +91,9 @@ function pageHTML(song, phraseCount, canZoom) {
   const buttons = phraseButtonsHTML(phraseCount);
   const parts =
     buttons && `<div class="rowf" id="parts" role="group" aria-label="Which part?">${buttons}</div>`;
-  return `${bar(song.title, OPTIONS_BUTTON)}
+  return `${bar(song.title, micBtn() + OPTIONS_BUTTON)}
   <div class="opts">${optionsHTML(song, canZoom, remove + parts)}</div>
-  <div id="stage"></div><div id="hud" aria-live="polite"></div><div class="kwrap"><p id="words" hidden></p><div id="kb" style="--kh:min(20vh,150px)"></div></div>
+  <div id="stage" tabindex="0" role="group" aria-label="The music"></div><div id="hud" aria-live="polite"></div><div class="kwrap"><p id="words" hidden></p><div id="kb" style="--kh:min(20vh,150px)"></div></div>
   <div class="dock"><div class="big"><button class="btn" id="listen">Listen</button><button class="btn" id="turn">My pace</button><button class="btn" id="with">Play along</button><button class="btn go" id="gotit">${I.hand}Got it</button></div><div class="pace">${tempoHTML}</div>`;
 }
 
@@ -236,6 +237,7 @@ function scrollToCurrent(stage, jump) {
  *
  * @param {object} original the song, as it is written for the piano
  * @param {object} [options] view ("stars", "blocks" or "staff"), colour, letters,
+ *   then ({label, go}: what to do after the song),
  *   clef ("treble", "bass" or "grand"),
  *   and, when played as part of the learning path, id (activity) and more (offer Next)
  */
@@ -246,8 +248,8 @@ export function player(original, options = {}) {
   const toy = moved ? instrument : INSTRUMENTS.piano;
   const session = {
     view: options.view || state.view || "blocks",
-    colour: options.colour ?? true,
-    letters: options.letters ?? true,
+    colour: options.colour ?? state.colour ?? true,
+    letters: options.letters ?? state.letters ?? true,
     clef: options.clef || "treble",
     steps: Boolean(state.steps), // mark half and whole steps between blocks
     words: song.notes.some((note) => note.w) && !state.noWords,
@@ -264,8 +266,7 @@ export function player(original, options = {}) {
     lastHit: null, // My pace: { i, at } of the note played last, to tell how long it was given
     held: { right: 0, total: 0 }, // My pace: long notes given their full length
     joined: false, // Play along: somebody has caught a star
-    streak: 0, // Play along: stars caught in a row
-    bestStreak: 0,
+    onTrust: 0, // notes passed with Got it
     low: toy.keys[0],
     high: toy.keys.at(-1),
   };
@@ -282,7 +283,7 @@ export function player(original, options = {}) {
   let lastFrameTime = 0;
   let lastBeat = null;
 
-  show(pageHTML(song, phraseStarts.length, Boolean(range)));
+  show(pageHTML(song, phraseStarts.length, Boolean(range)), "toy");
   const stage = $("#stage");
 
   const startOf = (i) => (i < notes.length ? notes[i].t : endTime);
@@ -369,7 +370,9 @@ export function player(original, options = {}) {
     showBox();
     showWords();
     const waiting = session.mode === "turn" && session.current < session.to && session.holding === null;
-    keys.hint(waiting ? notes[session.current].m : 0);
+    // With colours and letters both off, the player is reading. The key lights up only after a miss.
+    const isReading = session.view !== "stars" && !session.colour && !session.letters && !session.misses;
+    keys.hint(waiting && !isReading ? notes[session.current].m : 0);
     if (session.view !== "stars") scrollToCurrent(stage, jump);
     if (jump && session.mode === "turn" && session.holding === null) {
       session.position = startOf(session.current);
@@ -540,7 +543,7 @@ export function player(original, options = {}) {
   function restart() {
     letGo();
     session.current = session.from;
-    session.misses = session.hits = 0;
+    session.misses = session.hits = session.onTrust = 0;
     session.lastHit = null;
     session.held = { right: 0, total: 0 };
     skipRests();
@@ -569,7 +572,8 @@ export function player(original, options = {}) {
       session.lastHit = { i: wanted.i, at: performance.now() };
       startHold(wanted.i);
       popBox(wanted.m);
-      if (!session.misses) session.hits++;
+      if (sure) session.onTrust++;
+      else if (!session.misses) session.hits++;
       session.misses = 0;
       session.current++;
       skipRests();
@@ -577,6 +581,7 @@ export function player(original, options = {}) {
     } else if (!fromMic) {
       session.misses++;
       keys.no(midi);
+      keys.hint(wanted.m);
     }
   }
 
@@ -607,12 +612,9 @@ export function player(original, options = {}) {
     const { note, result } = caught;
     note.result = result;
     session.joined = true;
-    markMissed(); // those before somebody joined in do not break the run
-    session.streak++;
-    session.bestStreak = Math.max(session.bestStreak, session.streak);
-    popBox(note.m);
-    const praise = result === "perfect" ? "Perfect!" : "Good!";
-    cheer(session.streak >= 3 ? `${praise} ${session.streak} in a row` : praise, note.m, result);
+    markMissed();
+    if (sure) session.onTrust++;
+    popBox(note.m); // the star lights up too; words here would pull the eyes off the next one
     showProgress();
   }
 
@@ -625,7 +627,6 @@ export function player(original, options = {}) {
       .filter((note) => isMissed(note, session.position - heardLate, speed()));
     if (!missed.length) return;
     missed.forEach((note) => (note.result = "missed"));
-    session.streak = 0;
     showProgress();
   }
 
@@ -633,12 +634,14 @@ export function player(original, options = {}) {
   function finishAlong() {
     const played = notes.slice(session.from, session.to).filter((note) => note.m !== null);
     const caught = played.filter((note) => note.result === "perfect" || note.result === "good").length;
-    const { bestStreak } = session;
+    const heard = caught - session.onTrust;
+    const wasOnTrust = session.onTrust > 0;
     const isPart = session.part !== undefined && session.part !== "all";
     waitForPlayer();
     if (!caught) return; // somebody only watched
-    const score = `You caught ${caught} of ${played.length} stars. Longest run: ${bestStreak}.`;
+    const score = `You caught ${caught} of ${played.length} stars.`;
     if (isPart) toast(score);
+    else if (wasOnTrust) celebrate(starsFor(heard / played.length), takenOnTrust(heard));
     else celebrate(starsFor(caught / played.length), score);
   }
 
@@ -656,14 +659,19 @@ export function player(original, options = {}) {
       confetti();
       const next = Number(session.part) + 1;
       const hasNext = next < phraseStarts.length;
-      toast(hasNext ? "That part is ready. Here is the next one." : "Every part done. Now the whole song.");
+      toast(
+        hasNext
+          ? "You have that part. Here is the next one."
+          : "You have every part. Now play them as one song.",
+      );
       pickPart(hasNext ? String(next) : "all");
       return;
     }
     const { right, total } = session.held;
     const count = right === total ? `all ${total}` : `${right} of ${total}`;
     const lengths = right ? ` You held ${count} long notes for their full length.` : "";
-    celebrate(stars, `You played all of ${esc(song.title)}.${lengths}`);
+    const played = `You played all of ${esc(song.title)}.`;
+    celebrate(stars, session.onTrust ? `${played} ${takenOnTrust(session.hits)}` : played + lengths);
   }
 
   function celebrate(stars, line) {
@@ -671,7 +679,7 @@ export function player(original, options = {}) {
     state.last = song.id;
     const { view, colour, letters, clef } = session;
     const again = () => player(original, { ...options, view, colour, letters, clef });
-    finish(options.id, stars, line, again, options.more);
+    finish(options.id, stars, line, again, options.more, options.then);
   }
 
   /** Starts "listen" or "with" mode, or stops it if it is already running. */
@@ -686,10 +694,10 @@ export function player(original, options = {}) {
     session.mode = mode;
     session.current = session.from;
     session.joined = false;
-    session.streak = session.bestStreak = 0;
+    session.onTrust = 0;
     Sound.wake();
     if (mode === "with" && !state.toldAlong) {
-      toast("Play each star as it lands in its box. Hold it while its tail runs out.");
+      toast("Play each star as it lands in its box, and hold the key until its tail has gone.");
       state.toldAlong = true;
       save();
     }
@@ -845,7 +853,14 @@ export function player(original, options = {}) {
     const [removed] = state.mine.splice(at, 1);
     save();
     close();
-    toastUndo(removed);
+    toast("Removed.", [
+      "Undo",
+      () => {
+        state.mine.unshift(removed);
+        save();
+        refresh();
+      },
+    ]);
   }
 
   function wireOptions() {
@@ -859,10 +874,14 @@ export function player(original, options = {}) {
     };
     $("#col").onclick = () => {
       session.colour = !session.colour;
+      if (!options.id) state.colour = session.colour; // a lesson chooses its own help
+      save();
       redraw();
     };
     $("#let").onclick = () => {
       session.letters = !session.letters;
+      if (!options.id) state.letters = session.letters;
+      save();
       redraw();
     };
     $("#steps").onclick = () => {
@@ -871,7 +890,9 @@ export function player(original, options = {}) {
       save();
       redraw();
       if (session.steps)
-        toast("V is a half step: the very next key. The square bracket is a whole step: one key in between.");
+        toast(
+          "The V marks a semitone, the very next key. The square bracket marks a tone, with one key in between.",
+        );
     };
     $("#clef").onclick = () => {
       session.clef = CLEFS[session.clef].next;
@@ -947,15 +968,14 @@ export function player(original, options = {}) {
   /* ---- tucking the controls away ---- */
 
   const listeners = new AbortController();
-  const sideways = matchMedia("(orientation: landscape)");
   const TUCK_AFTER = 4000;
   let tuckTimer;
 
-  /** Shows the controls, and hides them again soon if the real piano is being played beside a sideways screen. */
+  /** Shows the controls, and hides them again soon if the app is listening to the real piano. */
   function showControls() {
     clearTimeout(tuckTimer);
     over.classList.remove("tucked");
-    if (!Sound.mic || !sideways.matches) return;
+    if (!Sound.mic) return;
     tuckTimer = setTimeout(() => {
       if (Sound.mic && $(".extra")?.hidden) over.classList.add("tucked");
     }, TUCK_AFTER);
@@ -963,7 +983,6 @@ export function player(original, options = {}) {
   function wireTucking() {
     const { signal } = listeners;
     addEventListener("rainbowkeys:listening", showControls, { signal });
-    sideways.addEventListener("change", showControls, { signal });
     // The first tap only brings the controls back. It does not also press what is under the finger.
     let swallow = false;
     over.addEventListener(
@@ -1006,23 +1025,4 @@ export function player(original, options = {}) {
     listeners.abort();
     clearTimeout(tuckTimer);
   });
-}
-
-/** After removing one of the player's own songs, offers to put it back. */
-function toastUndo(song) {
-  const box = $("#toast");
-  box.innerHTML = "";
-  box.append("Removed. ");
-  const button = document.createElement("button");
-  button.textContent = "Undo";
-  button.style.cssText = "text-decoration:underline;pointer-events:auto;min-height:32px";
-  button.onclick = () => {
-    state.mine.unshift(song);
-    save();
-    box.classList.remove("on");
-    refresh();
-  };
-  box.append(button);
-  box.classList.add("on");
-  setTimeout(() => box.classList.remove("on"), 6000);
 }

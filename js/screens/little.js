@@ -74,7 +74,7 @@ export function littleOnes() {
     <button class="lstart" id="go">${starFriend("awake", "#fff36b")}<b>Start</b></button>
     <p>For a child of about one to three, with you beside them. From here on there is nothing to read: pictures, a pointing hand and a voice show what to do.</p>
     <div class="rowf">${micBtn()}<button class="pill" id="voice" aria-pressed="${!state.quiet}">Spoken help</button></div>
-    <div class="folds">${fold("Setting up", setUp, "little")}${fold("The four games", `<ul class="labout">${personal(about)}</ul><p>Begin with the first two. A few minutes now and then is plenty, because before about two, singing, bouncing and banging on real keys teach more than a screen can. When nobody plays for a while, the screen goes dark and still.</p>`, "little")}${fold("Leaving, and keeping small hands in", LEAVING, "little")}</div>
+    <div class="folds">${fold("Setting up", setUp, "little")}${fold("The four games", `<ul class="labout">${personal(about)}</ul><p>Begin with the first two. A few minutes now and then is plenty, because before about two, singing, bouncing and banging on real keys teach more than a screen can. When nobody plays for a while, the screen goes dark and still.</p>`, "little")}${fold("Leaving the games", LEAVING, "little")}</div>
   </div></div>`,
     "screen",
   );

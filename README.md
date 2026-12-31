@@ -26,7 +26,7 @@ The app is built around one question: where should your eyes be right now? When 
 
 On the first start, one page asks which toys you have and, if you like, what you call your child and when they were born. Every question can be skipped. The answers choose which ideas to suggest, never what is allowed, and Help has a button to forget them.
 
-There are no accounts, adverts, tracking or purchases. Your music, pictures and sound stay on your device.
+There are no accounts, adverts, tracking or purchases. Your music, pictures and sound stay on your device. Browsers keep storage by web address, so other apps published at the same address could read what is saved. If that matters to you, host a copy at an address of its own.
 
 ## About the scanner
 

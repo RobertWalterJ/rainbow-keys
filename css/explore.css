@@ -86,7 +86,11 @@
   gap: 10px;
 }
 .games .tile {
-  background: var(--card);
+  background: var(--bg);
+}
+.games .tile b,
+.games .tile small {
+  display: block;
 }
 .chordline {
   display: flex;
@@ -307,8 +311,29 @@
   height: 18px;
   background: #ffd23a;
 }
+/* short keys: the mark goes to the foot of the key, clear of its letter */
+.playground .scaled [data-m]:not(.bk).in::before {
+  bottom: 1px;
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .scaled [data-m]:not(.bk).in::before {
+    bottom: 1px;
+    width: 11px;
+    height: 11px;
+  }
+}
 
 /* ---- beat studio and ear games ---- */
+/* one loud button at a time: Play first, then the pad */
+.studio:not(.playing) .pad {
+  background: var(--card);
+  color: var(--ink);
+}
+.studio.playing #play {
+  background: var(--card);
+  color: var(--ink);
+}
+
 .studio,
 .ear {
   grid-template-columns: minmax(0, 1fr);
@@ -722,6 +747,11 @@
 }
 
 .ear .tip {
+  color: inherit;
   max-width: 46ch;
   text-align: center;
+}
+
+.playground .corner {
+  white-space: nowrap;
 }

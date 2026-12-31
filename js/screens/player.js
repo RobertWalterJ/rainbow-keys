@@ -94,7 +94,7 @@ function pageHTML(song, phraseCount, canZoom) {
   return `${bar(song.title, micBtn() + OPTIONS_BUTTON)}
   <div class="opts">${optionsHTML(song, canZoom, remove + parts)}</div>
   <div id="stage" tabindex="0" role="group" aria-label="The music"></div><div id="hud" aria-live="polite"></div><div class="kwrap"><p id="words" hidden></p><div id="kb" style="--kh:min(20vh,150px)"></div></div>
-  <div class="dock"><div class="big"><button class="btn" id="listen">Listen</button><button class="btn" id="turn">My pace</button><button class="btn" id="with">Play along</button><button class="btn go" id="gotit">${I.hand}Got it</button></div><div class="pace">${tempoHTML}</div>`;
+  <div class="dock"><div class="big"><button class="btn" id="listen">Hear it</button><button class="btn" id="turn">My pace</button><button class="btn" id="with">Play along</button><button class="btn go" id="gotit">${I.hand}Played it</button></div><div class="pace">${tempoHTML}</div>`;
 }
 
 /* ---- stars view: notes fall into a row of boxes, one above each key, and are played when they get there ---- */
@@ -266,7 +266,7 @@ export function player(original, options = {}) {
     lastHit: null, // My pace: { i, at } of the note played last, to tell how long it was given
     held: { right: 0, total: 0 }, // My pace: long notes given their full length
     joined: false, // Play along: somebody has caught a star
-    onTrust: 0, // notes passed with Got it
+    onTrust: 0, // notes passed with Played it
     low: toy.keys[0],
     high: toy.keys.at(-1),
   };
@@ -559,7 +559,7 @@ export function player(original, options = {}) {
   }
 
   /**
-   * A note from the keys, the microphone (`fromMic`) or the Got it button (`sure`).
+   * A note from the keys, the microphone (`fromMic`) or the Played it button (`sure`).
    */
   function handleNote(midi, fromMic, sure) {
     if (!fromMic && !sure) Sound.note(midi);

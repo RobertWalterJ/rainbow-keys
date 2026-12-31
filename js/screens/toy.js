@@ -1,5 +1,6 @@
 /** The page for choosing a toy and its sound, and a copy of the toy to play on the screen when the real one is away. */
 import { $, $$, show, close, bar } from "../ui.js";
+import { setupPage } from "./setup.js";
 import { setToys } from "../family.js";
 import { input, micBtn } from "../input.js";
 import { Sound } from "../audio/sound.js";
@@ -50,10 +51,12 @@ export function toysPage() {
   );
   show(
     `${bar("My toy")}<div class="toys"><div class="pick" role="group" aria-label="Which toy?">${toys.join("")}</div>
-    <h3>Sound of the app</h3><div class="rowf sounds" role="group" aria-label="Sound">${sounds.join("")}</div></div>`,
+    <h3>Sound of the app</h3><div class="rowf sounds" role="group" aria-label="Sound">${sounds.join("")}</div>
+    <button class="quiet" id="family">Your toys and child</button></div>`,
     "screen",
   );
   $("#x").onclick = close;
+  $("#family").onclick = setupPage;
   $(".pick").onclick = (event) => {
     const id = event.target.closest("[data-toy]")?.dataset.toy;
     if (id === instrument.id) close();

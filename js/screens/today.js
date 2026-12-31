@@ -44,6 +44,7 @@ const nextHTML = (id, icon, name, about) =>
   `<button class="then" id="${id}">${icon}<span><b>${name}</b><small>${about}</small></span></button>`;
 
 export function todayScreen() {
+  learnAs("me"); // home is the grown-up's page, so the stars are theirs again
   input.onNote = null;
   const at = chosenWeek();
   const week = WEEKS[at];

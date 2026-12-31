@@ -35,9 +35,10 @@ export function setupPage() {
       : "";
   show(
     `<div class="sheet">${bar(isFirst ? "Welcome" : "Your toys and child")}<div class="wrap setup">
-      <section><h2 id="which">Which toys do you have?</h2><p class="soft">Tap each one. The ideas will use only these, and things around the house.</p>
+      ${isFirst ? `<p class="hello" tabindex="-1">Rainbow Keys helps you learn a song, then play it with your child on a real toy. Two short questions, so that the ideas fit you both.</p>` : ""}
+      <section><h2 id="which">Which toys do you have?</h2><p class="soft">Tap all that you have. Ideas will use only these, and things around the house.</p>
         <div class="pick" role="group" aria-labelledby="which">${toys.join("")}</div></section>
-      <section><h2>Who are you playing with?</h2><p class="soft">Both are optional. The ideas grow as your child does, and nothing is ever locked.</p>
+      <section><h2>Who are you playing with?</h2><p class="soft">Leave out anything you like. Ideas grow with your child, and nothing is ever locked.</p>
         <label>What you call your child<input id="name" value="${esc(name)}" maxlength="20" autocomplete="off" placeholder="A nickname is fine"></label>
         <div class="born" role="group" aria-label="Born"><label>Month of birth<select id="month">${options(
           "Month",
@@ -45,10 +46,11 @@ export function setupPage() {
           month,
         )}</select></label><label>Year of birth<select id="year">${options("Year", years, year)}</select></label></div></section>
       <div class="doneline"><button class="btn go" id="done">Done</button>${leave}</div>
-      <p class="soft sm">This stays on this device. The app has no accounts and sends none of it anywhere. Other apps at robertwalterj.github.io could read it, and clearing this browser's data erases it.</p>
+      <p class="soft sm">Kept only on this device, and never sent anywhere. Help says more, under Your privacy.</p>
     </div></div>`,
     "screen",
   );
+  $(".hello")?.focus({ preventScroll: true }); // read first, instead of a ring round the way out
   let isKept = true;
   $(".pick").onclick = (event) => {
     const button = event.target.closest("[data-toy]");

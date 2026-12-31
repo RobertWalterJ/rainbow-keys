@@ -17,7 +17,7 @@ function whoHTML() {
   if (!offersTurns()) return "";
   const button = (who, name) =>
     `<button data-who="${who}" aria-pressed="${learner() === who}">${name}</button>`;
-  return `<div class="seg" id="who" role="group" aria-label="Whose turn?">${button("me", "Me")}${button("child", childName() || "My child")}</div>`;
+  return `<div class="seg" id="whose" role="group" aria-label="Whose turn?">${button("me", "Me")}${button("child", childName() || "My child")}</div>`;
 }
 const startHTML = () =>
   child() && !offersTurns()
@@ -41,7 +41,7 @@ export function learnScreen() {
   if (open === null || offered !== carryOn) open = nx?.st.id ?? "";
   carryOn = offered;
   const total = STAGES.reduce((a, s) => a + s.acts.reduce((b, _, i) => b + got(actId(s, i)), 0), 0);
-  view.innerHTML = `<div class="head"><div class="wrap"><h1>Learn</h1>${whoHTML()}<p>A few minutes a day does more than an hour on Sunday.</p><div class="rowf">${nx ? `<button class="btn go" id="cont">${I.play}${esc(actName(nx.st.acts[nx.i]))}</button>` : ""}${d.length >= 3 ? `<button class="btn" id="warm">Warm-up: ${Math.min(8, d.length)} notes</button>` : ""}${total ? `<b class="f">${total} ${total === 1 ? "star" : "stars"} so far</b>` : ""}</div></div></div>
+  view.innerHTML = `<div class="head"><div class="wrap"><div class="title"><h1>Learn</h1>${whoHTML()}</div><p>A few minutes a day beats an hour once a week.</p><div class="rowf">${nx ? `<button class="btn go" id="cont">${I.play}Next: ${esc(actName(nx.st.acts[nx.i]))}</button>` : ""}${d.length >= 3 ? `<button class="btn" id="warm">Warm-up: ${Math.min(8, d.length)} notes</button>` : ""}${total ? `<b class="f">${total} ${total === 1 ? "star" : "stars"} so far</b>` : ""}</div></div></div>
     <div class="wrap path">${stages
       .map((st) => {
         const doable = st.acts.map((act, i) => [act, i]).filter(([act]) => canDo(st, act)),
@@ -52,7 +52,7 @@ export function learnScreen() {
         return `<section class="stage"><button data-st="${st.id}" id="b-${st.id}" aria-expanded="${o}"><span class="key" style="${cv(m)}">${nameOf(m)}</span><span><h3>${words.t}</h3><span class="soft">${words.sub}</span></span><span class="f">${k}/${doable.length}</span></button>${o ? `<div class="in"><p>${words.why}</p><div class="acts">${doable.map(([a, i]) => `<button class="tile" data-a="${st.id}:${i}"><span>${esc(actName(a))}</span>${starRow(got(actId(st, i)))}</button>`).join("")}</div></div>` : ""}</section>`;
       })
       .join("")}${startHTML()}</div>`;
-  $("#who")?.addEventListener("click", (event) => turnOf(event.target.closest("[data-who]")?.dataset.who));
+  $("#whose")?.addEventListener("click", (event) => turnOf(event.target.closest("[data-who]")?.dataset.who));
   $("#own")?.addEventListener("click", () => turnOf("child"));
   $("#cont")?.addEventListener("click", () => runAct(nx.st, nx.i));
   $("#warm")?.addEventListener("click", () =>

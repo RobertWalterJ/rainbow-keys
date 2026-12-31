@@ -256,7 +256,7 @@ export function playground(options = {}) {
   function stop() {
     playing = false;
     clock.clear();
-    $("#listen").innerHTML = `${I.play}Listen`;
+    $("#listen").innerHTML = `${I.play}Hear it`;
   }
 
   function listen() {

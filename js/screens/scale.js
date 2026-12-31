@@ -158,7 +158,7 @@ export function scaleScreen(options) {
 
   const setListenButton = () => {
     const playing = mode === "listen";
-    $("#listen").innerHTML = playing ? `${I.stop}Stop` : `${I.play}Listen`;
+    $("#listen").innerHTML = playing ? `${I.stop}Stop` : `${I.play}Hear it`;
   };
 
   const rest = () => {

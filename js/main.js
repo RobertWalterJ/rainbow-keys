@@ -46,7 +46,7 @@ if (isLittle())
   pictures(); // a child was playing last time, so open on the pictures
 else if (!state.asked) setupPage();
 
-if ("serviceWorker" in navigator && /github\.io$/.test(location.hostname)) {
+if ("serviceWorker" in navigator && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
   keepUpToDate();
 }
 

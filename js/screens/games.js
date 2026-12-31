@@ -124,7 +124,7 @@ export function runAct(stage, index) {
 
 /* ---- pieces shared by the games ---- */
 
-/** Got it moves on without the app hearing anything, so it earns the first star and no more. */
+/** Played it moves on without the app hearing anything, so it earns the first star and no more. */
 export const takenOnTrust = (heard) =>
   `${heard ? "The app heard some of it. " : ""}To earn every star, turn on <b>Hear me</b> and let the app listen.`;
 
@@ -177,13 +177,13 @@ export function findGame(options) {
   let index = 0;
   let misses = 0;
   let clean = 0; // cards found on the first try
-  let unheard = 0; // cards passed with Got it, which the app has to take on trust
+  let unheard = 0; // cards passed with Played it, which the app has to take on trust
   let locked = false;
 
   const pitches = cards.map((card) => card[0]);
   const [low, high] = keyRange(pitches);
   show(
-    `${bar(title, micBtn())}<div></div><div class="game" id="g"></div><div class="kwrap" style="padding-inline:8px"><div id="kb" style="--kh:min(26vh,190px)"></div></div><div class="dock"><div class="rowf" style="justify-content:center"><button class="btn" id="hearit">${I.ear}Hear it</button><button class="btn" id="gotit">${I.hand}Got it</button></div></div>`,
+    `${bar(title, micBtn())}<div></div><div class="game" id="g"></div><div class="kwrap" style="padding-inline:8px"><div id="kb" style="--kh:min(26vh,190px)"></div></div><div class="dock"><div class="rowf" style="justify-content:center"><button class="btn" id="hearit">${I.ear}Hear it</button><button class="btn" id="gotit">${I.hand}Played it</button></div></div>`,
     "toy",
   );
   const keys = keyboard($("#kb"), low, high, (midi) => handleNote(midi));
@@ -272,12 +272,12 @@ export function echoGame(options) {
   let position = 0; // how many notes of the pattern have been copied
   let slips = 0;
   let clean = 0; // rounds with fewer than two wrong keys
-  let unheard = 0; // rounds passed with Got it
+  let unheard = 0; // rounds passed with Played it
   let busy = true;
 
   const [, high] = keyRange(options.set);
   show(
-    `${bar(options.title, micBtn())}<div></div><div class="game"><div class="dots" id="d"></div><h1 id="who"></h1><div class="beats" id="b"></div></div><div class="kwrap" style="padding-inline:8px"><div id="kb" style="--kh:min(26vh,190px)"></div></div><div class="dock"><div class="rowf" style="justify-content:center"><button class="btn" id="rep">${I.ear}Hear it again</button><button class="btn" id="gotit">${I.hand}Got it</button></div></div>`,
+    `${bar(options.title, micBtn())}<div></div><div class="game"><div class="dots" id="d"></div><h1 id="who"></h1><div class="beats" id="b"></div></div><div class="kwrap" style="padding-inline:8px"><div id="kb" style="--kh:min(26vh,190px)"></div></div><div class="dock"><div class="rowf" style="justify-content:center"><button class="btn" id="rep">${I.ear}Hear it again</button><button class="btn" id="gotit">${I.hand}Played it</button></div></div>`,
     "toy",
   );
   const keys = keyboard($("#kb"), 60, high, (midi) => handleNote(midi));

@@ -599,9 +599,14 @@ select {
 .bar h2 {
   flex: 1;
   font-size: 20px;
+  line-height: 1.15;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.bar h2:not(:last-child) {
+  font-size: 18px;
 }
 .ico {
   width: 48px;
@@ -965,7 +970,7 @@ select {
   display: grid;
   grid-template: 26px 18px / 42px minmax(0, 1fr) 42px;
   align-items: center;
-  max-width: 340px;
+  max-width: 520px;
   background: var(--card);
   border-radius: 22px;
 }
@@ -1394,4 +1399,14 @@ select {
   width: auto;
   height: min(38vh, 330px);
   max-width: 100%;
+}
+
+/* four buttons in a row on a narrow phone: the words need the room more than the star does */
+@media (max-width: 480px) and (orientation: portrait) {
+  .dock .big .go svg {
+    display: none;
+  }
+  .dock .big .btn {
+    white-space: nowrap;
+  }
 }

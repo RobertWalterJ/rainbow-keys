@@ -15,10 +15,10 @@ import { needsOf, whySound } from "./moment.js";
 import { pictureHTML, screenToy } from "./toy.js";
 
 const EAR_GAMES = [
-  ["steps", "Small step or big step?"],
-  ["mood", "Major or minor?"],
-  ["meter", "Twos or threes?"],
-  ["intervals", "Which distance?"],
+  ["steps", "Small step or big step?", "Tones and semitones"],
+  ["mood", "Major or minor?", "Bright and dark chords"],
+  ["meter", "Twos or threes?", "Marches and waltzes"],
+  ["intervals", "Which distance?", "All twelve intervals"],
 ];
 
 const clock = timers();
@@ -79,7 +79,8 @@ function beatHTML() {
 
 function earHTML() {
   const games = EAR_GAMES.map(
-    ([kind, title]) => `<button class="tile f" data-ear="${kind}">${title}</button>`,
+    ([kind, title, about]) =>
+      `<button class="tile" data-ear="${kind}"><span><b class="f">${title}</b><small class="soft">${about}</small></span></button>`,
   ).join("");
   const chords = CHORDS.map(
     (chord, i) => `<button class="pill" data-chord="${i}">${esc(chord.name)}</button>`,
@@ -141,8 +142,8 @@ export function exploreScreen() {
   view.innerHTML = `<div class="head"><div class="wrap"><h1>Explore</h1></div></div>
     <div class="wrap explore" id="explore">
       <div class="places">
-        <button class="ldoor" id="playground"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/><polygon points="50,6 88,28 88,72 28,88 6,50"/></svg><span><b>Playground</b>Choose a scale and make something up.</span></button>
-        <button class="ldoor" id="screentoy">${pictureHTML(instrument)}<span><b>${instrument.title} on the screen</b>For when the real one is not at hand.</span></button>
+        <button class="ldoor" id="playground"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/><polygon points="50,6 88,28 88,72 28,88 6,50"/></svg><span><b>Playground</b>Make something up.</span></button>
+        <button class="ldoor" id="screentoy">${pictureHTML(instrument)}<span><b>${instrument.title} on the screen</b>When the real one is away.</span></button>
       </div>
       <div class="folds">
         ${fold("Why things sound different", soundsHTML(), "explore")}

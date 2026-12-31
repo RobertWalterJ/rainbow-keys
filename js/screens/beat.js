@@ -83,7 +83,7 @@ function studioHTML(track, { title, picker, bpm, id }) {
       <div class="meterline">${track.heading}<p>${esc(track.line)}</p></div>
       <div class="pulse">${track.dots}</div>
       <div id="strip"></div>
-      <p class="status f" id="status" role="status">Tap along with the beat</p>
+      <p class="status f" id="status" role="status">Press Play, then tap along</p>
       <button class="pad f" id="pad">Tap</button>
       ${counter}
     </div>
@@ -166,6 +166,7 @@ function studio(track, options) {
 
   const drawPlay = () => {
     $("#play").innerHTML = pulse.playing ? `${I.stop}Stop` : `${I.play}Play`;
+    $(".studio").classList.toggle("playing", pulse.playing);
     $("#back").innerHTML = stopBack ? `${I.stop}Stop` : `${I.ear}Hear my taps`;
     $("#back").disabled = !tapped.length;
   };

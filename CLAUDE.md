@@ -37,6 +37,7 @@ Write for the person who is reading at that moment.
 - **Children under about three** get no written words: a picture, a sound, a pointing hand and a few spoken words, said once.
 - **Words for a grown-up to say to a child** are warm, short and never a test.
 - **Teaching for the grown-up** goes from something they can hear or feel, to the plain idea, to its proper name in bold. One new idea at a time, correct enough for a physics or music teacher, no jargon left unexplained.
+- **Buttons**: _Hear it_ means the app plays, _Hear me_ means the app listens, _Played it_ means go on without listening. Do not mix them.
 - **Instructions** say what to do first, then what will happen. Errors say how to put it right.
 - Praise describes what was done. Do not promise that music makes children cleverer, and do not claim more than the research shows.
 - Canadian spelling. _Tone_ and _semitone_ for steps.
@@ -55,6 +56,8 @@ Notation uses standard engraved shapes. Never alter a note head to fit a label: 
 8. Touch targets 44px or more, portrait and landscape, light and dark.
 
 ## Shared origin
+
+Every app at the same address can read this one's storage. No code here can prevent that; only an address of its own can. Help says so under Your privacy: keep that text true.
 
 Storage keys start `rainbowkeys:` and caches start `rainbowkeys-`. Manifest id is `/rainbow-keys/`. Bump `OWN` in `sw.js` with **every** update: the app is served from its saved copy, so without a new number nobody receives the change. It is not registered on localhost.
 

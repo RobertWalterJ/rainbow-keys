@@ -317,6 +317,54 @@
   color: var(--soft);
   justify-self: start;
 }
-#who {
-  justify-self: start;
+.head .title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.setup .hello {
+  font-size: 18px;
+  outline: 0;
+}
+.toys .quiet {
+  min-height: 44px;
+  margin-top: 8px;
+  color: var(--soft);
+  text-decoration: underline;
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .setup {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 30px;
+    max-width: 980px;
+  }
+  .setup .hello,
+  .setup > .sm {
+    grid-column: 1/-1;
+  }
+  .setup .hello {
+    font-size: 16px;
+  }
+  .setup section {
+    gap: 6px;
+    align-content: start;
+  }
+  .setup h2 {
+    font-size: 20px;
+  }
+  .setup .pick button {
+    padding: 12px 4px 8px;
+  }
+  .setup section + section {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+  }
+  .setup:not(:has(.hello)) section + section {
+    grid-row: 1 / span 2;
+  }
+  .doneline {
+    grid-column: 1;
+  }
 }

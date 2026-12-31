@@ -9,6 +9,7 @@ See README.md for the folders. ES modules, no bundler. `js/music/` and `js/data/
 `vendor/` is written by `scripts/vendor.mjs` (`npm run vendor`); never edit it by hand. PDF.js is not in the offline shell: it has its own cache in `sw.js`, named after its version.
 
 - Today: `js/data/weeks.js` holds the weekly songs, ways to play together and sound experiments. Tests check that each song fits every toy and that each idea is short.
+- Family (`js/family.js`): the toys at home and one optional child (name, month of birth), kept in this browser. Age suggests and never locks. The name is only written on the screen, never passed to `say()`, because some phones use an online service for speech. No scores or milestones for the child.
 - Anything imported goes through `js/music/valid.js`, so that a faulty file cannot freeze the app.
 - Scanner: `js/music/scan.js` (classical image processing, sizes in staff gaps), run by `scan-worker.js`, opened by `pictures.js`. It is tuned on engraved single-line music. Re-test on several scores before changing a threshold.
 - Rests are shown to children as a sleeping star; the notation keeps the real rest symbol.

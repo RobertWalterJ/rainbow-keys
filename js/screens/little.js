@@ -7,6 +7,7 @@
 import { $, over, bar, calm, show, whenClosed, close, toast, fold } from "../ui.js";
 import { state, save } from "../state.js";
 import { say, showHow, stopTalking, toyPicture, pressToy, pointToy } from "../cues.js";
+import { personal } from "../family.js";
 import { input, micBtn, startListening } from "../input.js";
 import { Sound } from "../audio/sound.js";
 import { songBy, forToy } from "../library.js";
@@ -67,13 +68,13 @@ const LEAVING =
 export function littleOnes() {
   leaveLittle();
   const about = GAMES.map((game) => `<li><b>${game.name}.</b> ${game.say}</li>`).join("");
-  const setUp = `<p>${Sound.canListen() ? LISTENING_HELP[instrument.id] : "This version cannot hear the toy, so touch the screen as your child plays."}</p>`;
+  const setUp = `<p>${Sound.canListen() ? personal(LISTENING_HELP[instrument.id]) : "This version cannot hear the toy, so touch the screen while the toy is played."}</p>`;
   show(
     `<div class="sheet">${bar("Star games")}<div class="wrap little">
     <button class="lstart" id="go">${starFriend("awake", "#fff36b")}<b>Start</b></button>
     <p>For a child of about one to three, with you beside them. From here on there is nothing to read: pictures, a pointing hand and a voice show what to do.</p>
     <div class="rowf">${micBtn()}<button class="pill" id="voice" aria-pressed="${!state.quiet}">Spoken help</button></div>
-    <div class="folds">${fold("Setting up", setUp, "little")}${fold("The four games", `<ul class="labout">${about}</ul><p>Begin with the first two. A few minutes now and then is plenty, because before about two, singing, bouncing and banging on real keys teach more than a screen can. When nobody plays for a while, the screen goes dark and still.</p>`, "little")}${fold("Leaving, and keeping small hands in", LEAVING, "little")}</div>
+    <div class="folds">${fold("Setting up", setUp, "little")}${fold("The four games", `<ul class="labout">${personal(about)}</ul><p>Begin with the first two. A few minutes now and then is plenty, because before about two, singing, bouncing and banging on real keys teach more than a screen can. When nobody plays for a while, the screen goes dark and still.</p>`, "little")}${fold("Leaving, and keeping small hands in", LEAVING, "little")}</div>
   </div></div>`,
     "screen",
   );

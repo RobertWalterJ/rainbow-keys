@@ -4,18 +4,19 @@
  */
 import { $, bar, esc, over, show } from "../ui.js";
 import { TOGETHER, SOUNDS } from "../data/weeks.js";
+import { canLead, personal } from "../family.js";
 import { INSTRUMENTS } from "../data/instruments.js";
 import { wavesHTML } from "../draw/wave.js";
 
 function moment({ about, name, needs, todo, say, behind }) {
   show(
-    `<div class="moment">${bar(about)}
+    personal(`<div class="moment">${bar(about)}
     <div class="glance"><div class="first"><h1>${name}</h1><p class="soft">${needs}</p>
       <p class="do">${todo}</p>
       <p class="say">${esc(say)}</p></div>
       <div class="behind">${behind}</div></div>
     <button class="btn go" id="down">Put the phone down</button>
-    <button class="dark" id="up" aria-label="Show the page again"><span>${esc(say)}</span><small>Tap to come back</small></button></div>`,
+    <button class="dark" id="up" aria-label="Show the page again"><span>${esc(say)}</span><small>Tap to come back</small></button></div>`),
     "together",
   );
   $("#down").onclick = () => {
@@ -30,14 +31,14 @@ function moment({ about, name, needs, todo, say, behind }) {
 
 /** A way to play with the child, with this week's song. */
 export function playTogether(id, song) {
-  const { name, do: todo, say, watch, why } = TOGETHER[id];
+  const { name, do: todo, say, watch, why, further } = TOGETHER[id];
   moment({
     about: "Play together",
     name,
     needs: `With ${esc(song.title)}`,
     todo,
     say,
-    behind: `<p><b class="f">Watch for</b>${watch}</p><p><b class="f">Why</b>${why}</p>`,
+    behind: `<p><b class="f">Watch for</b>${watch}</p>${canLead() ? `<p><b class="f">A step further</b>${further}</p>` : ""}<p><b class="f">Why</b>${why}</p>`,
   });
 }
 

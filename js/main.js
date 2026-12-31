@@ -6,6 +6,7 @@ import { Sound } from "./audio/sound.js";
 import { instrument, useInstrument } from "./music/pitch.js";
 import { computerKey } from "./input.js";
 import { isLittle, pictures } from "./screens/little.js";
+import { setupPage } from "./screens/setup.js";
 import { go, startTabs, currentTab, refresh } from "./tabs.js";
 
 onSaveFail(() => toast("The storage of this browser is full or switched off, so nothing new is being kept."));
@@ -41,7 +42,9 @@ const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({ tab: currentTab() }));
 if (hot?.ready) hot.ready((data) => go(data?.tab));
 else go("today");
-if (isLittle()) pictures(); // a child was playing last time, so open on the pictures
+if (isLittle())
+  pictures(); // a child was playing last time, so open on the pictures
+else if (!state.asked) setupPage();
 
 if ("serviceWorker" in navigator && /github\.io$/.test(location.hostname)) {
   keepUpToDate();

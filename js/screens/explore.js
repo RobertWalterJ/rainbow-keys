@@ -10,6 +10,7 @@ import { beatScreen, patternScreen } from "./beat.js";
 import { earGame, playChord } from "./ear.js";
 import { timers } from "./pulse.js";
 import { playground } from "./playground.js";
+import { canTry, childName } from "../family.js";
 import { needsOf, whySound } from "./moment.js";
 import { pictureHTML, screenToy } from "./toy.js";
 
@@ -49,9 +50,10 @@ function scalesHTML() {
 
 /** Small experiments with the real toys. */
 const soundsHTML = () =>
-  `<p class="soft">Twelve small experiments in the science of sound, to try with your child.</p><div class="entries">${Object.entries(
+  `<p class="soft">Twelve small experiments in the science of sound, to try with ${childName() || "your child"}.</p><div class="entries">${Object.entries(
     SOUNDS,
   )
+    .sort(([, a], [, b]) => canTry(b) - canTry(a)) // what can be done today comes first
     .map(
       ([id, idea]) =>
         `<button class="entry" data-sound="${id}"><h3>${idea.name}</h3><small>${needsOf(idea)}</small></button>`,

@@ -3,7 +3,7 @@
 // beside the old one, then takes over. Only ever touches this app's own caches, because every app on the same
 // github.io address shares one store.
 const PREFIX = "rainbowkeys-";
-const OWN = PREFIX + "v19"; // change this number with every update, or nobody will receive it
+const OWN = PREFIX + "v20"; // change this number with every update, or nobody will receive it
 const READER = PREFIX + "pdfjs-3.11.174"; // large, so kept through updates; change it with the library
 
 // The manifest is left out on purpose: a stale copy can stop the app from installing.
@@ -41,6 +41,8 @@ const SHELL = [
   "js/draw/tiles.js",
   "js/draw/timeline.js",
   "js/draw/wave.js",
+  "js/escape.js",
+  "js/family.js",
   "js/finder.js",
   "js/focus.js",
   "js/input.js",
@@ -82,6 +84,7 @@ const SHELL = [
   "js/screens/reader.js",
   "js/screens/scale.js",
   "js/screens/scanner.js",
+  "js/screens/setup.js",
   "js/screens/songs.js",
   "js/screens/today.js",
   "js/screens/toy.js",

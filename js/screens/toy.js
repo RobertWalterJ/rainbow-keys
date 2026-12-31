@@ -1,5 +1,6 @@
 /** The page for choosing a toy and its sound, and a copy of the toy to play on the screen when the real one is away. */
 import { $, $$, show, close, bar } from "../ui.js";
+import { setToys } from "../family.js";
 import { input, micBtn } from "../input.js";
 import { Sound } from "../audio/sound.js";
 import { INSTRUMENTS } from "../data/instruments.js";
@@ -23,11 +24,16 @@ export function pictureHTML({ id, colours }) {
   return `<span class="mini ${id}">${bars.join("")}</span>`;
 }
 
-function chooseToy(id) {
+export function useToy(id) {
   useInstrument(id);
   Sound.voice = instrument.voice;
   state.instrument = id;
   save();
+}
+
+function chooseToy(id) {
+  useToy(id);
+  if (state.toys.length && !state.toys.includes(id)) setToys([...state.toys, id]); // so it is at home after all
   close();
   Sound.note(72);
 }

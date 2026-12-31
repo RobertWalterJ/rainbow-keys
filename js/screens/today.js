@@ -1,6 +1,8 @@
 /** Home, for the grown-up: one song to learn this week, then two things to do with it away from the screen. */
 import { $, esc, view, I } from "../ui.js";
 import { state, save } from "../state.js";
+import { canStudy, canTry, childName, learnAs, personal } from "../family.js";
+import { go } from "../tabs.js";
 import { input } from "../input.js";
 import { songBy, forToy } from "../library.js";
 import { instrument } from "../music/pitch.js";
@@ -20,12 +22,22 @@ const TWO = arrow(
 );
 const WAVE = arrow("M3 12h2.500L8 5l4 14 4-11 2 4h3");
 
+const tilesIcon = arrow("M5 19V9M12 19V5M19 19v-7");
+
 const chosenWeek = () => (Number.isInteger(state.week) ? state.week : 0) % WEEKS.length;
 
 function turnTo(week) {
   state.week = (week + WEEKS.length) % WEEKS.length;
   save();
   todayScreen();
+}
+
+/** This week's sound idea, or another one when it needs a toy that is not at home. */
+function soundFor(at) {
+  const { sound } = WEEKS[at];
+  if (canTry(SOUNDS[sound])) return sound;
+  const possible = Object.keys(SOUNDS).filter((id) => canTry(SOUNDS[id]));
+  return possible[at % possible.length];
 }
 
 const nextHTML = (id, icon, name, about) =>
@@ -35,6 +47,7 @@ export function todayScreen() {
   input.onNote = null;
   const at = chosenWeek();
   const week = WEEKS[at];
+  const sound = soundFor(at);
   const original = songBy(week.song);
   const song = forToy(original) || original;
   view.innerHTML = `<div class="today">
@@ -48,10 +61,11 @@ export function todayScreen() {
     </section>
     <section class="thens" aria-labelledby="without">
       <h3 id="without">Then play, without the phone</h3>
-      ${nextHTML("together", TWO, TOGETHER[week.together].name, "Play together")}
-      ${nextHTML("sound", WAVE, SOUNDS[week.sound].name, "Why it sounds different")}
+      ${nextHTML("together", TWO, personal(TOGETHER[week.together].name), "Play together")}
+      ${nextHTML("sound", WAVE, SOUNDS[sound].name, "Why it sounds different")}
     </section>
     <section class="thens aside" aria-label="On the screen">
+      ${canStudy() ? nextHTML("lessons", tilesIcon, childName() ? `Lessons for ${childName()}` : "Lessons for your child", "With their own stars") : ""}
       ${nextHTML("little", starFriend("awake", "#fff36b"), "Star games", "On the screen, for now and then")}
       ${installBtn()}
     </section>
@@ -63,6 +77,10 @@ export function todayScreen() {
   const together = () => playTogether(week.together, original);
   $("#learn").onclick = () => player(original, { then: { label: "Play it together", go: together } });
   $("#together").onclick = together;
-  $("#sound").onclick = () => whySound(week.sound);
+  $("#sound").onclick = () => whySound(sound);
+  $("#lessons")?.addEventListener("click", () => {
+    learnAs("child");
+    go("learn");
+  });
   $("#little").onclick = littleOnes;
 }

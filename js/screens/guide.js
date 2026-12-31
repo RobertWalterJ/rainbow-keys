@@ -6,6 +6,8 @@ import { say } from "../cues.js";
 import { Sound } from "../audio/sound.js";
 import { instrument, nameOf, cv } from "../music/pitch.js";
 import { staffSVG } from "../draw/notation.js";
+import { personal } from "../family.js";
+import { setupPage } from "./setup.js";
 import { importer } from "./import.js";
 import { chart } from "./chart.js";
 import { installBtn } from "../install.js";
@@ -39,16 +41,17 @@ export function helpPage() {
       ${fold(
         "Set up",
         `<div class="rowf">
+      <button class="btn" id="family">Your toys and child</button>
       ${Sound.canListen() ? `<button class="btn" id="tune">${onPiano ? "Match the app to your piano" : `Teach the app your ${instrument.name}`}</button>` : ""}
       ${canUseMidi() ? '<button class="btn" id="midi">Connect a digital piano</button>' : ""}
       <button class="pill" id="voice" aria-pressed="${!state.quiet}">Spoken help</button>${installBtn()}</div>`,
         "guide",
       )}
-      ${fold("Where to look, and when", eyes, "guide")}
+      ${fold("Where to look, and when", personal(eyes), "guide")}
       ${fold(`Using it beside the ${instrument.name}`, beside, "guide")}
       ${fold("From colours to reading music", reading, "guide")}
       ${fold("Finding more music", music, "guide")}
-      ${fold("How the lessons work", ideas, "guide")}
+      ${fold("How the lessons work", personal(ideas), "guide")}
       ${onPiano ? fold("What the toy piano does by itself", toyAlone, "guide") : ""}
       <p class="soft sm">Rainbow Keys is a home-made companion and is not connected with LeapFrog, Fisher-Price or any kalimba maker. Music symbols: Bravura by Steinberg, SIL Open Font License.</p></div></div>`,
     "screen",
@@ -59,6 +62,7 @@ export function helpPage() {
     event.currentTarget.setAttribute("aria-pressed", !state.quiet);
     say("Your turn");
   };
+  $("#family").onclick = setupPage;
   $("#add2").onclick = importer;
   $("#chart").onclick = chart;
   $("#midi")?.addEventListener("click", () =>

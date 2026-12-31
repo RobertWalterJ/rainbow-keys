@@ -11,6 +11,12 @@ function take(saved) {
   for (const box of ["prog", "cards", "tempo"]) {
     if (typeof state[box] !== "object" || !state[box]) state[box] = {};
   }
+  const isBox = (value) => typeof value === "object" && value !== null;
+  state.children = (Array.isArray(state.children) ? state.children : []).filter(
+    (each) => isBox(each) && typeof each.name === "string" && typeof each.born === "string",
+  );
+  state.toys = Array.isArray(state.toys) ? state.toys : [];
+  if (!isBox(state.waiting)) delete state.waiting;
   state.mine = Array.isArray(state.mine) ? state.mine.filter(isPlayable) : [];
 }
 

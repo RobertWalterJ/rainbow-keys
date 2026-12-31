@@ -24,6 +24,8 @@ On a phone, open the link in Chrome and choose **Add to Home screen**. After the
 
 The app is built around one question: where should your eyes be right now? When you learn a song, on the music and the toy, so the controls tuck away once the app is listening. When you play with your child, on each other, so the page turns dark and the phone may sleep. The rules are in [CLAUDE.md](CLAUDE.md) and `js/focus.js`.
 
+On the first start, one page asks which toys you have and, if you like, what you call your child and when they were born. Every question can be skipped. The answers choose which ideas to suggest, never what is allowed, and Help has a button to forget them.
+
 There are no accounts, adverts, tracking or purchases. Your music, pictures and sound stay on your device.
 
 ## About the scanner

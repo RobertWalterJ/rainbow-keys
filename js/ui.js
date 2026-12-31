@@ -6,11 +6,12 @@ import { Sound } from "./audio/sound.js";
 import { input, toggleMic, startListening } from "./input.js";
 import { state } from "./state.js";
 import { refresh } from "./tabs.js";
+import { esc } from "./escape.js";
 import { focusOn } from "./focus.js";
 
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+export { esc };
 export const view = $("#view");
 export const over = $("#over");
 export const I = {

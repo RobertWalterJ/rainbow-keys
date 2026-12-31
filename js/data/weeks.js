@@ -8,13 +8,14 @@
  * name in bold. `with` names the toys that an idea needs. Every song must fit all three toys (a test checks).
  */
 
-/** Ways to play with the child. `watch` is a sign that they are enjoying it. */
+/** Ways to play with the child. `watch` is a sign that they are enjoying it. `further` is for two and up. */
 export const TOGETHER = {
   copy: {
     name: "Copy your child",
     do: "Let your child play any key. Play the same one, then wait and look at them.",
     say: "Your turn!",
     watch: "A look back at you. It often means: do it again.",
+    further: "Play two keys for them to copy. Then swap, and copy theirs.",
     why: "Conversation is built from turns, and so is music made together. This is <b>call and response</b>, and your child is the one who calls.",
   },
   stop: {
@@ -22,6 +23,7 @@ export const TOGETHER = {
     do: "Bang on anything together, then freeze with a surprised face. Wait for your child to start you again.",
     say: "Stop! … Go!",
     watch: "A wiggle, a sound or a bang that asks for more.",
+    further: "Let your child be the one who says stop and go, and do exactly as you are told.",
     why: "Silence is part of music too. Your child is feeling a <b>rest</b>, long before meeting one on a page.",
   },
   bounce: {
@@ -29,6 +31,7 @@ export const TOGETHER = {
     do: "Sit your child on your lap. Sing the song and bounce once on every beat.",
     say: "Bounce, bounce, bounce",
     watch: "They keep rocking when you stop.",
+    further: "Clap the beat together, or let them drum it on a pot.",
     why: "The even pulse under a song is the <b>beat</b>. Babies move to music long before they can match it, so for now your lap keeps the beat for both of you.",
   },
   sway: {
@@ -36,6 +39,7 @@ export const TOGETHER = {
     do: "Hold your child and sway while you sing very slowly. Then sing it again, quick and bouncy.",
     say: "Slooow … and fast!",
     watch: "They grow still for one, and wriggle for the other.",
+    further: "Ask which they want next, the slow star or the fast one.",
     why: "The notes are the same both times. Only the speed of the beat has changed, which is called <b>tempo</b>, and it changes the whole mood.",
   },
   hands: {
@@ -43,6 +47,7 @@ export const TOGETHER = {
     do: "Sing the big shark with your whole arms and a big voice. Sing the baby with two fingers and a whisper.",
     say: "Big! … tiny",
     watch: "They try the other one after you.",
+    further: "Make up a middle-sized shark between the two. What does it sound like?",
     why: "Loud and quiet in music are called <b>dynamics</b>. Your child sees the difference in your arms and hears it in your voice at the same moment.",
   },
   row: {
@@ -50,6 +55,7 @@ export const TOGETHER = {
     do: "Sit on the floor, face to face. Hold hands and rock back and forth as you sing.",
     say: "Row, row, row",
     watch: "They pull your hands to start again.",
+    further: "Let your child choose how fast the boat goes.",
     why: "This song rocks in two big beats, and each one holds three small ones. That lilt is called <b>six-eight time</b>, and rocking is the best way to learn it.",
   },
   gap: {
@@ -57,6 +63,7 @@ export const TOGETHER = {
     do: "Sing the song and stop just before the animal's sound. Wait a moment, then make it together.",
     say: "With a … moo!",
     watch: "Any sound in the gap. It all counts.",
+    further: "Let your child choose the next animal, even a silly one.",
     why: "A song we know lets us guess what comes next. The gap gives your child the time, and the reason, to put something there. Musicians would call it a <b>pause</b>.",
   },
   fall: {
@@ -64,6 +71,7 @@ export const TOGETHER = {
     do: "Stand and hold hands. Sing, then sink to the floor together on the word down.",
     say: "Falling … down!",
     watch: "They start to bend before you get there.",
+    further: "Let your child choose a new way for the bridge to end: jump, spin or freeze.",
     why: "Each line of the song is one <b>phrase</b>, a musical sentence. Moving at the end of each one lets your child feel where it finishes.",
   },
   hide: {
@@ -71,6 +79,7 @@ export const TOGETHER = {
     do: "Hide behind a door or a couch and play a few notes. Let your child come and find you.",
     say: "Where am I?",
     watch: "The head turns first, and then the feet go.",
+    further: "Swap places. Let them hide and play, and take your time finding them.",
     why: "A sound from the left reaches the left ear a tiny bit sooner, and a little louder. The brain uses that difference to point the way. This is called <b>localization</b>.",
   },
   tiptoe: {
@@ -78,6 +87,7 @@ export const TOGETHER = {
     do: "Tiptoe round the room and sing in a whisper. Then stomp and sing out loud.",
     say: "Shhh … STOMP!",
     watch: "They change their feet when you change your voice.",
+    further: "Take turns leading. One sings loud or quiet, and the other moves to match.",
     why: "Quiet is <b>piano</b> in Italian and loud is <b>forte</b>. The piano was first named for doing both.",
   },
   climb: {
@@ -85,6 +95,7 @@ export const TOGETHER = {
     do: "Walk two fingers up your child's arm as the mouse runs up. Run them down again when it runs down.",
     say: "Up, up, up … down!",
     watch: "They hold the arm out for another go.",
+    further: "Play notes that climb or fall, and ask them to show you which with a hand.",
     why: "Nothing really moves up in a high sound. We borrow the words high and low for <b>pitch</b>, so children learn them best with something they can see and feel.",
   },
   march: {
@@ -92,6 +103,7 @@ export const TOGETHER = {
     do: "Each of you takes something to bang. March round the room and sing.",
     say: "Left, right, left, right",
     watch: "They join the line, or lead it.",
+    further: "Let your child lead. Speed up or slow down only when they do.",
     why: "We have two feet, so marches count in twos or fours. That repeating count is called the <b>metre</b>, and here your feet keep it.",
   },
 };

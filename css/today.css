@@ -277,3 +277,46 @@
     margin-block: 4px calc(8px + var(--sb));
   }
 }
+
+/* ---- setting up ---- */
+.setup {
+  display: grid;
+  gap: 26px;
+  max-width: 620px;
+}
+.setup section {
+  display: grid;
+  gap: 12px;
+}
+.setup label {
+  display: grid;
+  gap: 4px;
+  font-weight: 700;
+}
+.setup .born {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.setup input,
+.setup select {
+  min-height: 48px;
+}
+.doneline {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.doneline .go {
+  min-width: 140px;
+}
+.setup .quiet,
+.path > .quiet {
+  min-height: 44px;
+  padding: 0 12px;
+  color: var(--soft);
+  justify-self: start;
+}
+#who {
+  justify-self: start;
+}
